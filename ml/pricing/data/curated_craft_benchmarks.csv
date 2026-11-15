@@ -1,0 +1,9 @@
+craft_name,category_slug,state_origin,primary_material,gi_tagged,labour_hours_median,skill_level,material_cost_median,p25_price,median_price,p75_price,fair_wage_floor
+Terracotta Kalash,pottery,Uttar Pradesh,Terracotta Clay,true,4.0,2,225.0,600.0,750.0,950.0,562.5
+Kanchipuram Silk Saree,handloom-textiles,Tamil Nadu,Pure Mulberry Silk,true,55.0,5,3800.0,11500.0,14500.0,19800.0,10500.0
+Madhubani Silk Stole,paintings,Bihar,Tussar Silk,true,20.0,4,650.0,2400.0,3200.0,4100.0,2300.0
+Dhokra Bell Metal Idol,metal-craft,Chhattisgarh,Bell Metal Kansa,true,16.0,4,950.0,2400.0,3300.0,4600.0,2500.0
+Channapatna Lacquer Toy,toys,Karnataka,Hale Mara Softwood,true,4.5,3,190.0,550.0,720.0,980.0,520.0
+Jaipur Blue Pottery Vase,pottery,Rajasthan,Quartz Powder,true,8.0,3,310.0,1100.0,1450.0,1950.0,1080.0
+Saharanpur Carved Wooden Box,wood-craft,Uttar Pradesh,Sheesham Wood,true,10.0,3,520.0,1400.0,1850.0,2500.0,1450.0
+Silver Filigree Kundan Earrings,jewellery,Odisha,925 Sterling Silver,true,12.0,5,1500.0,3200.0,4200.0,5800.0,3100.0

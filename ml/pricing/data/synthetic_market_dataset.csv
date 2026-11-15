@@ -1,0 +1,601 @@
+sample_id,data_origin,artisan_id,category_slug,craft_name,state,materials,skill_level,labour_hours,material_cost,packaging_delivery,weight_kg,dimensions_cm3,technique_complexity,festival_month,demand_index,listing_quality,clip_median_price,base_cost,target_price
+price_sample_0001,synthetic_calibrated,artisan_002,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,5,44.8,2660.48,52.3,1.04,1181.8,1.7,1,1.2,0.73,17940.5,12994.38,19956.12
+price_sample_0002,synthetic_calibrated,artisan_038,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,17.7,909.75,136.7,0.06,94.2,1.57,0,0.95,0.68,3267.58,3754.55,5115.43
+price_sample_0003,synthetic_calibrated,artisan_047,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,2,4.1,344.62,85.42,2.47,5232.3,1.19,0,1.02,0.88,471.19,835.94,1116.62
+price_sample_0004,synthetic_calibrated,artisan_025,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,5,53.1,4952.56,59.52,0.81,1269.1,1.75,0,0.87,0.86,16350.98,17198.53,25405.16
+price_sample_0005,synthetic_calibrated,artisan_041,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",2,5.6,254.86,133.12,0.31,377.3,1.19,1,1.26,0.96,1043.75,973.18,1283.49
+price_sample_0006,synthetic_calibrated,artisan_010,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,9.7,2017.48,104.68,0.06,105.7,1.76,0,1.15,0.7,4744.33,3606.26,6189.86
+price_sample_0007,synthetic_calibrated,artisan_041,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",3,25.1,639.97,47.62,0.3,698.4,1.51,0,1.11,0.65,4147.9,3354.47,4753.52
+price_sample_0008,synthetic_calibrated,artisan_019,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,5,41.3,2210.71,126.65,1.03,1480.3,1.78,0,0.88,0.86,21562.39,11815.71,17639.12
+price_sample_0009,synthetic_calibrated,artisan_049,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",2,8.8,394.66,103.64,0.9,2107.6,1.21,0,1.11,0.92,1179.82,1417.9,2138.01
+price_sample_0010,synthetic_calibrated,artisan_005,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,9.5,1612.92,105.98,0.04,163.4,1.69,1,1.42,0.89,3477.53,2958.65,5050.33
+price_sample_0011,synthetic_calibrated,artisan_029,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",4,8.2,261.98,47.68,0.93,2751.0,1.41,1,1.5,0.67,890.47,1439.21,1970.89
+price_sample_0012,synthetic_calibrated,artisan_014,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,16.7,2223.57,109.15,0.03,111.5,1.68,1,1.48,0.77,4478.3,4512.07,6447.06
+price_sample_0013,synthetic_calibrated,artisan_004,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,5,64.1,4841.96,53.11,0.71,1175.4,1.47,1,1.38,0.94,9966.28,19606.02,33371.65
+price_sample_0014,synthetic_calibrated,artisan_006,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,1,2.7,247.13,65.65,2.12,1763.9,1.11,0,0.93,0.91,785.16,555.78,829.41
+price_sample_0015,synthetic_calibrated,artisan_010,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,11.6,2353.06,109.5,0.05,147.2,1.53,0,1.0,0.93,3538.36,3976.36,5444.81
+price_sample_0016,synthetic_calibrated,artisan_026,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",3,23.2,1055.74,109.47,0.88,755.8,1.65,0,0.94,0.74,4098.55,4065.21,5927.76
+price_sample_0017,synthetic_calibrated,artisan_043,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",4,20.4,868.06,152.29,0.2,548.5,1.53,1,1.42,0.82,2505.97,3534.65,4940.42
+price_sample_0018,synthetic_calibrated,artisan_035,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,15.3,2380.85,118.48,0.02,156.2,1.63,0,1.13,0.69,3100.27,4840.23,7426.39
+price_sample_0019,synthetic_calibrated,artisan_019,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",2,5.7,152.58,116.11,0.33,765.3,1.37,0,0.88,0.79,611.72,864.34,1200.82
+price_sample_0020,synthetic_calibrated,artisan_036,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,14.7,1067.81,153.41,0.06,69.4,1.52,0,1.02,0.79,2914.77,3470.32,5207.62
+price_sample_0021,synthetic_calibrated,artisan_023,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,1,4.7,283.39,82.44,2.49,5436.2,1.29,0,1.13,0.73,589.03,788.83,994.85
+price_sample_0022,synthetic_calibrated,artisan_027,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",4,11.0,402.69,72.02,1.92,1502.7,1.51,0,0.92,0.92,1397.61,1989.96,3031.29
+price_sample_0023,synthetic_calibrated,artisan_015,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",3,19.2,918.77,73.43,0.94,2069.3,1.51,0,1.05,0.93,2978.87,3392.2,5242.31
+price_sample_0024,synthetic_calibrated,artisan_003,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",2,5.2,175.31,134.37,0.42,1186.6,1.13,0,0.91,0.66,756.74,853.08,1232.43
+price_sample_0025,synthetic_calibrated,artisan_024,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",4,11.0,1131.39,79.62,1.43,2211.2,1.67,1,1.3,0.78,3279.04,2806.01,3562.76
+price_sample_0026,synthetic_calibrated,artisan_040,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",4,19.7,825.18,76.46,0.25,614.3,1.54,1,1.37,0.87,3632.71,3329.66,5802.6
+price_sample_0027,synthetic_calibrated,artisan_043,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",3,18.0,748.73,114.31,0.22,680.8,1.39,1,1.55,0.7,2432.44,2775.54,4223.64
+price_sample_0028,synthetic_calibrated,artisan_046,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",5,15.4,919.72,57.71,2.18,2296.1,1.74,0,1.08,0.72,4682.72,3595.43,5005.82
+price_sample_0029,synthetic_calibrated,artisan_008,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",4,11.9,971.71,103.74,1.92,1202.9,1.69,0,1.09,0.94,3562.16,2800.95,4384.8
+price_sample_0030,synthetic_calibrated,artisan_017,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,18.1,1315.97,133.32,0.05,81.1,1.7,0,0.92,0.76,5848.18,3811.34,5604.23
+price_sample_0031,synthetic_calibrated,artisan_045,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",2,13.1,378.9,88.91,1.3,1382.1,1.28,0,1.12,0.84,2467.38,1764.71,2559.55
+price_sample_0032,synthetic_calibrated,artisan_020,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",3,11.0,438.36,90.28,1.87,2729.2,1.41,1,1.26,0.79,871.76,1834.89,2743.8
+price_sample_0033,synthetic_calibrated,artisan_047,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",2,14.4,763.79,157.69,1.29,2069.7,1.44,0,0.88,0.79,2588.55,2347.08,3002.92
+price_sample_0034,synthetic_calibrated,artisan_049,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",3,6.9,437.8,90.59,1.99,2516.9,1.46,1,1.63,0.72,978.56,1347.76,1975.95
+price_sample_0035,synthetic_calibrated,artisan_016,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,1,5.4,274.27,68.63,2.29,2014.8,1.28,0,0.93,0.77,946.36,828.9,1161.04
+price_sample_0036,synthetic_calibrated,artisan_007,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",2,6.7,212.13,148.96,0.39,1150.3,1.16,0,1.1,0.73,919.42,1061.24,1422.23
+price_sample_0037,synthetic_calibrated,artisan_037,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,4,48.9,3613.65,84.47,0.9,1038.9,1.82,0,0.88,0.97,18954.8,13270.29,19124.74
+price_sample_0038,synthetic_calibrated,artisan_040,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",3,4.6,252.12,111.1,0.36,558.7,1.38,1,1.38,0.9,863.17,909.47,1339.52
+price_sample_0039,synthetic_calibrated,artisan_021,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,13.9,1432.24,71.0,0.04,127.5,1.9,0,1.0,0.71,3658.46,3317.19,5071.84
+price_sample_0040,synthetic_calibrated,artisan_029,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,9.1,1232.39,123.01,0.04,125.6,1.71,0,0.98,0.9,4105.56,2542.95,3810.61
+price_sample_0041,synthetic_calibrated,artisan_015,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",2,5.7,170.49,129.15,0.68,936.6,1.16,0,0.93,0.84,991.65,895.29,1319.2
+price_sample_0042,synthetic_calibrated,artisan_012,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",3,5.1,333.53,72.92,2.17,2749.4,1.44,1,1.58,0.81,1955.27,1012.07,1468.78
+price_sample_0043,synthetic_calibrated,artisan_022,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,19.6,1278.72,143.41,0.03,58.5,1.72,0,1.06,0.7,6061.77,3979.93,5436.44
+price_sample_0044,synthetic_calibrated,artisan_039,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",4,13.9,451.56,102.71,1.2,1419.8,1.54,0,0.94,0.85,2290.07,2368.22,3900.25
+price_sample_0045,synthetic_calibrated,artisan_041,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",3,13.7,664.95,68.78,1.9,897.4,1.53,0,0.99,0.66,2928.09,2446.23,3793.64
+price_sample_0046,synthetic_calibrated,artisan_041,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",2,4.4,207.13,117.72,0.65,1052.6,1.12,1,1.3,0.9,830.51,784.65,1031.79
+price_sample_0047,synthetic_calibrated,artisan_045,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",3,6.7,200.08,99.26,0.24,383.9,1.23,1,1.28,0.68,1161.08,1094.97,1821.84
+price_sample_0048,synthetic_calibrated,artisan_037,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",2,5.9,148.03,102.28,0.42,586.4,1.4,0,1.09,0.97,771.87,866.86,1125.55
+price_sample_0049,synthetic_calibrated,artisan_011,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,5,51.5,3835.05,119.51,0.84,1332.3,1.42,1,1.28,0.69,21221.63,15773.81,26497.01
+price_sample_0050,synthetic_calibrated,artisan_027,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,10.3,1442.67,130.77,0.06,148.8,1.59,0,1.13,0.79,5179.72,2917.59,4682.16
+price_sample_0051,synthetic_calibrated,artisan_046,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",3,14.4,610.94,88.96,1.25,2198.7,1.4,0,1.04,0.7,4887.34,2499.9,3413.17
+price_sample_0052,synthetic_calibrated,artisan_016,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,14.6,1475.38,150.62,0.05,164.3,1.89,1,1.55,0.79,6261.56,3859.8,6869.47
+price_sample_0053,synthetic_calibrated,artisan_047,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",3,6.3,212.79,119.19,0.63,729.6,1.25,1,1.53,0.77,1143.76,1080.11,1724.92
+price_sample_0054,synthetic_calibrated,artisan_003,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",3,13.4,667.35,137.37,1.12,1729.2,1.53,0,1.0,0.66,2072.42,2312.22,3654.43
+price_sample_0055,synthetic_calibrated,artisan_007,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,8.2,1116.23,144.51,0.08,59.7,1.85,1,1.46,0.78,3044.07,2515.34,3645.86
+price_sample_0056,synthetic_calibrated,artisan_035,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,15.4,1252.16,122.13,0.04,79.6,1.54,0,1.08,0.88,3066.05,3383.99,4608.74
+price_sample_0057,synthetic_calibrated,artisan_003,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,2,5.2,208.67,84.98,1.53,3890.2,1.17,0,0.9,0.68,1116.34,808.45,1017.85
+price_sample_0058,synthetic_calibrated,artisan_041,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,13.5,1900.26,147.87,0.05,87.4,1.75,1,1.62,0.98,4087.38,4113.63,6843.18
+price_sample_0059,synthetic_calibrated,artisan_020,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,20.0,2180.0,52.8,0.04,96.7,1.63,0,0.86,0.92,4054.71,4842.8,7640.84
+price_sample_0060,synthetic_calibrated,artisan_019,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,15.3,1428.48,116.39,0.06,138.1,1.82,0,1.1,0.86,6232.48,3541.52,4527.88
+price_sample_0061,synthetic_calibrated,artisan_003,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,16.8,1035.2,75.41,0.06,72.8,1.56,0,1.14,0.83,6384.13,3681.01,5279.17
+price_sample_0062,synthetic_calibrated,artisan_048,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",3,6.1,194.93,49.04,0.58,541.8,1.3,0,0.97,0.93,805.7,968.35,1235.7
+price_sample_0063,synthetic_calibrated,artisan_035,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",2,4.5,227.65,120.68,0.49,1049.1,1.38,1,1.27,0.66,1075.53,818.58,1261.16
+price_sample_0064,synthetic_calibrated,artisan_045,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,15.8,1075.01,45.44,0.02,179.5,1.55,1,1.42,0.78,4360.26,3537.85,5636.66
+price_sample_0065,synthetic_calibrated,artisan_038,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",4,13.3,748.44,118.59,1.62,1661.9,1.58,1,1.5,0.72,1904.37,2602.68,4051.06
+price_sample_0066,synthetic_calibrated,artisan_004,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",3,6.9,442.05,153.88,1.97,1456.7,1.27,0,1.14,0.67,1328.81,1415.3,2026.09
+price_sample_0067,synthetic_calibrated,artisan_005,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",5,12.9,772.76,144.36,1.46,880.4,1.76,1,1.58,0.7,2440.56,3110.12,4619.99
+price_sample_0068,synthetic_calibrated,artisan_023,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,1,4.4,153.16,71.84,1.49,3394.3,1.03,1,1.37,0.77,890.95,621.0,793.88
+price_sample_0069,synthetic_calibrated,artisan_047,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,3,4.1,241.61,155.68,1.34,3655.4,1.12,0,1.0,0.95,483.94,858.54,1210.04
+price_sample_0070,synthetic_calibrated,artisan_025,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",4,8.7,313.43,112.65,1.03,3165.0,1.5,0,1.08,0.89,1113.36,1624.5,2264.35
+price_sample_0071,synthetic_calibrated,artisan_030,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",3,7.9,223.77,91.21,1.76,2248.0,1.25,0,0.87,0.92,927.54,1253.11,1795.42
+price_sample_0072,synthetic_calibrated,artisan_043,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",2,7.9,418.4,152.94,1.45,3764.4,1.22,1,1.31,0.68,1433.02,1396.89,1814.06
+price_sample_0073,synthetic_calibrated,artisan_023,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,5,39.6,3119.28,67.14,0.86,1192.7,1.78,0,1.05,0.83,18222.56,12274.62,19878.78
+price_sample_0074,synthetic_calibrated,artisan_022,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",3,2.5,259.18,107.96,0.4,470.6,1.29,1,1.52,0.72,732.05,664.02,947.25
+price_sample_0075,synthetic_calibrated,artisan_050,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",4,9.2,420.84,58.67,1.88,1339.3,1.23,0,0.98,0.85,1328.83,1746.81,2321.02
+price_sample_0076,synthetic_calibrated,artisan_034,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,8.5,1492.9,111.92,0.02,89.2,1.6,1,1.28,0.76,2898.47,2905.32,4165.47
+price_sample_0077,synthetic_calibrated,artisan_035,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",4,8.3,601.43,120.17,1.09,1355.9,1.5,0,0.99,0.68,1719.95,1804.75,2408.96
+price_sample_0078,synthetic_calibrated,artisan_002,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",3,7.7,776.43,95.21,1.46,1306.6,1.37,1,1.37,0.78,1383.12,1737.89,2556.93
+price_sample_0079,synthetic_calibrated,artisan_022,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",3,11.1,1106.58,103.67,1.19,2074.8,1.51,0,1.04,0.7,2359.67,2597.75,3621.05
+price_sample_0080,synthetic_calibrated,artisan_012,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,5,53.6,4060.33,109.54,1.01,1417.4,1.72,0,0.95,0.97,13319.43,16471.07,25993.96
+price_sample_0081,synthetic_calibrated,artisan_018,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",2,4.1,131.87,95.41,0.22,663.4,1.19,0,1.14,0.68,855.85,655.73,964.07
+price_sample_0082,synthetic_calibrated,artisan_029,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,3,4.6,214.31,97.08,1.55,1778.4,1.03,0,0.95,0.89,801.29,828.89,997.45
+price_sample_0083,synthetic_calibrated,artisan_029,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,12.4,2276.91,86.49,0.07,138.3,1.52,0,0.95,0.76,4809.28,3981.6,5751.14
+price_sample_0084,synthetic_calibrated,artisan_022,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",3,22.2,513.64,81.98,0.44,579.4,1.46,0,1.13,0.75,3272.1,2954.37,3999.13
+price_sample_0085,synthetic_calibrated,artisan_042,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,5,55.3,2260.16,77.06,1.17,1039.2,1.78,1,1.65,0.7,13461.78,15028.57,22233.77
+price_sample_0086,synthetic_calibrated,artisan_043,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,2,5.5,273.61,111.67,1.55,2313.8,1.21,0,1.12,0.89,476.22,929.78,1303.24
+price_sample_0087,synthetic_calibrated,artisan_040,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,17.0,2075.7,68.08,0.03,175.5,1.85,0,0.91,0.87,4881.38,4744.78,7561.87
+price_sample_0088,synthetic_calibrated,artisan_011,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",2,14.0,412.28,70.0,1.41,2023.8,1.42,1,1.57,0.93,1728.93,1868.28,2571.33
+price_sample_0089,synthetic_calibrated,artisan_028,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",3,27.2,549.92,94.14,0.29,310.7,1.32,0,0.92,0.98,3024.98,3534.06,5481.1
+price_sample_0090,synthetic_calibrated,artisan_009,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",3,18.0,823.39,123.53,0.23,582.2,1.48,1,1.19,0.73,4392.24,2859.42,4026.73
+price_sample_0091,synthetic_calibrated,artisan_008,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",3,8.4,404.83,68.61,1.4,1671.9,1.23,0,1.0,0.83,2291.39,1418.44,1988.01
+price_sample_0092,synthetic_calibrated,artisan_016,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",4,7.9,366.09,50.27,2.17,1389.5,1.38,0,1.15,0.83,1334.07,1504.58,2190.73
+price_sample_0093,synthetic_calibrated,artisan_017,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",4,5.1,397.13,81.38,1.85,2959.1,1.47,0,0.95,0.66,1580.56,1181.03,1548.52
+price_sample_0094,synthetic_calibrated,artisan_041,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,17.7,994.65,133.14,0.05,88.1,1.52,1,1.17,0.96,4937.15,3437.64,4827.38
+price_sample_0095,synthetic_calibrated,artisan_003,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",2,3.8,257.94,45.74,0.53,582.2,1.34,0,0.97,0.8,1101.51,700.78,888.12
+price_sample_0096,synthetic_calibrated,artisan_006,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",3,2.9,216.39,138.68,0.47,623.0,1.12,0,0.94,0.85,762.48,699.44,849.54
+price_sample_0097,synthetic_calibrated,artisan_047,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,2,4.5,236.99,116.74,3.02,1758.1,1.2,0,1.0,0.9,543.27,799.23,1124.24
+price_sample_0098,synthetic_calibrated,artisan_005,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",3,24.9,614.85,85.94,0.34,542.0,1.57,0,0.96,0.9,3703.07,3346.41,4492.08
+price_sample_0099,synthetic_calibrated,artisan_016,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",2,2.6,149.77,102.13,0.66,450.1,1.33,0,0.91,0.85,982.45,523.6,681.38
+price_sample_0100,synthetic_calibrated,artisan_046,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",4,28.0,814.73,156.11,0.45,567.1,1.58,0,0.94,0.75,2664.2,4421.84,6600.5
+price_sample_0101,synthetic_calibrated,artisan_024,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",3,15.7,540.44,56.67,0.4,310.5,1.52,0,1.09,0.83,3634.2,2265.24,3402.28
+price_sample_0102,synthetic_calibrated,artisan_050,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",3,14.2,383.19,156.69,1.41,1430.0,1.47,1,1.59,0.91,2214.89,2137.38,3599.95
+price_sample_0103,synthetic_calibrated,artisan_033,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",2,14.3,583.15,76.49,0.88,2108.6,1.29,0,1.01,0.74,1293.55,2075.34,3032.77
+price_sample_0104,synthetic_calibrated,artisan_033,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,4,58.7,4116.13,60.54,0.97,1431.4,1.57,0,0.86,0.94,10196.69,15667.19,25101.68
+price_sample_0105,synthetic_calibrated,artisan_042,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",2,6.0,186.65,116.68,0.45,883.1,1.19,0,0.99,0.92,910.67,930.33,1216.61
+price_sample_0106,synthetic_calibrated,artisan_030,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,12.1,1115.5,143.38,0.04,178.4,1.66,0,1.08,0.82,3110.42,2837.93,3986.86
+price_sample_0107,synthetic_calibrated,artisan_016,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,9.2,1335.32,86.1,0.06,82.3,1.89,1,1.31,0.84,4061.16,2622.02,3910.63
+price_sample_0108,synthetic_calibrated,artisan_032,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",2,2.9,182.92,94.87,0.32,845.8,1.11,1,1.45,0.93,901.04,580.84,749.57
+price_sample_0109,synthetic_calibrated,artisan_028,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,4,70.3,4600.78,131.66,0.82,1080.4,1.69,1,1.43,0.67,16747.36,18493.67,29276.4
+price_sample_0110,synthetic_calibrated,artisan_009,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,4,50.8,4823.16,80.69,1.16,1328.5,1.5,0,1.0,0.66,10446.69,14847.95,20500.35
+price_sample_0111,synthetic_calibrated,artisan_010,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,11.9,1819.6,59.5,0.08,146.1,1.63,1,1.56,0.83,5313.78,3432.05,5414.91
+price_sample_0112,synthetic_calibrated,artisan_038,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",3,14.0,676.4,122.57,0.73,1464.4,1.59,0,1.08,0.84,2446.65,2373.97,3441.88
+price_sample_0113,synthetic_calibrated,artisan_010,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",4,8.4,607.66,124.06,0.91,1417.5,1.37,0,0.91,0.82,2233.15,1827.92,2635.9
+price_sample_0114,synthetic_calibrated,artisan_036,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",4,24.0,982.7,85.22,2.71,1473.4,1.59,0,1.05,0.94,4338.16,4547.92,5891.88
+price_sample_0115,synthetic_calibrated,artisan_013,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,11.3,1347.75,152.98,0.08,150.3,1.82,0,1.0,0.81,5085.56,2975.38,4584.23
+price_sample_0116,synthetic_calibrated,artisan_026,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",3,15.5,712.08,74.85,1.02,1799.8,1.34,0,0.93,0.81,1549.47,2530.68,3976.08
+price_sample_0117,synthetic_calibrated,artisan_009,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",2,5.3,213.89,69.09,0.53,801.4,1.29,1,1.36,0.89,534.47,836.83,983.45
+price_sample_0118,synthetic_calibrated,artisan_042,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",3,10.8,439.76,155.67,1.05,1704.3,1.56,1,1.44,0.83,2535.38,1810.43,2877.67
+price_sample_0119,synthetic_calibrated,artisan_027,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",3,27.1,466.35,140.34,0.4,374.5,1.6,0,0.94,0.66,3006.41,3486.07,5190.45
+price_sample_0120,synthetic_calibrated,artisan_009,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,11.3,2113.22,79.68,0.06,134.3,1.82,1,1.32,0.75,5132.8,3921.8,6526.52
+price_sample_0121,synthetic_calibrated,artisan_028,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",4,9.3,530.37,51.45,1.78,1468.4,1.57,1,1.34,0.8,1625.71,1795.47,2639.78
+price_sample_0122,synthetic_calibrated,artisan_045,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",2,5.4,229.56,76.82,1.43,2607.1,1.51,0,0.94,0.69,1954.27,870.68,1214.84
+price_sample_0123,synthetic_calibrated,artisan_009,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",4,12.1,1198.19,112.69,1.63,1643.5,1.56,0,1.05,0.72,2940.18,3065.38,4930.23
+price_sample_0124,synthetic_calibrated,artisan_005,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",4,5.8,407.19,148.35,1.16,2702.6,1.26,0,0.98,0.87,1744.2,1354.49,2035.56
+price_sample_0125,synthetic_calibrated,artisan_004,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,9.6,1523.14,107.67,0.05,137.5,1.64,1,1.28,0.65,3452.26,3099.61,4456.4
+price_sample_0126,synthetic_calibrated,artisan_005,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,2,2.1,231.77,132.28,2.96,5902.5,1.19,0,1.15,0.78,1147.05,571.95,713.99
+price_sample_0127,synthetic_calibrated,artisan_042,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",4,15.7,896.78,87.17,0.23,691.5,1.63,0,1.14,0.8,4038.77,2918.97,4243.29
+price_sample_0128,synthetic_calibrated,artisan_018,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",3,27.1,776.26,53.54,0.4,467.7,1.61,0,0.85,0.72,2347.48,3709.18,5588.84
+price_sample_0129,synthetic_calibrated,artisan_016,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,3,2.2,237.79,104.77,2.94,4992.3,1.04,0,0.92,0.95,888.92,590.06,817.21
+price_sample_0130,synthetic_calibrated,artisan_043,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",3,19.8,573.82,106.81,0.35,594.1,1.37,0,1.02,0.67,3139.84,2784.38,3594.79
+price_sample_0131,synthetic_calibrated,artisan_045,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",3,7.9,274.97,62.07,1.6,1874.7,1.28,0,0.89,0.8,913.98,1275.16,1591.79
+price_sample_0132,synthetic_calibrated,artisan_014,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",3,5.4,267.56,141.66,0.25,965.9,1.16,1,1.49,0.85,1028.43,1050.47,1561.73
+price_sample_0133,synthetic_calibrated,artisan_031,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",3,22.2,866.37,154.84,0.83,2380.6,1.78,1,1.65,0.81,2881.81,3796.21,6143.91
+price_sample_0134,synthetic_calibrated,artisan_025,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",3,4.9,177.48,71.39,0.46,772.7,1.13,0,0.99,0.93,1075.94,830.75,1052.39
+price_sample_0135,synthetic_calibrated,artisan_048,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",3,10.2,1042.65,110.08,2.24,1160.9,1.44,1,1.43,0.73,3975.82,2427.73,3490.03
+price_sample_0136,synthetic_calibrated,artisan_030,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,16.8,1428.26,56.8,0.05,73.9,1.9,0,1.14,0.82,5653.21,3677.46,5712.55
+price_sample_0137,synthetic_calibrated,artisan_049,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,1,3.6,318.51,67.77,2.83,1541.1,1.15,0,1.04,0.87,910.86,710.28,1007.7
+price_sample_0138,synthetic_calibrated,artisan_002,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,3,4.9,257.15,74.4,2.36,4640.4,1.13,0,0.9,0.95,821.45,882.8,1190.25
+price_sample_0139,synthetic_calibrated,artisan_023,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",3,6.1,132.64,155.12,0.43,556.7,1.31,1,1.56,0.68,1161.32,1012.13,1302.98
+price_sample_0140,synthetic_calibrated,artisan_004,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,16.4,1024.03,141.44,0.06,93.1,1.94,0,1.12,0.95,3796.61,3305.67,5546.4
+price_sample_0141,synthetic_calibrated,artisan_018,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,19.1,1926.64,73.64,0.05,135.6,1.58,0,0.85,0.72,3440.41,4492.83,6915.42
+price_sample_0142,synthetic_calibrated,artisan_037,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",4,19.5,1032.45,86.06,2.28,2101.9,1.66,1,1.52,0.76,2338.46,3946.01,5581.22
+price_sample_0143,synthetic_calibrated,artisan_050,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",3,6.3,473.0,159.11,1.24,1298.1,1.58,0,1.05,0.87,1361.64,1340.86,2054.66
+price_sample_0144,synthetic_calibrated,artisan_025,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",3,24.4,592.51,52.79,0.2,423.3,1.44,1,1.22,0.71,3385.42,3237.8,4458.19
+price_sample_0145,synthetic_calibrated,artisan_006,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,2,4.2,269.38,134.13,3.19,1555.5,1.12,0,1.07,0.83,1163.82,819.31,1080.81
+price_sample_0146,synthetic_calibrated,artisan_020,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",3,4.7,130.12,92.16,0.41,761.6,1.12,1,1.27,0.86,839.31,780.4,971.02
+price_sample_0147,synthetic_calibrated,artisan_001,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",3,4.0,219.23,136.49,0.36,634.5,1.34,0,1.14,0.69,704.63,830.72,1033.69
+price_sample_0148,synthetic_calibrated,artisan_019,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",4,9.9,322.75,109.11,1.22,2253.0,1.49,0,0.88,0.84,1597.54,1795.58,2894.75
+price_sample_0149,synthetic_calibrated,artisan_047,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,2,5.8,191.93,135.72,3.11,1811.2,1.25,0,1.05,0.7,660.38,901.85,1088.99
+price_sample_0150,synthetic_calibrated,artisan_039,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,15.0,1701.55,150.82,0.07,104.4,1.52,0,1.06,0.92,5204.22,4147.37,5718.43
+price_sample_0151,synthetic_calibrated,artisan_043,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",5,15.0,1117.6,45.32,2.77,1887.2,1.53,0,1.14,0.79,2081.24,3712.92,5034.48
+price_sample_0152,synthetic_calibrated,artisan_029,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",4,15.5,1217.87,110.63,1.8,1255.4,1.36,1,1.36,0.97,2568.21,3576.0,4891.11
+price_sample_0153,synthetic_calibrated,artisan_022,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",3,6.0,203.38,81.8,0.25,963.7,1.24,1,1.17,0.88,458.5,997.68,1337.33
+price_sample_0154,synthetic_calibrated,artisan_034,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",3,17.7,864.79,91.16,1.72,2115.7,1.63,1,1.48,0.78,4553.93,3168.45,4307.69
+price_sample_0155,synthetic_calibrated,artisan_025,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",2,13.0,442.6,130.28,1.59,887.6,1.24,0,0.91,0.76,1930.83,1859.88,2449.4
+price_sample_0156,synthetic_calibrated,artisan_040,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",3,11.9,506.57,141.46,1.38,1939.2,1.48,1,1.46,0.68,1373.15,1986.78,2809.84
+price_sample_0157,synthetic_calibrated,artisan_024,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",3,21.2,638.21,56.54,0.3,374.3,1.55,0,1.04,0.98,3639.0,2947.25,3941.49
+price_sample_0158,synthetic_calibrated,artisan_023,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,1,3.9,189.03,86.07,2.49,4438.8,1.12,0,1.06,0.8,579.2,626.1,921.56
+price_sample_0159,synthetic_calibrated,artisan_019,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",3,13.8,1030.09,60.19,1.71,2010.8,1.69,0,0.88,0.69,4648.42,2815.28,3940.55
+price_sample_0160,synthetic_calibrated,artisan_035,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,19.9,1053.62,139.61,0.07,88.7,1.95,0,0.95,0.92,4643.11,3790.18,6070.32
+price_sample_0161,synthetic_calibrated,artisan_014,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",5,18.2,880.5,125.29,2.07,915.4,1.41,1,1.25,0.67,3117.75,4099.79,5667.84
+price_sample_0162,synthetic_calibrated,artisan_037,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",3,6.8,202.31,148.02,0.61,465.3,1.33,0,0.87,0.74,927.44,1157.83,1546.36
+price_sample_0163,synthetic_calibrated,artisan_046,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",4,25.6,792.66,121.15,0.32,531.0,1.41,0,0.99,0.86,4305.69,4069.01,5576.34
+price_sample_0164,synthetic_calibrated,artisan_030,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",3,7.3,200.62,132.9,1.85,3246.6,1.36,0,0.96,0.67,1475.2,1200.39,1785.17
+price_sample_0165,synthetic_calibrated,artisan_032,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",4,14.5,826.87,105.68,1.06,2219.6,1.7,0,1.08,0.67,4177.22,3035.05,4187.09
+price_sample_0166,synthetic_calibrated,artisan_001,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,10.4,1932.89,55.83,0.06,70.7,1.92,1,1.48,0.73,4344.44,3579.92,5363.37
+price_sample_0167,synthetic_calibrated,artisan_041,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",3,13.3,689.85,91.51,0.8,933.3,1.29,1,1.45,0.82,1860.36,2277.61,3440.09
+price_sample_0168,synthetic_calibrated,artisan_031,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",3,17.2,490.2,136.71,0.23,447.0,1.42,0,1.09,0.94,3936.62,2454.41,3466.36
+price_sample_0169,synthetic_calibrated,artisan_040,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,3,2.7,220.24,65.57,2.92,5639.5,1.18,0,0.92,0.95,534.09,589.56,794.64
+price_sample_0170,synthetic_calibrated,artisan_016,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",4,23.0,561.68,112.12,0.38,414.0,1.68,1,1.57,0.94,2763.39,3508.55,5510.32
+price_sample_0171,synthetic_calibrated,artisan_019,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",4,6.5,754.06,154.56,1.24,957.8,1.4,0,1.01,0.97,3002.57,1756.87,2416.59
+price_sample_0172,synthetic_calibrated,artisan_035,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",4,6.2,317.75,158.48,0.99,2844.6,1.2,1,1.61,0.96,1318.7,1330.28,1943.85
+price_sample_0173,synthetic_calibrated,artisan_028,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",4,10.0,638.24,104.52,0.87,917.0,1.23,0,1.14,0.7,1770.65,2047.76,2796.87
+price_sample_0174,synthetic_calibrated,artisan_045,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",3,5.8,255.43,46.95,0.24,719.3,1.24,0,0.94,0.89,931.61,991.13,1305.44
+price_sample_0175,synthetic_calibrated,artisan_011,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,2,5.8,254.6,133.96,2.86,2251.3,1.04,0,0.93,0.94,980.16,962.76,1319.63
+price_sample_0176,synthetic_calibrated,artisan_032,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,5,55.4,2382.95,143.12,0.7,910.1,1.79,0,1.05,0.69,18988.12,15240.37,24709.09
+price_sample_0177,synthetic_calibrated,artisan_016,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,1,3.9,226.6,58.01,3.34,5358.7,1.17,0,1.07,0.79,685.56,635.61,884.54
+price_sample_0178,synthetic_calibrated,artisan_008,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",4,9.7,213.17,66.78,1.57,1328.6,1.34,0,1.11,0.91,1187.15,1616.12,2301.24
+price_sample_0179,synthetic_calibrated,artisan_013,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",3,8.9,275.98,114.73,1.5,2856.7,1.37,0,0.91,0.95,1754.71,1447.59,1773.73
+price_sample_0180,synthetic_calibrated,artisan_041,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",4,11.1,437.75,40.18,1.75,3577.2,1.45,1,1.41,0.73,1400.56,2006.95,3321.34
+price_sample_0181,synthetic_calibrated,artisan_006,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",2,6.6,263.57,102.37,0.55,666.6,1.39,1,1.2,0.69,980.44,1055.64,1328.38
+price_sample_0182,synthetic_calibrated,artisan_019,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",4,21.9,1340.83,87.15,2.46,1219.9,1.55,1,1.62,0.69,4311.98,4603.48,6923.75
+price_sample_0183,synthetic_calibrated,artisan_030,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,12.9,1703.89,155.76,0.03,90.1,1.62,1,1.23,0.88,5972.95,3833.35,5424.16
+price_sample_0184,synthetic_calibrated,artisan_046,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,4,73.7,3507.61,45.87,0.78,1374.1,1.49,0,1.11,0.83,16336.82,17980.25,23125.72
+price_sample_0185,synthetic_calibrated,artisan_008,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",3,14.9,801.43,66.67,0.25,460.2,1.57,0,0.88,0.84,4390.43,2451.22,3907.52
+price_sample_0186,synthetic_calibrated,artisan_006,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",4,15.7,874.03,46.08,0.43,473.3,1.59,0,0.96,0.79,3247.65,2855.13,4179.67
+price_sample_0187,synthetic_calibrated,artisan_010,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,15.4,1825.47,117.67,0.05,164.8,1.72,1,1.34,0.79,5331.7,3952.84,6173.68
+price_sample_0188,synthetic_calibrated,artisan_025,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,3,3.4,258.9,98.16,3.3,3760.8,1.12,1,1.31,0.72,1153.07,739.56,929.35
+price_sample_0189,synthetic_calibrated,artisan_034,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,17.2,2399.41,156.88,0.03,135.4,1.62,0,1.13,0.67,6304.64,5187.89,8175.59
+price_sample_0190,synthetic_calibrated,artisan_012,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",3,22.3,812.79,123.72,0.43,311.3,1.58,0,1.02,0.84,2820.65,3305.88,4909.84
+price_sample_0191,synthetic_calibrated,artisan_035,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,10.1,956.95,46.74,0.06,52.6,1.72,1,1.46,0.92,3929.83,2548.99,4318.95
+price_sample_0192,synthetic_calibrated,artisan_038,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",3,24.8,830.92,143.28,0.44,449.4,1.68,0,0.88,0.75,2467.27,3609.2,5562.84
+price_sample_0193,synthetic_calibrated,artisan_042,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,10.1,2353.11,123.23,0.08,152.3,1.6,0,0.9,0.75,5148.17,4021.64,6623.96
+price_sample_0194,synthetic_calibrated,artisan_050,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",4,6.3,621.07,150.52,1.76,1109.3,1.43,0,0.89,0.9,1682.0,1593.74,1999.82
+price_sample_0195,synthetic_calibrated,artisan_046,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,5,52.9,3075.2,69.94,0.64,979.7,1.45,1,1.34,0.89,24425.59,15285.69,21566.6
+price_sample_0196,synthetic_calibrated,artisan_031,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,4,41.5,2443.24,141.49,0.78,1023.1,1.88,1,1.24,0.77,19939.14,10708.35,18812.99
+price_sample_0197,synthetic_calibrated,artisan_022,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,5,63.2,3623.37,118.44,0.96,1103.9,1.43,1,1.64,0.79,17815.99,18246.21,27342.22
+price_sample_0198,synthetic_calibrated,artisan_004,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,5,57.9,4971.52,58.43,0.82,1099.3,1.55,0,1.03,0.72,8605.98,18318.0,24182.3
+price_sample_0199,synthetic_calibrated,artisan_031,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,4,47.3,3511.64,98.69,1.0,863.8,1.67,1,1.59,0.77,15044.77,12869.31,20226.23
+price_sample_0200,synthetic_calibrated,artisan_010,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,3,4.7,167.14,81.25,2.45,5868.2,1.18,0,1.1,0.92,766.69,777.14,1182.45
+price_sample_0201,synthetic_calibrated,artisan_037,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,13.7,1018.43,148.33,0.06,115.3,1.91,0,1.05,0.85,3328.5,2954.61,4857.22
+price_sample_0202,synthetic_calibrated,artisan_009,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",3,15.9,1390.62,92.25,2.79,1791.7,1.73,1,1.61,0.95,2281.91,3470.37,5432.72
+price_sample_0203,synthetic_calibrated,artisan_018,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",4,8.2,418.37,134.39,1.71,2663.2,1.35,0,0.89,0.84,1877.02,1682.31,2426.15
+price_sample_0204,synthetic_calibrated,artisan_035,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",3,6.5,162.26,118.57,0.49,752.1,1.15,0,1.04,0.87,723.58,1052.7,1501.57
+price_sample_0205,synthetic_calibrated,artisan_004,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",5,16.7,814.87,84.69,1.48,2107.9,1.49,0,1.11,0.88,4975.6,3738.56,5184.55
+price_sample_0206,synthetic_calibrated,artisan_018,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",4,7.9,361.39,62.55,1.17,3507.1,1.46,0,1.11,0.92,1443.13,1512.16,1923.0
+price_sample_0207,synthetic_calibrated,artisan_009,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",4,14.8,363.03,63.13,1.62,1971.8,1.3,0,1.13,0.88,1719.65,2357.56,3240.0
+price_sample_0208,synthetic_calibrated,artisan_016,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,2,4.0,239.22,155.26,2.29,3981.0,1.1,0,0.93,0.92,493.33,790.48,935.81
+price_sample_0209,synthetic_calibrated,artisan_015,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",5,13.2,765.38,118.19,1.83,2242.8,1.79,0,0.99,0.69,2716.26,3127.57,3976.25
+price_sample_0210,synthetic_calibrated,artisan_028,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",3,6.3,193.44,66.19,0.35,792.5,1.29,0,0.85,0.98,1164.77,1007.76,1273.85
+price_sample_0211,synthetic_calibrated,artisan_020,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",2,4.7,173.81,73.18,0.36,585.4,1.3,0,1.05,0.71,791.02,738.14,978.47
+price_sample_0212,synthetic_calibrated,artisan_043,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",3,12.8,674.58,118.65,1.8,1163.2,1.37,0,0.86,0.88,2105.11,2233.23,2948.44
+price_sample_0213,synthetic_calibrated,artisan_044,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",5,18.9,980.59,152.88,1.52,1170.4,1.43,0,1.02,0.75,3645.17,4346.47,5665.93
+price_sample_0214,synthetic_calibrated,artisan_042,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",2,6.6,255.83,144.57,1.45,3683.2,1.33,0,0.99,0.69,929.42,1090.1,1435.67
+price_sample_0215,synthetic_calibrated,artisan_031,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,4,55.0,5062.74,85.8,0.78,837.8,1.83,1,1.25,0.79,18030.26,15914.79,23687.88
+price_sample_0216,synthetic_calibrated,artisan_032,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,5,60.2,2783.52,116.14,0.6,991.5,1.78,1,1.53,0.81,19497.59,16715.56,29224.73
+price_sample_0217,synthetic_calibrated,artisan_026,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",3,15.7,522.49,44.53,0.92,1322.3,1.21,1,1.57,0.71,2380.25,2333.27,3153.81
+price_sample_0218,synthetic_calibrated,artisan_007,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",4,21.0,587.75,47.83,0.21,679.4,1.48,0,1.01,0.79,3839.67,3223.83,4789.21
+price_sample_0219,synthetic_calibrated,artisan_023,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,10.0,2260.34,137.44,0.02,79.2,1.94,1,1.16,0.82,3324.43,3702.78,5820.05
+price_sample_0220,synthetic_calibrated,artisan_039,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,1,4.6,280.71,42.37,2.79,3375.5,1.11,0,0.99,0.7,984.05,737.08,966.08
+price_sample_0221,synthetic_calibrated,artisan_043,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,5,59.9,4512.4,90.26,1.14,1158.1,1.71,1,1.54,0.81,18438.17,18349.71,32311.52
+price_sample_0222,synthetic_calibrated,artisan_019,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",2,6.4,573.36,64.92,1.73,1262.8,1.2,0,1.12,0.93,2255.33,1271.88,1611.29
+price_sample_0223,synthetic_calibrated,artisan_047,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,4,71.2,4326.31,94.81,1.19,984.9,1.43,0,1.11,0.93,14332.27,18358.52,27859.13
+price_sample_0224,synthetic_calibrated,artisan_001,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,1,4.7,184.1,82.9,2.21,4298.1,1.26,1,1.56,0.71,785.28,690.0,1021.5
+price_sample_0225,synthetic_calibrated,artisan_045,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",3,14.0,641.98,135.63,0.82,1774.6,1.22,0,0.9,0.79,2270.9,2352.61,3271.51
+price_sample_0226,synthetic_calibrated,artisan_040,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",2,11.0,419.99,127.27,2.06,2552.6,1.37,0,0.98,0.67,1587.34,1696.76,2582.87
+price_sample_0227,synthetic_calibrated,artisan_043,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",4,17.3,1150.59,114.19,1.67,1980.6,1.57,0,1.04,0.7,4844.73,3773.28,6139.15
+price_sample_0228,synthetic_calibrated,artisan_032,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,8.9,1637.47,68.91,0.08,56.5,1.6,0,0.97,0.73,4634.18,2867.83,4081.02
+price_sample_0229,synthetic_calibrated,artisan_029,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,9.4,1646.06,118.4,0.03,103.6,1.75,1,1.2,0.85,4991.07,3202.66,4994.85
+price_sample_0230,synthetic_calibrated,artisan_024,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",2,10.7,411.08,79.84,1.9,2879.9,1.45,0,0.99,0.68,1590.32,1609.07,2320.82
+price_sample_0231,synthetic_calibrated,artisan_036,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",3,5.7,127.32,59.7,0.27,959.3,1.32,1,1.46,0.71,1089.36,863.89,1257.98
+price_sample_0232,synthetic_calibrated,artisan_049,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,5,36.9,4289.69,120.66,0.67,1424.2,1.63,0,1.0,0.97,8769.6,12878.9,17640.77
+price_sample_0233,synthetic_calibrated,artisan_038,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",3,15.2,701.49,149.22,1.46,1043.1,1.53,1,1.48,0.85,1813.77,2560.71,3615.52
+price_sample_0234,synthetic_calibrated,artisan_018,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",4,23.5,1376.39,94.34,1.07,1384.2,1.67,0,0.94,0.88,4869.22,4878.23,7362.43
+price_sample_0235,synthetic_calibrated,artisan_013,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",3,18.7,832.46,81.44,2.14,2464.5,1.64,0,1.0,0.88,2980.18,3251.4,4325.5
+price_sample_0236,synthetic_calibrated,artisan_044,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",4,14.9,590.26,145.3,1.16,817.9,1.24,0,0.87,0.67,1701.09,2680.01,3862.29
+price_sample_0237,synthetic_calibrated,artisan_010,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",2,5.6,167.22,130.43,0.22,1041.9,1.13,0,1.07,0.94,975.63,882.85,1155.67
+price_sample_0238,synthetic_calibrated,artisan_045,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",2,6.7,182.01,154.8,0.69,615.8,1.27,1,1.28,0.85,1033.54,1036.96,1426.51
+price_sample_0239,synthetic_calibrated,artisan_049,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",4,8.8,350.85,133.14,2.15,2023.7,1.26,0,0.91,0.71,1473.98,1696.19,2153.73
+price_sample_0240,synthetic_calibrated,artisan_001,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",3,4.6,270.0,44.79,0.66,857.3,1.33,0,1.1,0.75,1007.97,861.04,1091.43
+price_sample_0241,synthetic_calibrated,artisan_034,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",2,11.7,330.15,134.35,1.11,2720.6,1.34,1,1.59,0.87,1237.74,1687.15,2643.99
+price_sample_0242,synthetic_calibrated,artisan_008,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,3,3.4,198.07,117.07,3.31,2597.2,1.01,0,0.96,0.91,522.01,697.64,902.69
+price_sample_0243,synthetic_calibrated,artisan_034,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,2,4.1,251.75,98.42,1.88,4431.9,1.1,1,1.2,0.97,1033.41,756.07,1078.66
+price_sample_0244,synthetic_calibrated,artisan_044,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",4,21.7,764.46,139.45,2.56,2008.6,1.55,0,0.87,0.88,2220.77,4050.41,5622.13
+price_sample_0245,synthetic_calibrated,artisan_004,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,4,66.8,4041.68,109.0,0.74,981.1,1.59,0,0.98,0.66,19002.09,17226.78,23483.79
+price_sample_0246,synthetic_calibrated,artisan_045,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,1,3.4,250.57,74.78,2.78,4229.5,1.08,0,0.96,0.92,456.85,631.35,740.91
+price_sample_0247,synthetic_calibrated,artisan_035,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",3,15.6,414.83,121.27,1.71,1913.0,1.49,0,1.13,0.83,2062.85,2291.1,2867.54
+price_sample_0248,synthetic_calibrated,artisan_020,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,4,64.9,5181.7,81.26,0.85,1252.2,1.66,1,1.26,0.93,11145.23,17967.13,28001.57
+price_sample_0249,synthetic_calibrated,artisan_049,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,3,3.8,259.93,74.88,1.35,1941.9,1.22,0,0.95,0.69,903.94,762.31,1060.8
+price_sample_0250,synthetic_calibrated,artisan_022,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,16.3,1128.59,108.02,0.07,174.6,1.58,1,1.54,0.89,5055.62,3730.51,5506.36
+price_sample_0251,synthetic_calibrated,artisan_031,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",3,8.1,393.69,98.44,1.04,3007.5,1.23,1,1.56,0.94,1121.13,1454.01,2159.41
+price_sample_0252,synthetic_calibrated,artisan_038,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,3,3.6,268.01,148.76,2.47,3945.6,1.3,0,1.08,0.77,634.28,821.77,1055.66
+price_sample_0253,synthetic_calibrated,artisan_009,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",3,4.8,134.49,83.66,0.21,553.0,1.39,0,1.06,0.9,529.58,788.15,1020.24
+price_sample_0254,synthetic_calibrated,artisan_048,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",4,27.1,468.19,131.38,0.26,405.7,1.39,0,1.01,0.91,3343.15,3939.64,5699.16
+price_sample_0255,synthetic_calibrated,artisan_042,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,2,2.4,343.69,116.03,1.83,4838.6,1.17,0,0.96,0.77,926.23,697.32,847.78
+price_sample_0256,synthetic_calibrated,artisan_034,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",4,14.9,1294.18,98.42,1.76,1748.0,1.58,1,1.23,0.68,3976.65,3553.1,5576.36
+price_sample_0257,synthetic_calibrated,artisan_039,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",4,10.7,365.28,89.75,1.33,1517.3,1.44,0,1.03,0.86,1328.67,1928.95,2488.31
+price_sample_0258,synthetic_calibrated,artisan_037,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,1,2.2,201.65,61.6,3.4,4197.1,1.17,1,1.51,0.87,635.14,461.25,646.76
+price_sample_0259,synthetic_calibrated,artisan_031,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,10.6,1516.15,57.13,0.05,149.8,1.78,0,0.9,0.88,6272.68,2956.58,3968.45
+price_sample_0260,synthetic_calibrated,artisan_013,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,3,5.4,250.87,90.38,1.54,1933.3,1.14,0,0.86,0.91,795.85,948.75,1255.83
+price_sample_0261,synthetic_calibrated,artisan_039,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",3,26.6,798.69,117.91,0.33,448.2,1.32,0,0.92,0.91,4202.34,3742.85,5167.79
+price_sample_0262,synthetic_calibrated,artisan_028,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,4,45.2,4727.33,149.21,0.65,1218.8,1.67,1,1.15,0.9,8629.68,13724.44,18941.29
+price_sample_0263,synthetic_calibrated,artisan_042,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",2,12.9,492.16,83.47,0.87,1712.2,1.3,0,0.98,0.77,1698.59,1852.73,2433.29
+price_sample_0264,synthetic_calibrated,artisan_012,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,14.7,1625.64,158.62,0.05,150.6,1.68,1,1.58,0.69,3753.49,4033.36,7191.93
+price_sample_0265,synthetic_calibrated,artisan_014,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,5,66.4,4842.82,113.68,1.01,836.4,1.59,0,1.09,0.92,15969.36,20195.3,27483.55
+price_sample_0266,synthetic_calibrated,artisan_047,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,2,5.7,230.13,118.74,1.86,5835.9,1.02,0,0.9,0.81,474.09,913.17,1318.16
+price_sample_0267,synthetic_calibrated,artisan_013,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",2,6.0,201.69,123.81,0.51,922.9,1.21,0,1.14,0.68,636.69,952.5,1289.23
+price_sample_0268,synthetic_calibrated,artisan_048,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,3,2.3,168.03,74.14,3.11,5617.5,1.1,0,0.93,0.85,621.5,500.92,672.44
+price_sample_0269,synthetic_calibrated,artisan_012,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",3,4.8,209.38,100.38,0.37,449.5,1.25,1,1.42,0.91,621.52,879.76,1196.86
+price_sample_0270,synthetic_calibrated,artisan_050,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",3,9.8,424.13,143.44,1.53,1921.9,1.33,0,0.92,0.88,1834.0,1731.32,2305.05
+price_sample_0271,synthetic_calibrated,artisan_045,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,2,3.0,168.6,120.84,3.09,1842.1,1.28,0,0.96,0.95,680.95,586.44,871.01
+price_sample_0272,synthetic_calibrated,artisan_016,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",5,13.4,812.32,67.5,2.47,2189.0,1.51,0,0.89,0.68,5059.2,3157.82,3858.92
+price_sample_0273,synthetic_calibrated,artisan_031,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,2,4.5,248.47,158.24,3.26,5409.5,1.15,0,1.12,0.74,621.3,852.21,1069.34
+price_sample_0274,synthetic_calibrated,artisan_033,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,2,3.6,287.27,60.98,3.45,4642.1,1.14,0,0.85,0.72,870.29,704.65,869.02
+price_sample_0275,synthetic_calibrated,artisan_012,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",3,3.6,195.42,113.57,0.38,774.0,1.16,0,0.96,0.93,625.07,736.49,888.44
+price_sample_0276,synthetic_calibrated,artisan_047,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,5,67.2,4032.62,142.76,0.72,1360.0,1.77,0,0.85,0.79,11000.56,19597.78,28724.61
+price_sample_0277,synthetic_calibrated,artisan_032,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",3,6.8,414.63,45.73,1.03,1657.4,1.28,1,1.57,0.68,1737.96,1267.86,1641.96
+price_sample_0278,synthetic_calibrated,artisan_002,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",3,5.8,416.84,155.57,1.16,2812.5,1.43,1,1.54,0.77,1689.38,1261.16,1913.68
+price_sample_0279,synthetic_calibrated,artisan_025,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,5,53.6,5356.76,144.19,0.98,1450.0,1.61,0,0.97,0.95,9574.14,17802.15,23930.23
+price_sample_0280,synthetic_calibrated,artisan_018,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",3,13.8,772.45,129.75,1.27,1430.4,1.27,0,0.89,0.73,1667.5,2454.7,3180.86
+price_sample_0281,synthetic_calibrated,artisan_011,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",4,11.4,651.03,145.44,1.9,650.1,1.53,0,0.87,0.74,2621.32,2449.47,3611.4
+price_sample_0282,synthetic_calibrated,artisan_029,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",2,3.1,254.16,43.43,0.53,1081.3,1.2,0,1.14,0.83,637.16,621.54,962.79
+price_sample_0283,synthetic_calibrated,artisan_038,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",4,22.8,736.13,107.68,0.33,555.8,1.42,1,1.42,0.92,3303.89,3653.91,5216.52
+price_sample_0284,synthetic_calibrated,artisan_023,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",4,20.6,453.74,150.65,0.44,490.8,1.3,0,0.94,0.73,2190.73,3143.34,4142.33
+price_sample_0285,synthetic_calibrated,artisan_026,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",2,7.6,681.7,86.77,1.12,1168.2,1.37,1,1.53,0.95,2620.38,1520.87,2191.09
+price_sample_0286,synthetic_calibrated,artisan_013,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",2,7.8,480.32,116.43,1.38,1181.0,1.45,1,1.16,0.67,2043.2,1368.95,1638.96
+price_sample_0287,synthetic_calibrated,artisan_009,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",3,5.8,157.25,58.08,0.45,640.6,1.19,0,1.15,0.8,986.95,904.08,1335.74
+price_sample_0288,synthetic_calibrated,artisan_005,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",4,10.7,436.49,140.98,1.6,1959.6,1.25,0,0.92,0.9,1999.44,1973.82,2427.92
+price_sample_0289,synthetic_calibrated,artisan_048,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,14.3,2373.17,96.74,0.06,90.6,1.65,0,0.86,0.96,4610.81,4336.06,6652.45
+price_sample_0290,synthetic_calibrated,artisan_008,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",3,18.9,859.61,60.08,1.35,827.3,1.71,1,1.17,0.91,3607.72,3282.19,5347.96
+price_sample_0291,synthetic_calibrated,artisan_016,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,4,55.0,4463.62,80.61,1.18,1331.7,1.43,0,0.9,0.83,10152.21,15310.48,19039.44
+price_sample_0292,synthetic_calibrated,artisan_029,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",4,6.4,372.31,82.98,1.08,3716.3,1.37,0,0.94,0.88,1053.15,1336.89,1744.27
+price_sample_0293,synthetic_calibrated,artisan_018,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,8.8,1132.54,75.48,0.04,97.7,1.5,0,0.96,0.71,2971.65,2356.42,3481.1
+price_sample_0294,synthetic_calibrated,artisan_013,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",4,12.8,694.58,58.5,1.01,1373.7,1.33,1,1.48,0.66,2704.46,2423.48,3477.61
+price_sample_0295,synthetic_calibrated,artisan_032,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,4,39.0,4084.34,140.36,0.99,1168.1,1.75,1,1.33,0.85,10011.49,11858.95,15632.46
+price_sample_0296,synthetic_calibrated,artisan_030,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,4,49.4,4653.48,146.85,1.09,1356.0,1.43,0,1.01,0.89,20529.42,14470.38,19467.09
+price_sample_0297,synthetic_calibrated,artisan_007,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,4,56.3,2825.22,103.14,0.75,1237.7,1.49,0,0.97,0.68,18137.35,13949.08,18211.98
+price_sample_0298,synthetic_calibrated,artisan_012,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",4,21.1,745.89,104.07,0.35,673.4,1.66,0,1.15,0.93,3315.69,3450.54,5030.88
+price_sample_0299,synthetic_calibrated,artisan_039,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",2,8.9,253.48,131.88,2.1,1911.4,1.54,0,0.97,0.89,2098.6,1315.41,1967.16
+price_sample_0300,synthetic_calibrated,artisan_015,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",2,6.4,123.47,138.63,0.54,584.6,1.27,0,1.13,0.7,469.54,930.9,1187.96
+price_sample_0301,synthetic_calibrated,artisan_038,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",2,6.6,402.77,51.03,1.42,3770.1,1.46,0,1.09,0.71,1917.82,1143.5,1725.97
+price_sample_0302,synthetic_calibrated,artisan_003,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",3,2.9,128.95,132.51,0.37,1044.6,1.22,0,1.11,0.72,916.22,605.84,721.89
+price_sample_0303,synthetic_calibrated,artisan_004,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",3,11.2,493.69,107.79,1.06,1776.9,1.26,0,1.15,0.97,2498.49,1861.48,2230.5
+price_sample_0304,synthetic_calibrated,artisan_009,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",4,15.2,707.15,45.92,0.3,334.0,1.5,0,0.89,0.69,3649.73,2626.47,3857.13
+price_sample_0305,synthetic_calibrated,artisan_036,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",5,24.0,1019.4,69.08,1.33,1417.1,1.66,0,0.88,0.79,3132.29,5168.48,6841.06
+price_sample_0306,synthetic_calibrated,artisan_023,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",4,22.7,648.21,150.91,0.26,574.1,1.36,0,0.88,0.89,2866.19,3596.89,4276.62
+price_sample_0307,synthetic_calibrated,artisan_001,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",3,5.6,137.8,94.01,0.21,527.7,1.26,1,1.41,0.74,806.24,896.81,1192.72
+price_sample_0308,synthetic_calibrated,artisan_017,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,1,2.2,190.14,123.58,1.82,3592.3,1.28,1,1.48,0.87,1118.79,511.72,689.8
+price_sample_0309,synthetic_calibrated,artisan_042,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",3,3.5,180.91,157.19,0.25,618.1,1.36,0,0.91,0.82,803.44,753.72,942.42
+price_sample_0310,synthetic_calibrated,artisan_032,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",3,10.2,204.59,122.12,1.36,2046.5,1.55,0,0.93,0.67,1158.87,1537.96,2512.14
+price_sample_0311,synthetic_calibrated,artisan_036,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,2,2.9,218.36,87.14,1.52,4784.5,1.16,0,1.11,0.88,768.56,592.6,771.66
+price_sample_0312,synthetic_calibrated,artisan_035,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,10.5,1107.86,104.96,0.07,162.1,1.64,0,1.01,0.69,6792.53,2583.07,3703.22
+price_sample_0313,synthetic_calibrated,artisan_021,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",3,21.8,876.87,54.21,0.28,651.9,1.59,0,1.11,0.79,3250.62,3247.33,5623.29
+price_sample_0314,synthetic_calibrated,artisan_010,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",2,3.0,149.56,131.49,0.51,576.8,1.27,1,1.27,0.88,714.68,594.55,778.4
+price_sample_0315,synthetic_calibrated,artisan_046,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,10.2,1481.19,96.86,0.03,79.4,1.68,0,1.13,0.96,3685.53,3138.65,4525.76
+price_sample_0316,synthetic_calibrated,artisan_040,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,16.3,2200.16,146.51,0.05,150.9,1.77,0,1.07,0.78,6319.95,4840.57,7512.43
+price_sample_0317,synthetic_calibrated,artisan_034,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,1,3.8,315.4,45.09,3.49,3834.2,1.12,0,1.02,0.82,881.39,702.49,861.13
+price_sample_0318,synthetic_calibrated,artisan_030,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",2,4.4,218.1,46.55,0.46,470.9,1.35,0,1.07,0.69,1038.68,724.45,1058.51
+price_sample_0319,synthetic_calibrated,artisan_026,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",4,18.5,461.21,94.44,0.42,658.3,1.65,1,1.31,0.86,3913.74,2835.78,4813.5
+price_sample_0320,synthetic_calibrated,artisan_006,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",4,10.0,381.72,157.02,1.7,1647.7,1.39,1,1.24,0.76,2009.46,1916.24,2680.75
+price_sample_0321,synthetic_calibrated,artisan_012,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",3,19.9,589.28,132.24,0.31,550.6,1.35,1,1.25,0.86,2846.27,2835.89,4325.06
+price_sample_0322,synthetic_calibrated,artisan_016,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,15.1,1613.57,89.22,0.02,128.0,1.61,0,1.04,0.83,5589.4,3673.34,5006.99
+price_sample_0323,synthetic_calibrated,artisan_003,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",2,11.0,366.75,140.56,1.29,3777.1,1.22,0,0.9,0.87,1644.77,1656.81,2256.21
+price_sample_0324,synthetic_calibrated,artisan_048,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,19.2,1039.69,75.92,0.04,99.3,1.53,0,1.02,0.75,3362.0,4053.21,5350.09
+price_sample_0325,synthetic_calibrated,artisan_034,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",2,13.0,625.42,53.12,1.5,1680.6,1.59,0,1.06,0.96,2815.45,1965.54,2877.53
+price_sample_0326,synthetic_calibrated,artisan_009,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",4,8.9,329.93,115.82,1.54,1703.7,1.41,0,1.14,0.65,891.02,1671.72,2302.1
+price_sample_0327,synthetic_calibrated,artisan_040,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",4,15.8,867.03,107.25,2.08,621.5,1.44,1,1.55,0.75,3606.1,3265.28,4406.06
+price_sample_0328,synthetic_calibrated,artisan_012,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,1,3.3,217.59,120.7,3.31,5087.6,1.19,0,1.04,0.94,838.67,635.29,872.3
+price_sample_0329,synthetic_calibrated,artisan_048,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",2,14.4,484.7,127.0,1.05,1550.2,1.28,0,1.09,0.94,1885.7,2037.3,3105.93
+price_sample_0330,synthetic_calibrated,artisan_037,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",4,16.6,502.58,133.88,0.28,643.1,1.58,1,1.19,0.94,3270.43,2682.41,3965.88
+price_sample_0331,synthetic_calibrated,artisan_012,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",2,4.2,125.98,64.25,0.25,780.1,1.34,0,0.9,0.76,817.91,629.13,784.75
+price_sample_0332,synthetic_calibrated,artisan_034,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,4,43.2,2320.62,86.51,1.12,881.1,1.56,1,1.57,0.94,14197.85,10863.53,16994.96
+price_sample_0333,synthetic_calibrated,artisan_002,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",3,5.4,153.58,64.07,0.34,802.4,1.33,0,0.93,0.7,554.42,858.9,1222.72
+price_sample_0334,synthetic_calibrated,artisan_018,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",2,11.6,401.0,108.89,1.12,2071.9,1.51,0,0.87,0.66,1890.15,1722.09,2398.03
+price_sample_0335,synthetic_calibrated,artisan_028,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,5,42.2,4167.2,111.13,1.1,1289.6,1.71,1,1.56,0.89,18961.77,13963.23,24455.37
+price_sample_0336,synthetic_calibrated,artisan_006,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",4,15.4,589.68,117.33,0.39,488.2,1.68,1,1.6,0.74,3045.38,2605.06,4196.17
+price_sample_0337,synthetic_calibrated,artisan_021,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",3,8.4,216.34,53.55,1.52,3568.1,1.3,1,1.44,0.82,1386.19,1267.39,1682.07
+price_sample_0338,synthetic_calibrated,artisan_035,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",3,4.3,186.15,114.5,0.47,1177.8,1.22,1,1.56,0.85,992.56,811.27,1241.02
+price_sample_0339,synthetic_calibrated,artisan_012,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",5,19.4,1191.49,125.43,2.47,817.2,1.62,1,1.2,0.8,3026.13,4614.92,6797.36
+price_sample_0340,synthetic_calibrated,artisan_021,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",3,12.4,377.67,66.11,0.85,1613.1,1.5,0,1.08,0.87,1928.98,1838.78,2536.36
+price_sample_0341,synthetic_calibrated,artisan_013,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,16.2,1374.9,108.43,0.07,89.6,1.92,0,1.14,0.76,2976.39,3597.43,5993.09
+price_sample_0342,synthetic_calibrated,artisan_004,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",3,6.6,274.86,40.1,0.48,1181.9,1.13,1,1.17,0.79,873.92,1098.71,1564.05
+price_sample_0343,synthetic_calibrated,artisan_025,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",3,11.5,648.12,96.98,0.91,1338.4,1.57,0,0.9,0.98,2253.57,2038.85,2926.7
+price_sample_0344,synthetic_calibrated,artisan_043,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,19.7,1103.66,56.47,0.07,161.8,1.9,0,1.13,0.86,4447.26,4174.23,6953.28
+price_sample_0345,synthetic_calibrated,artisan_023,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",2,7.9,622.06,109.35,1.63,1131.4,1.4,0,1.01,0.77,2882.51,1513.51,2273.66
+price_sample_0346,synthetic_calibrated,artisan_010,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,5,53.6,2458.17,146.79,0.65,1130.7,1.77,0,0.87,0.86,20479.2,14906.16,20942.07
+price_sample_0347,synthetic_calibrated,artisan_035,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",2,8.3,328.17,96.31,1.85,2378.8,1.54,0,0.94,0.66,2053.56,1291.83,1848.77
+price_sample_0348,synthetic_calibrated,artisan_038,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,14.9,1884.48,75.01,0.06,53.5,1.72,1,1.19,0.91,3775.81,3903.94,5672.88
+price_sample_0349,synthetic_calibrated,artisan_001,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",2,5.2,265.62,128.68,0.53,664.3,1.15,0,0.92,0.71,780.92,937.7,1419.58
+price_sample_0350,synthetic_calibrated,artisan_032,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",4,24.8,557.08,92.82,0.36,384.3,1.59,1,1.47,0.9,2418.43,3706.5,5542.08
+price_sample_0351,synthetic_calibrated,artisan_031,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",2,4.2,232.9,96.95,0.27,1089.7,1.1,0,0.98,0.87,1143.78,768.75,986.52
+price_sample_0352,synthetic_calibrated,artisan_040,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",4,14.6,500.74,72.05,0.81,1716.1,1.36,0,1.07,0.89,2133.69,2478.09,3253.23
+price_sample_0353,synthetic_calibrated,artisan_021,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",3,23.4,824.26,41.44,0.22,341.6,1.48,1,1.29,0.71,2169.33,3351.95,5029.04
+price_sample_0354,synthetic_calibrated,artisan_046,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,4,38.5,4195.46,85.12,1.06,1253.5,1.8,1,1.21,0.71,13275.49,11816.95,15360.73
+price_sample_0355,synthetic_calibrated,artisan_018,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,16.3,1901.37,132.41,0.04,151.5,1.62,1,1.34,0.98,3872.95,4527.68,7395.14
+price_sample_0356,synthetic_calibrated,artisan_040,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",4,12.5,993.65,57.26,2.34,1014.9,1.64,0,1.06,0.68,2342.65,2863.41,4191.08
+price_sample_0357,synthetic_calibrated,artisan_002,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,9.8,1860.5,151.95,0.06,84.6,1.82,0,1.02,0.82,6271.82,3511.85,5477.75
+price_sample_0358,synthetic_calibrated,artisan_035,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,4,35.1,5348.71,138.16,0.89,1197.1,1.87,0,1.05,0.78,19139.88,12357.69,16180.59
+price_sample_0359,synthetic_calibrated,artisan_006,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",3,10.3,272.49,64.37,1.62,3909.0,1.43,1,1.35,0.69,1708.74,1559.99,2364.17
+price_sample_0360,synthetic_calibrated,artisan_013,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,1,4.9,268.59,98.71,1.34,3932.5,1.09,0,1.1,0.8,1141.47,808.3,1000.46
+price_sample_0361,synthetic_calibrated,artisan_026,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,1,2.8,280.77,102.77,3.36,5415.9,1.16,0,0.92,0.67,1000.48,635.54,795.48
+price_sample_0362,synthetic_calibrated,artisan_045,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",5,11.8,737.8,45.99,1.41,2108.0,1.56,1,1.45,0.92,2428.93,2789.79,4363.22
+price_sample_0363,synthetic_calibrated,artisan_005,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",3,16.0,1249.22,157.86,2.16,1216.0,1.79,0,0.89,0.93,4679.07,3407.08,5085.57
+price_sample_0364,synthetic_calibrated,artisan_049,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",4,16.4,616.47,59.8,0.26,532.8,1.35,0,1.04,0.77,2709.25,2697.57,3520.86
+price_sample_0365,synthetic_calibrated,artisan_012,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,1,4.8,268.75,74.05,2.8,5065.1,1.14,1,1.22,0.74,767.27,774.8,964.66
+price_sample_0366,synthetic_calibrated,artisan_040,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,15.5,2073.87,81.74,0.02,80.6,1.55,0,0.88,0.77,5638.48,4178.36,5204.01
+price_sample_0367,synthetic_calibrated,artisan_018,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",3,12.7,1237.29,122.23,2.74,1501.4,1.43,0,0.86,0.86,2964.21,2947.02,4042.1
+price_sample_0368,synthetic_calibrated,artisan_007,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,3,2.2,257.47,58.97,1.27,3817.1,1.02,1,1.37,0.84,783.18,563.94,765.51
+price_sample_0369,synthetic_calibrated,artisan_050,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",3,14.6,678.45,128.53,2.54,1313.5,1.45,0,1.0,0.94,2658.4,2631.98,3626.62
+price_sample_0370,synthetic_calibrated,artisan_041,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",4,23.7,761.77,55.27,2.18,713.3,1.41,0,0.99,0.71,3287.39,4253.54,6070.48
+price_sample_0371,synthetic_calibrated,artisan_037,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",3,15.2,835.64,98.71,0.45,536.6,1.63,1,1.52,0.89,2792.23,2549.35,4257.9
+price_sample_0372,synthetic_calibrated,artisan_037,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",3,19.8,469.9,158.95,0.38,501.7,1.47,0,1.09,0.88,2453.64,2732.6,3482.67
+price_sample_0373,synthetic_calibrated,artisan_045,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,3,3.6,193.6,83.01,1.75,5995.3,1.0,0,0.9,0.8,885.13,681.61,917.58
+price_sample_0374,synthetic_calibrated,artisan_012,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",3,12.3,666.76,40.16,1.39,1338.8,1.48,0,0.94,0.9,2413.54,2090.67,3006.84
+price_sample_0375,synthetic_calibrated,artisan_044,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",3,18.7,868.56,151.87,1.83,2329.0,1.51,1,1.34,0.8,2196.97,3357.93,5032.96
+price_sample_0376,synthetic_calibrated,artisan_009,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",4,13.3,690.85,97.42,2.68,1702.2,1.78,1,1.52,0.72,3119.11,2716.77,4171.94
+price_sample_0377,synthetic_calibrated,artisan_004,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",2,4.2,192.39,100.17,0.61,749.6,1.26,0,1.12,0.8,719.97,731.46,1149.07
+price_sample_0378,synthetic_calibrated,artisan_030,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",3,11.1,1318.36,74.6,2.71,807.8,1.47,0,1.0,0.94,3761.4,2780.46,3757.98
+price_sample_0379,synthetic_calibrated,artisan_031,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",4,19.9,781.97,42.58,0.25,308.8,1.62,0,1.01,0.76,3762.34,3277.22,4624.84
+price_sample_0380,synthetic_calibrated,artisan_030,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,14.8,2247.42,76.78,0.07,79.5,1.67,1,1.57,0.7,4027.96,4588.6,7364.28
+price_sample_0381,synthetic_calibrated,artisan_046,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",4,16.6,528.91,124.97,0.43,617.8,1.36,1,1.65,0.84,3302.7,2699.83,3791.33
+price_sample_0382,synthetic_calibrated,artisan_010,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",3,8.1,443.87,104.04,1.06,1269.8,1.53,0,1.13,0.96,1094.2,1509.78,2077.09
+price_sample_0383,synthetic_calibrated,artisan_042,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",4,7.1,423.99,156.35,1.88,3983.4,1.43,0,1.07,0.95,1223.99,1558.36,2379.35
+price_sample_0384,synthetic_calibrated,artisan_020,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,4,51.1,4974.89,93.52,0.66,838.5,1.72,0,0.92,0.96,12196.36,15071.24,22846.68
+price_sample_0385,synthetic_calibrated,artisan_044,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,19.7,1491.64,98.86,0.06,116.5,1.53,0,0.97,0.89,4332.36,4161.35,5312.71
+price_sample_0386,synthetic_calibrated,artisan_036,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,10.6,2231.71,128.98,0.04,107.5,1.57,0,1.12,0.89,4477.88,3743.99,5797.3
+price_sample_0387,synthetic_calibrated,artisan_014,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",4,20.6,840.39,158.4,0.22,684.0,1.6,1,1.35,0.95,3296.03,3537.74,5638.88
+price_sample_0388,synthetic_calibrated,artisan_025,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",4,21.8,469.0,139.15,0.41,421.6,1.52,0,0.86,0.65,3014.43,3295.0,4686.25
+price_sample_0389,synthetic_calibrated,artisan_008,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,13.0,1637.83,122.54,0.03,65.5,1.62,0,0.87,0.9,4982.4,3749.37,5540.74
+price_sample_0390,synthetic_calibrated,artisan_024,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,4,68.8,2737.4,47.02,0.79,1414.8,1.47,1,1.29,0.79,22311.6,16252.02,21927.39
+price_sample_0391,synthetic_calibrated,artisan_033,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,4,65.7,2804.72,51.34,1.05,1180.6,1.84,0,1.06,0.75,19484.58,15716.83,20258.6
+price_sample_0392,synthetic_calibrated,artisan_009,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,3,3.1,305.76,89.44,3.32,2233.6,1.07,0,1.1,0.91,885.47,743.95,1034.83
+price_sample_0393,synthetic_calibrated,artisan_027,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,5,71.6,2584.67,55.75,0.61,1043.7,1.75,1,1.37,0.98,17389.16,19072.62,27572.11
+price_sample_0394,synthetic_calibrated,artisan_015,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,4,69.3,2669.79,67.19,0.68,891.2,1.44,0,1.09,0.68,21035.46,16302.45,22652.21
+price_sample_0395,synthetic_calibrated,artisan_003,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,4,53.8,5198.15,45.19,0.78,807.2,1.45,1,1.45,0.84,11798.28,15774.69,22778.52
+price_sample_0396,synthetic_calibrated,artisan_038,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",3,4.1,256.82,133.7,0.51,779.2,1.12,0,1.08,0.82,995.22,877.39,1172.29
+price_sample_0397,synthetic_calibrated,artisan_047,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,1,5.7,334.1,142.16,2.29,4641.6,1.06,0,0.88,0.93,1176.97,989.26,1188.38
+price_sample_0398,synthetic_calibrated,artisan_008,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",3,5.8,233.98,131.47,1.82,2760.0,1.21,1,1.21,0.74,1570.4,1054.2,1658.76
+price_sample_0399,synthetic_calibrated,artisan_015,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,11.5,2183.05,62.65,0.02,159.3,1.71,0,0.9,0.98,4436.72,4005.2,5766.72
+price_sample_0400,synthetic_calibrated,artisan_026,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",4,23.7,889.91,128.97,0.42,367.5,1.45,1,1.25,0.93,3164.3,3939.9,5600.17
+price_sample_0401,synthetic_calibrated,artisan_018,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,17.1,2101.48,153.19,0.04,136.7,1.93,0,1.0,0.7,4312.81,4870.97,7468.99
+price_sample_0402,synthetic_calibrated,artisan_007,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,3,2.2,163.65,121.37,3.44,3221.8,1.2,1,1.46,0.68,520.15,532.52,883.64
+price_sample_0403,synthetic_calibrated,artisan_013,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,15.9,1635.38,71.4,0.04,161.8,1.75,0,0.86,0.79,6113.3,4139.48,5574.5
+price_sample_0404,synthetic_calibrated,artisan_012,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,3,4.6,305.88,146.16,1.58,3438.1,1.09,0,1.08,0.84,822.31,969.54,1344.83
+price_sample_0405,synthetic_calibrated,artisan_031,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,14.1,1487.08,99.36,0.08,130.2,1.66,0,0.95,0.66,3066.9,3426.49,4753.79
+price_sample_0406,synthetic_calibrated,artisan_025,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",2,8.0,447.99,89.43,0.97,1883.8,1.28,1,1.19,0.88,1861.53,1373.42,1794.29
+price_sample_0407,synthetic_calibrated,artisan_003,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",3,9.6,305.62,101.77,1.45,1257.1,1.36,1,1.31,0.84,1202.62,1547.39,2201.08
+price_sample_0408,synthetic_calibrated,artisan_033,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,10.0,1349.28,156.33,0.03,132.6,1.94,1,1.58,0.72,3704.44,3035.61,4876.07
+price_sample_0409,synthetic_calibrated,artisan_040,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",5,23.4,1174.17,109.38,1.98,1119.4,1.6,0,0.98,0.76,2413.33,5261.55,7362.55
+price_sample_0410,synthetic_calibrated,artisan_013,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",3,7.8,356.24,94.39,1.89,1705.7,1.21,0,1.11,0.84,1167.77,1376.88,2104.04
+price_sample_0411,synthetic_calibrated,artisan_018,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,19.2,1989.92,47.19,0.03,110.1,1.61,0,1.08,0.93,4473.49,4974.71,7440.51
+price_sample_0412,synthetic_calibrated,artisan_019,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",2,3.7,216.2,88.7,0.26,513.1,1.17,0,0.99,0.83,766.39,691.55,783.97
+price_sample_0413,synthetic_calibrated,artisan_018,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",3,14.4,805.35,73.33,0.34,557.7,1.32,0,1.08,0.67,4446.6,2408.68,3529.36
+price_sample_0414,synthetic_calibrated,artisan_043,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",4,11.2,299.22,140.78,2.0,1860.9,1.4,0,0.89,0.87,1618.87,1982.8,2869.89
+price_sample_0415,synthetic_calibrated,artisan_006,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,15.2,2059.79,77.61,0.07,145.8,1.86,0,1.13,0.72,3103.86,4121.0,5525.29
+price_sample_0416,synthetic_calibrated,artisan_032,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,3,3.5,339.74,77.98,2.17,4572.3,1.29,0,1.13,0.77,1018.46,811.47,1083.19
+price_sample_0417,synthetic_calibrated,artisan_048,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,3,5.2,160.93,150.09,2.74,2638.4,1.12,0,1.06,0.95,967.3,896.02,1141.03
+price_sample_0418,synthetic_calibrated,artisan_017,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",3,6.9,720.22,68.26,0.93,2046.3,1.57,0,1.11,0.9,1802.56,1564.73,2470.05
+price_sample_0419,synthetic_calibrated,artisan_031,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,19.1,1399.08,90.68,0.08,63.1,1.57,1,1.18,0.79,5524.4,4412.06,6089.1
+price_sample_0420,synthetic_calibrated,artisan_041,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",4,25.1,511.24,88.08,0.36,425.5,1.33,1,1.41,0.97,4474.34,3692.89,5351.29
+price_sample_0421,synthetic_calibrated,artisan_021,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",3,10.8,680.83,71.28,1.46,1957.5,1.52,1,1.36,0.71,2809.5,1967.11,3194.34
+price_sample_0422,synthetic_calibrated,artisan_006,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",4,12.8,1161.01,60.25,1.6,1414.9,1.47,1,1.33,0.96,2517.64,3077.26,5083.31
+price_sample_0423,synthetic_calibrated,artisan_044,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,9.4,1970.35,62.87,0.07,151.7,1.63,0,0.89,0.93,5268.92,3471.42,4704.63
+price_sample_0424,synthetic_calibrated,artisan_010,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",2,8.9,467.81,114.12,1.7,1317.5,1.47,0,0.85,0.69,1783.29,1463.03,1966.32
+price_sample_0425,synthetic_calibrated,artisan_046,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",3,13.4,465.3,51.43,0.76,1266.0,1.29,0,1.15,0.96,2872.2,2024.23,3099.73
+price_sample_0426,synthetic_calibrated,artisan_020,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",3,12.7,409.51,147.07,0.75,1051.1,1.27,0,0.95,0.8,1380.84,1985.33,2659.76
+price_sample_0427,synthetic_calibrated,artisan_008,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",3,2.7,140.46,144.6,0.62,985.6,1.38,1,1.59,0.85,959.87,605.69,911.37
+price_sample_0428,synthetic_calibrated,artisan_049,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,14.7,2284.28,116.4,0.05,74.6,1.52,1,1.39,0.7,4354.51,4319.03,6728.75
+price_sample_0429,synthetic_calibrated,artisan_003,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,12.3,1963.54,98.22,0.05,160.0,1.89,1,1.2,0.94,3353.37,3943.66,6131.85
+price_sample_0430,synthetic_calibrated,artisan_038,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",3,17.4,1056.63,89.97,0.95,2059.7,1.65,0,0.86,0.87,4165.43,3321.6,5352.06
+price_sample_0431,synthetic_calibrated,artisan_021,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,4,36.2,3718.77,124.92,0.89,1239.8,1.53,0,0.95,0.66,18061.55,10929.84,18418.21
+price_sample_0432,synthetic_calibrated,artisan_014,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",3,25.2,577.33,135.78,0.39,518.9,1.54,1,1.28,0.73,4161.78,3390.61,4576.25
+price_sample_0433,synthetic_calibrated,artisan_011,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",4,20.9,827.95,130.31,2.11,829.1,1.57,0,1.09,0.75,4067.66,3988.76,6116.24
+price_sample_0434,synthetic_calibrated,artisan_029,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,13.7,1744.59,90.77,0.07,155.4,1.78,0,0.98,0.66,4049.63,3931.46,5193.1
+price_sample_0435,synthetic_calibrated,artisan_032,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",3,18.1,646.81,148.86,0.32,359.4,1.35,0,1.1,0.82,2834.01,2718.8,3597.98
+price_sample_0436,synthetic_calibrated,artisan_027,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",2,10.6,674.14,137.54,1.09,1619.8,1.51,1,1.52,0.8,2623.48,1861.08,2624.9
+price_sample_0437,synthetic_calibrated,artisan_046,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",3,9.1,675.84,130.88,1.19,1931.0,1.34,0,1.09,0.72,1397.25,1830.47,2354.35
+price_sample_0438,synthetic_calibrated,artisan_001,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,2,2.5,184.35,97.25,2.79,5409.5,1.29,0,1.0,0.85,1164.0,529.1,710.63
+price_sample_0439,synthetic_calibrated,artisan_020,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",2,7.3,356.24,53.43,0.72,2158.7,1.54,1,1.47,0.86,1965.31,1132.37,1854.94
+price_sample_0440,synthetic_calibrated,artisan_010,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,13.1,1074.69,148.29,0.06,107.9,1.72,1,1.37,0.73,4019.06,3227.28,5052.66
+price_sample_0441,synthetic_calibrated,artisan_001,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",2,9.4,378.27,157.54,2.0,3263.8,1.41,0,0.94,0.81,1470.9,1518.11,2052.14
+price_sample_0442,synthetic_calibrated,artisan_015,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,14.3,1533.01,77.9,0.02,166.1,1.69,0,1.0,0.96,4163.67,3477.06,4347.06
+price_sample_0443,synthetic_calibrated,artisan_047,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",2,4.6,190.1,100.92,0.49,932.2,1.38,0,1.06,0.8,1092.04,771.72,945.01
+price_sample_0444,synthetic_calibrated,artisan_031,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",2,9.4,270.61,129.91,1.77,1561.5,1.27,0,0.88,0.79,2051.13,1382.82,1843.5
+price_sample_0445,synthetic_calibrated,artisan_002,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,2,5.5,221.41,59.03,3.1,5525.1,1.01,1,1.37,0.85,525.6,824.94,1048.93
+price_sample_0446,synthetic_calibrated,artisan_050,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,3,3.1,180.24,122.82,2.39,4512.7,1.21,0,0.98,0.8,1039.13,651.81,840.66
+price_sample_0447,synthetic_calibrated,artisan_036,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,4,55.3,2751.25,54.17,0.72,1053.1,1.76,0,1.08,0.81,21232.34,13630.4,20153.46
+price_sample_0448,synthetic_calibrated,artisan_029,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",4,20.8,605.27,140.18,1.75,1144.8,1.43,1,1.51,0.79,3948.14,3761.45,5766.49
+price_sample_0449,synthetic_calibrated,artisan_015,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",2,14.0,536.03,89.12,1.2,1993.3,1.52,0,0.86,0.7,1254.18,2011.15,3133.25
+price_sample_0450,synthetic_calibrated,artisan_028,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",3,19.5,466.69,150.7,0.24,529.8,1.69,0,1.09,0.94,4690.76,2689.26,4444.88
+price_sample_0451,synthetic_calibrated,artisan_047,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",3,6.6,121.26,73.57,0.46,1132.4,1.31,0,0.91,0.83,1017.07,978.58,1461.25
+price_sample_0452,synthetic_calibrated,artisan_050,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",2,14.8,387.93,104.49,1.13,1806.4,1.55,0,1.01,0.72,2030.98,1957.62,2543.26
+price_sample_0453,synthetic_calibrated,artisan_002,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",3,26.5,692.97,71.04,0.41,421.6,1.47,0,1.07,0.93,2877.52,3579.64,4828.88
+price_sample_0454,synthetic_calibrated,artisan_020,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,13.4,2374.43,136.65,0.08,123.5,1.9,0,1.01,0.85,4007.99,4259.78,6059.12
+price_sample_0455,synthetic_calibrated,artisan_046,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",4,21.3,561.43,79.34,0.35,629.1,1.44,1,1.51,0.92,2307.42,3265.99,5049.23
+price_sample_0456,synthetic_calibrated,artisan_044,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",4,7.8,339.74,133.46,2.03,2836.1,1.42,0,1.06,0.96,1749.99,1547.65,2092.07
+price_sample_0457,synthetic_calibrated,artisan_032,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",4,15.8,767.04,143.59,0.23,385.1,1.49,0,1.13,0.77,4722.23,2857.98,4215.99
+price_sample_0458,synthetic_calibrated,artisan_034,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,1,2.5,210.98,84.94,1.88,1625.9,1.04,0,0.98,0.96,664.17,520.92,672.15
+price_sample_0459,synthetic_calibrated,artisan_001,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,14.6,1001.35,45.36,0.05,90.3,1.7,1,1.34,0.93,5668.55,2952.01,4054.08
+price_sample_0460,synthetic_calibrated,artisan_010,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,9.1,1837.16,114.83,0.04,167.0,1.65,1,1.49,0.8,3668.85,3344.29,4570.62
+price_sample_0461,synthetic_calibrated,artisan_037,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,3,5.2,291.48,107.33,1.48,4017.1,1.06,0,1.02,0.67,850.42,983.81,1281.59
+price_sample_0462,synthetic_calibrated,artisan_002,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",4,25.0,560.38,124.67,0.42,477.7,1.62,0,0.97,0.66,4229.41,3766.3,5207.68
+price_sample_0463,synthetic_calibrated,artisan_002,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",4,9.2,465.73,53.76,0.81,1035.4,1.26,1,1.19,0.75,1829.77,1720.09,2413.75
+price_sample_0464,synthetic_calibrated,artisan_020,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,2,2.4,178.49,147.16,1.79,5737.1,1.27,1,1.27,0.85,627.91,563.25,804.66
+price_sample_0465,synthetic_calibrated,artisan_018,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,4,47.7,4025.3,47.85,0.62,1243.5,1.86,1,1.43,0.84,10338.3,13410.43,23099.17
+price_sample_0466,synthetic_calibrated,artisan_006,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,17.4,1113.55,104.85,0.03,81.9,1.93,0,1.02,0.66,6074.54,3489.1,5650.33
+price_sample_0467,synthetic_calibrated,artisan_001,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",3,27.1,666.98,111.74,0.41,452.1,1.44,0,1.03,0.82,2373.71,3658.09,5122.91
+price_sample_0468,synthetic_calibrated,artisan_009,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,5,70.1,2895.81,100.58,1.08,1418.8,1.87,0,1.14,0.88,12938.31,19084.34,30004.15
+price_sample_0469,synthetic_calibrated,artisan_030,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",5,14.6,1331.21,56.05,2.64,1756.7,1.35,1,1.24,0.83,4254.42,3869.26,5889.57
+price_sample_0470,synthetic_calibrated,artisan_035,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,4,70.7,4892.99,93.42,0.67,1480.4,1.59,0,0.97,0.93,22104.01,18825.93,26759.9
+price_sample_0471,synthetic_calibrated,artisan_013,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",3,5.1,385.79,131.01,1.78,3185.8,1.27,0,1.04,0.92,1180.52,1122.42,1788.01
+price_sample_0472,synthetic_calibrated,artisan_001,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",3,23.8,1110.75,53.31,1.35,1550.6,1.43,1,1.52,0.87,3840.43,4139.06,6430.87
+price_sample_0473,synthetic_calibrated,artisan_009,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,5,72.3,5023.08,145.72,1.04,992.0,1.82,1,1.63,0.87,18349.74,21761.65,40318.3
+price_sample_0474,synthetic_calibrated,artisan_021,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,2,5.4,231.38,54.61,2.39,3730.1,1.16,1,1.51,0.67,1142.48,820.59,1117.27
+price_sample_0475,synthetic_calibrated,artisan_013,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",3,6.8,607.32,43.04,1.51,2169.3,1.37,1,1.27,0.7,1750.15,1415.36,1699.85
+price_sample_0476,synthetic_calibrated,artisan_017,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",2,5.8,259.59,80.9,0.97,2134.0,1.48,0,1.08,0.85,1827.75,946.59,1390.18
+price_sample_0477,synthetic_calibrated,artisan_004,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,4,50.1,5137.28,123.2,1.07,843.4,1.8,1,1.46,0.79,9630.64,15067.56,22681.58
+price_sample_0478,synthetic_calibrated,artisan_015,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",4,13.9,630.8,94.41,1.21,1399.3,1.45,1,1.48,0.87,1246.29,2539.16,3726.61
+price_sample_0479,synthetic_calibrated,artisan_007,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,4,58.8,2422.9,134.73,0.72,1201.2,1.72,1,1.36,0.89,14996.35,14067.73,24104.26
+price_sample_0480,synthetic_calibrated,artisan_033,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",4,13.5,490.03,146.23,1.55,1006.4,1.32,1,1.33,0.65,2236.12,2398.01,3176.19
+price_sample_0481,synthetic_calibrated,artisan_028,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,2,2.8,190.07,149.02,3.01,3037.0,1.2,0,1.14,0.85,703.83,616.29,887.02
+price_sample_0482,synthetic_calibrated,artisan_007,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",4,26.3,859.74,99.51,0.43,555.5,1.58,0,0.91,0.81,4329.79,4200.73,6099.73
+price_sample_0483,synthetic_calibrated,artisan_014,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",3,7.8,795.45,83.54,0.78,842.0,1.25,1,1.25,0.84,2387.32,1756.49,2286.4
+price_sample_0484,synthetic_calibrated,artisan_047,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",2,4.0,208.72,61.42,0.21,1066.4,1.37,1,1.49,0.78,962.24,688.14,1136.54
+price_sample_0485,synthetic_calibrated,artisan_030,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",2,4.2,179.58,60.56,0.46,1029.2,1.29,0,1.06,0.69,1028.48,679.04,803.96
+price_sample_0486,synthetic_calibrated,artisan_039,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",3,11.8,261.14,45.54,1.7,1729.5,1.39,0,0.95,0.67,1913.29,1707.93,2441.02
+price_sample_0487,synthetic_calibrated,artisan_014,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,17.4,2086.5,113.79,0.03,100.5,1.9,0,0.96,0.82,3535.86,4470.99,5959.5
+price_sample_0488,synthetic_calibrated,artisan_018,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,15.7,2085.94,117.97,0.03,166.3,1.7,1,1.26,0.79,4051.4,4606.01,7563.74
+price_sample_0489,synthetic_calibrated,artisan_036,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",2,3.1,133.44,93.34,0.38,846.4,1.24,0,0.98,0.8,758.69,550.73,697.01
+price_sample_0490,synthetic_calibrated,artisan_017,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",5,11.1,1321.18,75.34,1.8,1638.6,1.39,1,1.26,0.69,3231.54,3283.52,4622.43
+price_sample_0491,synthetic_calibrated,artisan_017,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",3,10.2,392.12,141.45,1.15,2891.3,1.25,0,1.06,0.83,1208.19,1744.82,2063.41
+price_sample_0492,synthetic_calibrated,artisan_038,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",4,6.1,644.34,158.71,1.75,2011.7,1.29,0,0.91,0.73,2209.47,1599.1,2409.11
+price_sample_0493,synthetic_calibrated,artisan_022,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,11.8,1181.77,132.42,0.06,77.2,1.7,0,0.96,0.84,3420.07,2854.09,3962.47
+price_sample_0494,synthetic_calibrated,artisan_015,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",3,8.0,388.16,131.54,1.8,2039.0,1.41,0,0.86,0.7,2173.94,1469.7,1829.99
+price_sample_0495,synthetic_calibrated,artisan_025,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",2,15.5,378.67,86.37,1.22,1260.4,1.58,0,0.94,0.71,2271.64,1999.54,2975.84
+price_sample_0496,synthetic_calibrated,artisan_005,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",4,14.0,786.43,119.15,0.94,709.2,1.58,1,1.58,0.79,2486.12,2935.58,4547.05
+price_sample_0497,synthetic_calibrated,artisan_048,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,12.7,2255.38,64.78,0.07,90.3,1.87,0,0.9,0.84,3830.89,3977.51,6005.39
+price_sample_0498,synthetic_calibrated,artisan_029,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",3,25.5,722.18,69.62,0.28,527.7,1.5,0,0.86,0.68,4042.93,3501.17,4700.86
+price_sample_0499,synthetic_calibrated,artisan_026,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",2,4.4,148.73,114.13,0.42,677.0,1.3,0,0.88,0.88,499.09,722.66,956.81
+price_sample_0500,synthetic_calibrated,artisan_045,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,4,71.3,3557.22,131.42,0.67,1058.1,1.78,0,1.08,0.79,10731.51,17645.61,23416.99
+price_sample_0501,synthetic_calibrated,artisan_005,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,3,4.8,299.95,85.74,2.92,5351.0,1.12,1,1.21,0.95,712.62,925.69,1341.02
+price_sample_0502,synthetic_calibrated,artisan_046,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",4,12.0,1256.34,140.99,1.14,634.3,1.4,1,1.42,0.78,2402.21,3137.33,4888.17
+price_sample_0503,synthetic_calibrated,artisan_029,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",4,16.5,771.49,147.12,0.33,476.8,1.32,0,1.01,0.87,3760.55,2952.23,3946.88
+price_sample_0504,synthetic_calibrated,artisan_050,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,2,5.1,335.76,84.96,1.75,1911.2,1.13,0,0.95,0.71,925.12,925.62,1318.45
+price_sample_0505,synthetic_calibrated,artisan_047,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",3,14.6,680.63,137.87,0.28,550.7,1.55,0,0.97,0.79,2693.74,2369.75,3492.25
+price_sample_0506,synthetic_calibrated,artisan_025,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,1,3.8,163.2,137.81,2.69,3160.4,1.02,1,1.3,0.85,1140.05,643.01,881.26
+price_sample_0507,synthetic_calibrated,artisan_017,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",3,22.4,891.64,123.56,0.37,688.9,1.58,1,1.47,0.94,3133.12,3395.2,5053.32
+price_sample_0508,synthetic_calibrated,artisan_025,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,14.0,1956.94,41.6,0.02,148.7,1.56,1,1.36,0.73,2981.61,3825.54,6042.56
+price_sample_0509,synthetic_calibrated,artisan_010,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",4,12.9,630.33,150.81,2.0,2397.2,1.68,1,1.29,0.86,4466.84,2651.64,4336.69
+price_sample_0510,synthetic_calibrated,artisan_015,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,3,3.3,198.45,104.72,3.29,4492.5,1.07,0,1.07,0.85,722.98,674.42,851.2
+price_sample_0511,synthetic_calibrated,artisan_005,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,2,2.3,188.49,116.12,1.53,2419.0,1.03,0,1.1,0.96,600.77,532.31,716.39
+price_sample_0512,synthetic_calibrated,artisan_028,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",3,18.5,842.48,109.17,2.74,982.7,1.74,0,1.14,0.77,3261.34,3264.15,5188.73
+price_sample_0513,synthetic_calibrated,artisan_049,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",2,14.2,707.1,42.38,1.12,1995.7,1.5,0,1.03,0.7,2376.2,2155.28,2870.11
+price_sample_0514,synthetic_calibrated,artisan_005,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,9.6,1603.89,58.57,0.03,51.7,1.73,0,1.0,0.96,6574.48,3131.26,4639.78
+price_sample_0515,synthetic_calibrated,artisan_020,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,12.9,958.24,150.59,0.04,123.5,1.59,0,0.93,0.95,5477.57,2792.28,3904.61
+price_sample_0516,synthetic_calibrated,artisan_028,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",4,8.5,564.98,150.58,1.1,1789.2,1.21,0,0.89,0.85,2706.33,1824.81,2136.87
+price_sample_0517,synthetic_calibrated,artisan_001,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",3,24.8,739.98,150.03,0.3,534.5,1.66,0,0.91,0.79,4249.67,3525.01,5234.56
+price_sample_0518,synthetic_calibrated,artisan_038,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",3,13.3,688.61,150.92,1.66,953.0,1.43,0,1.09,0.74,1594.83,2335.78,3357.21
+price_sample_0519,synthetic_calibrated,artisan_011,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,2,2.0,163.97,123.56,2.41,4445.3,1.22,1,1.34,0.88,579.48,485.53,685.4
+price_sample_0520,synthetic_calibrated,artisan_013,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",3,24.5,814.13,63.03,0.45,648.6,1.48,0,0.88,0.86,2307.76,3480.29,4654.11
+price_sample_0521,synthetic_calibrated,artisan_022,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,4,58.4,3777.06,120.74,0.66,842.7,1.78,1,1.44,0.98,10023.39,15329.6,19823.05
+price_sample_0522,synthetic_calibrated,artisan_032,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",3,5.9,216.7,80.39,0.54,641.6,1.19,1,1.33,0.78,919.28,997.72,1362.24
+price_sample_0523,synthetic_calibrated,artisan_001,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,5,69.8,3525.97,140.25,1.16,818.0,1.46,0,1.14,0.9,12292.94,19685.32,30660.33
+price_sample_0524,synthetic_calibrated,artisan_001,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",5,23.4,1250.1,42.0,1.52,686.9,1.71,1,1.37,0.85,3378.12,5270.1,7244.13
+price_sample_0525,synthetic_calibrated,artisan_031,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",4,14.6,757.34,128.11,1.02,1073.1,1.26,0,1.02,0.93,1981.3,2790.75,3953.56
+price_sample_0526,synthetic_calibrated,artisan_011,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,19.5,1623.25,104.88,0.03,72.2,1.92,0,0.88,0.98,3032.88,4711.63,7454.97
+price_sample_0527,synthetic_calibrated,artisan_050,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",3,8.2,465.93,97.16,1.69,972.3,1.25,0,1.07,0.68,2464.41,1485.59,2187.83
+price_sample_0528,synthetic_calibrated,artisan_025,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",4,10.2,381.26,118.47,1.92,3905.5,1.35,1,1.28,0.75,973.42,1904.78,2571.5
+price_sample_0529,synthetic_calibrated,artisan_048,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",3,18.0,701.93,77.6,1.56,2000.1,1.49,0,0.91,0.78,3506.07,3029.53,4564.68
+price_sample_0530,synthetic_calibrated,artisan_007,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",4,10.1,1281.89,77.91,2.43,1164.0,1.45,0,0.89,0.74,4570.06,2824.3,4078.25
+price_sample_0531,synthetic_calibrated,artisan_039,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,2,3.2,348.07,54.82,3.49,4679.4,1.14,0,1.0,0.88,767.78,719.69,941.86
+price_sample_0532,synthetic_calibrated,artisan_045,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",5,10.7,1292.35,61.48,1.78,1344.4,1.79,0,1.1,0.98,3736.86,3172.83,4883.62
+price_sample_0533,synthetic_calibrated,artisan_049,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",3,7.7,331.96,73.96,1.81,1746.3,1.5,0,0.89,0.9,1623.54,1320.3,1956.57
+price_sample_0534,synthetic_calibrated,artisan_037,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",3,20.2,667.1,147.67,0.25,621.7,1.38,0,0.96,0.93,2535.44,2961.02,4176.84
+price_sample_0535,synthetic_calibrated,artisan_028,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",4,14.4,766.69,51.53,1.77,1051.5,1.22,0,1.05,0.85,2884.7,2697.42,3721.82
+price_sample_0536,synthetic_calibrated,artisan_020,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,15.8,1463.06,123.02,0.07,135.6,1.85,0,1.05,0.74,5147.61,3647.98,5179.49
+price_sample_0537,synthetic_calibrated,artisan_008,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,5,60.7,5197.98,66.99,0.95,1491.1,1.64,0,0.88,0.85,15173.88,19195.62,28374.6
+price_sample_0538,synthetic_calibrated,artisan_005,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",4,11.4,398.81,62.19,1.96,1255.3,1.39,0,1.09,0.81,1511.32,2031.35,3042.41
+price_sample_0539,synthetic_calibrated,artisan_049,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,4,73.6,5162.09,61.68,0.96,926.0,1.68,0,0.89,0.69,11300.3,19630.97,28522.5
+price_sample_0540,synthetic_calibrated,artisan_033,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,5,49.5,3996.61,90.77,1.17,800.1,1.55,0,1.01,0.91,18613.85,15447.63,22378.87
+price_sample_0541,synthetic_calibrated,artisan_034,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",3,9.2,327.65,122.55,1.76,1325.3,1.21,1,1.58,0.72,1023.06,1542.7,2230.99
+price_sample_0542,synthetic_calibrated,artisan_005,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",4,8.5,521.8,148.44,1.14,916.6,1.3,0,1.06,0.83,1350.66,1779.49,2912.87
+price_sample_0543,synthetic_calibrated,artisan_046,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",4,17.9,1118.22,101.37,1.13,2161.0,1.49,0,0.96,0.97,2801.33,3815.09,5357.26
+price_sample_0544,synthetic_calibrated,artisan_041,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",2,7.5,283.38,72.79,2.03,1832.1,1.2,0,1.14,0.77,1023.02,1139.92,1390.72
+price_sample_0545,synthetic_calibrated,artisan_038,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",3,2.9,175.82,108.66,0.34,580.4,1.13,1,1.31,0.9,594.12,628.85,917.92
+price_sample_0546,synthetic_calibrated,artisan_031,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",4,7.3,354.27,101.63,0.87,976.9,1.35,0,0.87,0.89,2915.93,1408.55,1716.61
+price_sample_0547,synthetic_calibrated,artisan_046,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",3,7.8,793.81,135.82,1.25,1186.2,1.37,0,1.11,0.92,1780.34,1807.13,2692.73
+price_sample_0548,synthetic_calibrated,artisan_041,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,4,38.1,2992.12,51.24,0.95,859.2,1.54,0,1.09,0.65,23610.87,10501.43,16634.16
+price_sample_0549,synthetic_calibrated,artisan_031,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",4,21.2,899.08,146.57,0.37,462.2,1.55,0,1.07,0.89,4127.27,3658.55,5029.41
+price_sample_0550,synthetic_calibrated,artisan_039,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,2,5.9,284.9,145.83,2.4,2512.8,1.02,0,1.0,0.96,757.77,1014.83,1136.78
+price_sample_0551,synthetic_calibrated,artisan_022,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,4,68.3,5007.56,142.94,0.77,1138.2,1.53,1,1.47,0.78,23786.06,18520.22,27414.54
+price_sample_0552,synthetic_calibrated,artisan_040,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,8.7,908.84,95.24,0.04,63.9,1.66,0,0.97,0.65,4261.08,2335.18,3322.94
+price_sample_0553,synthetic_calibrated,artisan_027,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",3,26.8,453.11,132.33,0.26,488.3,1.45,0,1.12,0.83,3042.6,3432.94,4920.89
+price_sample_0554,synthetic_calibrated,artisan_001,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",3,14.8,669.15,53.28,1.01,987.2,1.37,1,1.17,0.87,2941.52,2387.43,3769.38
+price_sample_0555,synthetic_calibrated,artisan_027,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,5,57.0,4839.41,125.72,0.79,1335.1,1.84,0,1.13,0.93,13960.2,18046.63,26769.45
+price_sample_0556,synthetic_calibrated,artisan_050,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,3,2.9,285.66,81.06,3.45,4818.4,1.13,1,1.39,0.9,613.72,692.97,980.13
+price_sample_0557,synthetic_calibrated,artisan_018,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",3,22.1,1395.41,69.68,2.44,977.0,1.67,0,1.06,0.82,2792.79,4227.59,6184.7
+price_sample_0558,synthetic_calibrated,artisan_026,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",3,17.8,536.48,57.55,0.2,379.9,1.65,0,1.01,0.88,4616.21,2485.28,3496.81
+price_sample_0559,synthetic_calibrated,artisan_033,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,2,4.6,210.86,72.31,1.85,3079.6,1.13,1,1.17,0.66,501.07,738.57,831.82
+price_sample_0560,synthetic_calibrated,artisan_028,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,4,45.1,3821.24,80.11,0.67,1268.3,1.74,0,0.89,0.77,21567.05,12729.67,19145.6
+price_sample_0561,synthetic_calibrated,artisan_016,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",4,6.9,346.08,50.47,1.04,2962.8,1.41,1,1.63,0.94,1814.28,1347.03,2244.2
+price_sample_0562,synthetic_calibrated,artisan_020,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",4,8.3,390.25,104.03,1.1,1557.9,1.35,0,1.12,0.9,1919.12,1637.61,2401.69
+price_sample_0563,synthetic_calibrated,artisan_029,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",4,10.0,427.71,48.13,1.44,3807.7,1.38,1,1.45,0.88,965.2,1853.34,2839.9
+price_sample_0564,synthetic_calibrated,artisan_032,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",4,11.3,581.07,49.0,1.18,1513.0,1.42,0,1.03,0.72,1214.79,2104.72,2751.32
+price_sample_0565,synthetic_calibrated,artisan_033,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,2,4.0,294.12,71.06,3.16,2833.6,1.08,1,1.26,0.83,678.22,761.18,1120.88
+price_sample_0566,synthetic_calibrated,artisan_042,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,1,6.0,191.99,53.94,2.69,4347.1,1.29,1,1.62,0.94,624.29,785.93,1307.1
+price_sample_0567,synthetic_calibrated,artisan_021,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",2,5.3,121.67,82.66,0.57,587.7,1.18,1,1.48,0.94,1116.53,758.18,1089.01
+price_sample_0568,synthetic_calibrated,artisan_041,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",2,6.2,155.3,72.26,0.49,1036.6,1.33,1,1.27,0.89,736.52,875.46,1036.6
+price_sample_0569,synthetic_calibrated,artisan_030,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",3,25.4,529.25,108.36,0.44,372.2,1.41,1,1.59,0.92,3862.69,3336.36,4530.34
+price_sample_0570,synthetic_calibrated,artisan_007,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",4,11.3,677.04,136.96,1.36,1329.0,1.21,0,1.08,0.86,1242.29,2288.65,2959.07
+price_sample_0571,synthetic_calibrated,artisan_041,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",3,25.1,454.23,135.0,0.34,627.3,1.64,1,1.22,0.9,4662.81,3256.11,4564.17
+price_sample_0572,synthetic_calibrated,artisan_041,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",2,2.6,127.12,105.36,0.25,1103.5,1.22,1,1.26,0.72,709.21,504.18,672.45
+price_sample_0573,synthetic_calibrated,artisan_044,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",4,14.2,400.58,60.35,0.82,942.4,1.58,0,1.03,0.69,2885.93,2314.03,3474.54
+price_sample_0574,synthetic_calibrated,artisan_039,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",2,9.8,237.56,120.07,1.29,3489.2,1.32,1,1.61,0.87,2078.75,1381.73,2111.76
+price_sample_0575,synthetic_calibrated,artisan_001,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,4,66.1,2683.74,57.73,0.87,1357.8,1.89,0,0.88,0.79,19061.69,15680.54,23993.15
+price_sample_0576,synthetic_calibrated,artisan_021,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",3,8.0,373.36,89.67,1.93,2133.7,1.48,0,0.92,0.79,1476.35,1413.03,2098.33
+price_sample_0577,synthetic_calibrated,artisan_025,metal-craft,Dhokra Bell Metal Idol,Chhattisgarh,"Bell Metal Kansa, Beeswax",3,18.1,937.47,109.35,2.19,2021.7,1.67,1,1.15,0.98,2165.75,3309.32,5557.77
+price_sample_0578,synthetic_calibrated,artisan_024,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",2,7.1,236.04,142.4,2.16,3756.3,1.28,0,0.87,0.7,2094.43,1120.39,1428.69
+price_sample_0579,synthetic_calibrated,artisan_045,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,2,3.5,290.28,119.53,1.37,5268.5,1.26,1,1.33,0.68,511.31,756.31,1145.18
+price_sample_0580,synthetic_calibrated,artisan_048,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",4,20.6,775.15,93.28,0.36,305.3,1.34,1,1.47,0.85,2561.26,3407.38,5044.38
+price_sample_0581,synthetic_calibrated,artisan_044,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",3,11.5,723.28,150.3,1.25,1793.1,1.37,1,1.64,0.82,2755.17,2167.33,3024.28
+price_sample_0582,synthetic_calibrated,artisan_048,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",3,25.4,660.8,77.58,0.36,630.9,1.37,0,1.04,0.71,2377.06,3437.13,4702.54
+price_sample_0583,synthetic_calibrated,artisan_002,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",2,7.0,335.39,47.84,1.68,3318.3,1.31,0,1.04,0.66,1243.01,1114.73,1401.43
+price_sample_0584,synthetic_calibrated,artisan_004,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,2,2.4,211.72,157.66,2.93,5814.3,1.15,1,1.35,0.77,556.7,606.98,787.5
+price_sample_0585,synthetic_calibrated,artisan_033,handloom-textiles,Kanchipuram Silk Saree,Tamil Nadu,Pure Mulberry Silk,4,35.9,4827.03,97.23,1.12,826.2,1.48,0,0.87,0.86,22644.08,11951.68,15594.04
+price_sample_0586,synthetic_calibrated,artisan_033,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",4,20.3,509.04,74.9,0.36,676.1,1.32,0,1.05,0.73,4843.44,3085.91,4494.05
+price_sample_0587,synthetic_calibrated,artisan_007,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,9.7,2205.69,105.66,0.08,151.6,1.54,1,1.31,0.96,3322.74,3577.2,5397.81
+price_sample_0588,synthetic_calibrated,artisan_017,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,19.7,2044.72,93.05,0.08,172.2,1.94,0,0.96,0.74,4365.05,5151.87,8210.51
+price_sample_0589,synthetic_calibrated,artisan_024,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",5,12.5,1923.3,100.71,0.04,163.8,1.81,0,1.04,0.89,3824.87,3936.51,5602.34
+price_sample_0590,synthetic_calibrated,artisan_037,paintings,Madhubani Silk Stole,Bihar,"Tussar Silk, Mineral Pigments",4,26.0,550.37,144.9,0.37,439.6,1.49,0,1.1,0.69,2564.19,3899.77,5840.59
+price_sample_0591,synthetic_calibrated,artisan_050,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",3,8.0,497.92,78.07,1.8,1480.8,1.48,0,0.93,0.66,1460.36,1475.99,2073.31
+price_sample_0592,synthetic_calibrated,artisan_004,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",3,13.9,790.35,65.61,0.93,832.1,1.5,0,0.93,0.71,1408.38,2419.71,3149.34
+price_sample_0593,synthetic_calibrated,artisan_027,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,16.0,1289.17,139.67,0.03,167.2,1.65,0,0.9,0.77,4340.01,3516.84,5424.55
+price_sample_0594,synthetic_calibrated,artisan_045,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",4,7.7,202.48,133.97,1.68,1417.9,1.43,0,0.95,0.98,2072.85,1397.12,2193.71
+price_sample_0595,synthetic_calibrated,artisan_001,pottery,Jaipur Blue Pottery Vase,Rajasthan,"Quartz Powder, Fuller Earth, Glaze",2,11.3,433.45,99.93,1.31,3417.6,1.44,1,1.51,0.98,2101.65,1714.23,2565.37
+price_sample_0596,synthetic_calibrated,artisan_014,pottery,Terracotta Kalash,Uttar Pradesh,Terracotta Clay,3,5.9,234.04,105.53,1.58,3199.0,1.1,0,1.14,0.84,475.24,1003.32,1171.01
+price_sample_0597,synthetic_calibrated,artisan_033,toys,Channapatna Lacquer Toy,Karnataka,"Hale Mara Softwood, Natural Shellac",2,5.6,223.83,94.72,0.41,649.4,1.26,0,1.08,0.69,568.97,903.75,1091.64
+price_sample_0598,synthetic_calibrated,artisan_019,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",4,12.9,546.87,73.99,1.38,2095.2,1.54,0,1.09,0.68,2331.15,2304.31,3118.88
+price_sample_0599,synthetic_calibrated,artisan_048,jewellery,Silver Filigree Kundan Earrings,Odisha,"925 Sterling Silver, Polki Kundan",4,15.6,1655.04,136.7,0.06,160.7,1.6,0,1.02,0.69,6237.38,3827.54,5403.08
+price_sample_0600,synthetic_calibrated,artisan_001,wood-craft,Saharanpur Carved Wooden Box,Uttar Pradesh,"Sheesham Wood, Brass Inlay",3,13.8,578.4,72.11,1.42,1230.4,1.56,0,1.05,0.65,2617.1,2203.01,2718.38

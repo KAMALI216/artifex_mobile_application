@@ -1,0 +1,109 @@
+
+# ==========================================
+# ENVIRONMENT VARIABLES AND SECRETS
+# ==========================================
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+
+# Credentials and private keys
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+credentials.json
+service-account*.json
+secrets.json
+secrets.*
+*secret*
+*credentials*
+
+# ==========================================
+# DEPENDENCIES
+# ==========================================
+node_modules/
+**/node_modules/
+.venv/
+.venv-*/
+venv/
+env/
+__pycache__/
+*.py[cod]
+
+# ==========================================
+# EXPO / REACT NATIVE
+# ==========================================
+.expo/
+.expo-shared/
+web-build/
+dist/
+.metro-health-check*
+npm-debug.log*
+yarn-debug.log*
+*.hbc
+
+# ==========================================
+# ANDROID / GRADLE
+# ==========================================
+.gradle/
+**/.gradle/
+**/build/
+# Android generated and local files
+**/android/local.properties
+**/android/.cxx/
+**/android/app/debug/
+**/android/app/release/
+
+# ==========================================
+# PYTHON / ML
+# ==========================================
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.model
+*.pt
+*.pth
+*.h5
+*.keras
+*.onnx
+*.pkl
+*.joblib
+
+# ==========================================
+# EDITORS / OS
+# ==========================================
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ==========================================
+# LOGS / TEMPORARY FILES
+# ==========================================
+*.log
+*.tmp
+*.temp
+*.bak
+*.swp
+# MLflow generated experiment data
+ml/mlruns/
+mlruns/
+# Generated analytics reports
+analytics/reports/
+
+# MLflow experiment tracking data
+**/mlruns/
+# Accidental terminal-generated files
+/apps/mobile/cd
+/apps/mobile/node
+/apps/mobile/npm
+/apps/mobile/npx
+/apps/mobile/where

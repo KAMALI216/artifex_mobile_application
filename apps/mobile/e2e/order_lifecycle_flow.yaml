@@ -1,0 +1,64 @@
+# Maestro E2E Journey 3: B2B Order Lifecycle & Milestone Escrow Flow
+# Platform: Android & iOS
+# Tests end-to-end order progression: RFQ review -> quote acceptance -> milestone deposit -> stage tracking -> delivery confirmation
+appId: com.artifex.mobile
+---
+- launchApp:
+    clearState: true
+
+# 1. Artisan Login & Order Management
+- tapOn: "English"
+- tapOn: "Continue"
+- tapOn: "Heritage Artisan"
+- tapOn: "Login as Artisan"
+
+# 2. View Incoming RFQ in Orders Tab
+- tapOn: "Orders"
+- assertVisible: "Incoming RFQs"
+- tapOn: "RFQ #RFQ-2026-0042" # Tap RFQ from buyer
+- assertVisible: "Bulk Pottery (100 units)"
+
+# 3. Create & Submit Custom Quote
+- tapOn: "Create Custom Quote"
+- tapOn: "Unit Price (INR)"
+- inputText: "1150"
+- tapOn: "Estimated Production Days"
+- inputText: "21"
+- tapOn: "Payment Milestones"
+- assertVisible: "Milestone 1: Advance / Raw Materials (30%)"
+- assertVisible: "Milestone 2: Production Midway (40%)"
+- assertVisible: "Milestone 3: Quality Check & Dispatch (30%)"
+- tapOn: "Send Quote to Buyer"
+- assertVisible: "Quote Sent Successfully"
+
+# 4. Buyer Accepts Quote & Deposits Milestone 1
+- tapOn: "Switch Profile" # Or simulated buyer notification
+- tapOn: "Retail / Bulk Buyer"
+- tapOn: "Orders"
+- tapOn: "Review Quote"
+- assertVisible: "₹1,15,000 Total"
+- tapOn: "Accept Quote & Pay Advance (₹34,500)"
+- extendedWaitUntil:
+    visible: "Escrow Deposit Confirmed"
+    timeout: 5000
+
+# 5. Artisan Updates Production Stages
+- tapOn: "Orders"
+- tapOn: "Active Orders"
+- tapOn: "Update Production Status"
+- tapOn: "Clay Preparation & Centering"
+- tapOn: "Kiln Firing Complete"
+- tapOn: "Attach Quality Inspection Photo"
+- tapOn: "Ready for Dispatch"
+
+# 6. Dispatch & Final Fulfillment
+- tapOn: "Enter Shipping Tracking"
+- inputText: "INDPOST88371900IN"
+- tapOn: "Mark as Shipped"
+- assertVisible: "Status: In Transit"
+
+# 7. Delivery Confirmation & Escrow Release
+- tapOn: "Confirm Delivery & Release Escrow"
+- assertVisible: "Order Completed!"
+- assertVisible: "Full Payment Disbursed to Artisan"
+

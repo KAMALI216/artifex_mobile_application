@@ -1,0 +1,53 @@
+# Maestro E2E Journey 1: Artisan Photo-to-Catalog Publish Flow
+# Platform: Android & iOS
+# Tests complete offline-first artisan workflow: capture -> speech narration -> AI catalog draft -> pricing -> publish
+appId: com.artifex.mobile
+---
+- launchApp:
+    clearState: true
+
+# 1. Onboarding & Language Selection
+- assertVisible: "Artifex"
+- tapOn: "தமிழ்" # Select Tamil (or Hindi/English)
+- assertVisible: "தொடரவும்" # Continue
+- tapOn: "தொடரவும்"
+
+# 2. Select Artisan Role
+- tapOn: "கைவினைஞர்" # Artisan role card
+- tapOn: "உள்நுழைக" # Quick login
+
+# 3. Open Camera & Studio
+- tapOn: "பொருளை சேர்க்க" # Add Product (+) button
+- assertVisible: "கேமரா"
+- tapOn: "புகைப்படம் எடுக்க" # Shutter button
+- assertVisible: "வழிகாட்டல்" # Framing guide
+- tapOn: "தொடரவும்"
+
+# 4. Voice Story Narration
+- assertVisible: "குரல் பதிவு" # Voice Studio
+- tapOn: "பேசத் தொடங்குங்கள்" # Start speaking
+- extendedWaitUntil:
+    visible: "பேசி முடிந்தது"
+    timeout: 5000
+- tapOn: "பேசி முடிந்தது" # Stop recording
+
+# 5. AI Catalog Processing & Guardrails
+- extendedWaitUntil:
+    visible: "மதிப்பாய்வு" # Review draft screen
+    timeout: 10000
+- assertVisible: "கைவினை விவரம்" # Generated craft story
+- assertVisible: "சுற்றுச்சூழல் நட்பு களிமண்" # Extracted materials
+
+# 6. Fair-Wage Pricing Recommendation
+- tapOn: "விலை பரிந்துரை" # Smart Pricing tab
+- assertVisible: "பரிந்துரைக்கப்பட்ட விலை"
+- assertVisible: "உழைப்பு ஊதியம்" # Labor component
+- tapOn: "விலையை ஏற்கவும்" # Accept recommended price
+
+# 7. Final Publish to Marketplace
+- tapOn: "வெளியிடுங்கள்" # Publish button
+- extendedWaitUntil:
+    visible: "வெற்றிகரமாக வெளியிடப்பட்டது!" # Published toast / modal
+    timeout: 5000
+- assertVisible: "சந்தையில் காண்க" # View on marketplace
+

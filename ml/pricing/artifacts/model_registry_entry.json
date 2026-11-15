@@ -1,0 +1,40 @@
+{
+  "name": "xgboost_artisan_pricing",
+  "version": "1.0.0",
+  "stage": "production",
+  "metrics": {
+    "mae": 420.65,
+    "rmse": 934.65,
+    "mape": 7.39,
+    "r2": 0.9798,
+    "interval_coverage": 76.34
+  },
+  "mlflow_run_id": "9f02058fe39f4860b59bd94c98b3c871",
+  "features": [
+    "category_slug",
+    "state",
+    "skill_level",
+    "labour_hours",
+    "material_cost",
+    "packaging_delivery",
+    "weight_kg",
+    "dimensions_cm3",
+    "technique_complexity",
+    "festival_month",
+    "demand_index",
+    "listing_quality",
+    "clip_median_price",
+    "base_cost"
+  ],
+  "best_hyperparameters": {
+    "n_estimators": 120,
+    "max_depth": 3,
+    "learning_rate": 0.05830997909156694,
+    "subsample": 0.8329327038790335,
+    "reg_alpha": 0.007247676144249188,
+    "reg_lambda": 0.02860214049331965,
+    "random_state": 42,
+    "n_jobs": 1
+  },
+  "updated_at": "2026-10-28T21:29:17.267527"
+}

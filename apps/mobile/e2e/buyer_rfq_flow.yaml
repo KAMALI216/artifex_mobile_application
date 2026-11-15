@@ -1,0 +1,53 @@
+# Maestro E2E Journey 2: Buyer Discovery -> RFQ Flow
+# Platform: Android & iOS
+# Tests buyer search, multilingual catalog discovery, and B2B RFQ creation
+appId: com.artifex.mobile
+---
+- launchApp:
+    clearState: true
+
+# 1. Select English & Buyer Role
+- tapOn: "English"
+- tapOn: "Continue"
+- tapOn: "Retail / Bulk Buyer"
+- tapOn: "Continue as Buyer"
+
+# 2. Marketplace Discovery & Search
+- assertVisible: "Explore Heritage Crafts"
+- tapOn: "Search crafts, artisans, regions..."
+- inputText: "Terracotta"
+- pressKey: Enter
+
+# 3. Apply GI Filter & Select Product
+- tapOn: "GI Tagged Only"
+- extendedWaitUntil:
+    visible: "Terracotta Horse"
+    timeout: 5000
+- tapOn: "Terracotta Horse"
+
+# 4. View Provenance, Story & Pricing
+- assertVisible: "Provenance & Artisan Story"
+- assertVisible: "Murugan Velar"
+- assertVisible: "GI Certified"
+- scroll
+
+# 5. Initiate Request for Quote (RFQ)
+- tapOn: "Request Custom Quote (RFQ)"
+- assertVisible: "Bulk Order Requirements"
+
+# 6. Fill RFQ Details
+- tapOn: "Quantity (units)"
+- inputText: "100"
+- tapOn: "Target Unit Price (INR)"
+- inputText: "1200"
+- tapOn: "Custom Requirements"
+- inputText: "Need custom gift packaging with festival motif. Delivery required before Diwali."
+
+# 7. Submit RFQ
+- tapOn: "Submit RFQ to Artisan"
+- extendedWaitUntil:
+    visible: "RFQ Sent Successfully"
+    timeout: 5000
+- assertVisible: "RFQ #RFQ-"
+- tapOn: "Track Quote Requests"
+
