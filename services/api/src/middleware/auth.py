@@ -26,9 +26,12 @@ _jwks_client: Optional[jwt.PyJWKClient] = None
 def get_jwks_client() -> Optional[jwt.PyJWKClient]:
     global _jwks_client
     settings = get_settings()
-    if _jwks_client is None and settings.SUPABASE_JWKS_URL:
+    jwks_url = settings.SUPABASE_JWKS_URL
+    if not jwks_url and settings.SUPABASE_URL:
+        jwks_url = f"{settings.SUPABASE_URL.rstrip('/')}/auth/v1/.well-known/jwks.json"
+    if _jwks_client is None and jwks_url:
         try:
-            _jwks_client = jwt.PyJWKClient(settings.SUPABASE_JWKS_URL, cache_keys=True)
+            _jwks_client = jwt.PyJWKClient(jwks_url, cache_keys=True)
         except Exception:
             _jwks_client = None
     return _jwks_client
@@ -85,20 +88,33 @@ def verify_supabase_token(token: str) -> Dict[str, Any]:
         unverified_header = jwt.get_unverified_header(token)
         alg = unverified_header.get("alg", "HS256")
 
-        if alg in ("RS256", "ES256") and settings.SUPABASE_JWKS_URL:
+        if alg in ("RS256", "ES256"):
             jwks_client = get_jwks_client()
-            if jwks_client:
+            if not jwks_client:
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail=f"Unable to verify token with asymmetric algorithm '{alg}': JWKS client unavailable."
+                )
+            try:
                 signing_key = jwks_client.get_signing_key_from_jwt(token)
                 key = signing_key.key
-            else:
-                key = settings.SUPABASE_JWT_SECRET
-        else:
+            except Exception as e:
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail=f"Unable to find signing key for asymmetric token ({alg}): {str(e)}"
+                )
+        elif alg == "HS256":
             key = settings.SUPABASE_JWT_SECRET
+        else:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail=f"Unsupported JWT signing algorithm: {alg}"
+            )
 
         payload = jwt.decode(
             token,
             key,
-            algorithms=["HS256", "RS256", "ES256"],
+            algorithms=[alg],
             options={
                 "verify_signature": True,
                 "verify_exp": True,
@@ -118,15 +134,22 @@ def verify_supabase_token(token: str) -> Dict[str, Any]:
 
         return payload
 
+    except HTTPException:
+        raise
     except jwt.ExpiredSignatureError:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Token has expired."
         )
-    except jwt.PyJWTError as exc:
+    except (jwt.PyJWTError, ValueError, TypeError) as exc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail=f"Invalid credentials: {str(exc)}"
+        )
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=f"Token verification failed: {str(exc)}"
         )
 
 
@@ -147,8 +170,30 @@ async def get_current_user(
             detail="Invalid token: missing subject (sub)."
         )
 
-    metadata = payload.get("user_metadata", {})
-    role = metadata.get("role") or payload.get("role") or "artisan"
+    metadata = payload.get("user_metadata", {}) or {}
+    app_metadata = payload.get("app_metadata", {}) or {}
+    role = metadata.get("role") or app_metadata.get("role")
+
+    # If role not found in claims, look up in public.profiles or top-level role
+    if role not in ("artisan", "buyer", "admin"):
+        top_role = payload.get("role")
+        if top_role in ("artisan", "buyer", "admin"):
+            role = top_role
+        else:
+            try:
+                from src.database import get_supabase_client
+                client = get_supabase_client()
+                if client:
+                    res = client.table("profiles").select("role, full_name, preferred_language").eq("id", user_id).maybe_single().execute()
+                    if res and res.data and res.data.get("role"):
+                        role = res.data.get("role")
+                        if not metadata.get("name") and res.data.get("full_name"):
+                            metadata["name"] = res.data.get("full_name")
+                        if not metadata.get("language") and res.data.get("preferred_language"):
+                            metadata["language"] = res.data.get("preferred_language")
+            except Exception:
+                pass
+
     if role not in ("artisan", "buyer", "admin"):
         role = "artisan"
 
@@ -173,8 +218,32 @@ async def get_optional_current_user(
         user_id = payload.get("sub")
         if not user_id:
             return None
-        metadata = payload.get("user_metadata", {})
-        role = metadata.get("role") or payload.get("role") or "artisan"
+        metadata = payload.get("user_metadata", {}) or {}
+        app_metadata = payload.get("app_metadata", {}) or {}
+        role = metadata.get("role") or app_metadata.get("role")
+
+        if role not in ("artisan", "buyer", "admin"):
+            top_role = payload.get("role")
+            if top_role in ("artisan", "buyer", "admin"):
+                role = top_role
+            else:
+                try:
+                    from src.database import get_supabase_client
+                    client = get_supabase_client()
+                    if client:
+                        res = client.table("profiles").select("role, full_name, preferred_language").eq("id", user_id).maybe_single().execute()
+                        if res and res.data and res.data.get("role"):
+                            role = res.data.get("role")
+                            if not metadata.get("name") and res.data.get("full_name"):
+                                metadata["name"] = res.data.get("full_name")
+                            if not metadata.get("language") and res.data.get("preferred_language"):
+                                metadata["language"] = res.data.get("preferred_language")
+                except Exception:
+                    pass
+
+        if role not in ("artisan", "buyer", "admin"):
+            role = "artisan"
+
         return AuthenticatedUser(
             id=user_id,
             email=payload.get("email"),

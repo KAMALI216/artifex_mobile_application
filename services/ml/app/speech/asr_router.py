@@ -106,7 +106,8 @@ class ASRRouter:
         duration_seconds: float,
         language: str = "hi",
         text_override: Optional[str] = None,
-        typical_materials: Optional[List[str]] = None
+        typical_materials: Optional[List[str]] = None,
+        audio_bytes: Optional[bytes] = None
     ) -> ASRRoutingResult:
         is_indic = language in ["hi", "ta", "te", "kn", "ml", "mr", "bn", "gu", "or", "pa"]
 
@@ -128,13 +129,35 @@ class ASRRouter:
             fallback_model = f"{self.indic_primary_model}-{language}"
             fallback_conf = indic_confidence
 
+        raw_text = ""
         if text_override:
             raw_text = text_override
+        elif audio_bytes and len(audio_bytes) > 500:
+            # Run local whisper transcription on genuine audio
+            try:
+                import os
+                import tempfile
+                import whisper
+                model = whisper.load_model("base")
+                ext = ".m4a"
+                if audio_bytes.startswith(b"RIFF"):
+                    ext = ".wav"
+                elif audio_bytes.startswith(b"ID3"):
+                    ext = ".mp3"
+                with tempfile.NamedTemporaryFile(suffix=ext, delete=False) as tmp:
+                    tmp.write(audio_bytes)
+                    tmp_path = tmp.name
+                try:
+                    whisper_lang = language if language in ["en", "hi", "ta", "te", "kn", "ml", "mr", "bn", "gu", "pa"] else None
+                    res = model.transcribe(tmp_path, language=whisper_lang, task="transcribe", fp16=False)
+                    raw_text = (res.get("text") or "").strip()
+                finally:
+                    if os.path.exists(tmp_path):
+                        os.unlink(tmp_path)
+            except Exception:
+                raw_text = ""
         else:
-            raw_text = BENCHMARK_INDIC_TRANSCRIPTS.get(
-                language,
-                BENCHMARK_INDIC_TRANSCRIPTS["hi"]
-            )
+            raw_text = ""
 
         corrected_text, corrections = fuzzy_post_correct_materials(
             raw_text,

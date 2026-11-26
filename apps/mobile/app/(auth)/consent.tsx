@@ -23,8 +23,8 @@ export default function ConsentScreen() {
     selectedLanguage === 'ta'
       ? 'ஆர்டிஃபெக்ஸ் அனுமதி வழிகாட்டல்: உங்கள் கைவினைப் பொருட்களின் புகைப்படங்களை எடுக்க கேமரா அனுமதி, உங்கள் குரலில் கைவினை வரலாற்றைப் பதிவு செய்ய மைக்ரோஃபோன் அனுமதி, மற்றும் உலகளாவிய மொழிகளில் மொழிபெயர்க்க மற்றும் நியாயமான விலையைக் கணக்கிட AI செயலாக்க அனுமதி தேவை. தொடர நான் ஒப்புக்கொள்கிறேன் என்பதை அழுத்தவும்.'
       : selectedLanguage === 'hi'
-      ? 'आर्टिफ़ेक्स मीडिया एवं एआई सहमति: शिल्पों की स्पष्ट फोटो लेने और चमक सुधारने के लिए कैमरा अनुमति, आपकी मूल बोली में शिल्प की कहानी रिकॉर्ड करने के लिए माइक्रोफोन अनुमति, तथा वैश्विक भाषाओं में अनुवाद व उचित मूल्य ब्रेकडाउन के लिए एआई प्रोसेसिंग की आवश्यकता है। कृपया सहमति दें और आगे बढ़ें।'
-      : 'Artifex Media & AI Permissions: Camera access to photograph crafts with illumination enhancement, microphone access to record heritage stories, and Multimodal AI processing for translations and fair price suggestions.';
+        ? 'आर्टिफ़ेक्स मीडिया एवं एआई सहमति: शिल्पों की स्पष्ट फोटो लेने और चमक सुधारने के लिए कैमरा अनुमति, आपकी मूल बोली में शिल्प की कहानी रिकॉर्ड करने के लिए माइक्रोफोन अनुमति, तथा वैश्विक भाषाओं में अनुवाद व उचित मूल्य ब्रेकडाउन के लिए एआई प्रोसेसिंग की आवश्यकता है। कृपया सहमति दें और आगे बढ़ें।'
+        : 'Artifex Media & AI Permissions: Camera access to photograph crafts with illumination enhancement, microphone access to record heritage stories, and Multimodal AI processing for translations and fair price suggestions.';
 
   const handleReadFullConsent = async () => {
     speechService.triggerHaptic('medium');
@@ -34,7 +34,16 @@ export default function ConsentScreen() {
   const handleAgreeAndContinue = async () => {
     speechService.triggerHaptic('success');
     await grantConsent();
-    router.push('/(auth)/onboarding');
+    const currentProfile = useAuthStore.getState().profile;
+    if (currentProfile?.onboarding_done) {
+      if (currentProfile.role === 'buyer') {
+        router.replace('/(buyer)');
+      } else {
+        router.replace('/(artisan)');
+      }
+    } else {
+      router.push('/(auth)/onboarding');
+    }
   };
 
   return (

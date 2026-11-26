@@ -1,8 +1,8 @@
 import { useAuthStore } from '../stores/authStore';
 import { ApiResponse } from '../types/api';
+import { ENV } from '../config/env';
 
-const API_BASE_URL =
-  process.env.EXPO_PUBLIC_API_BASE_URL || 'http://10.0.2.2:8000/api/v1';
+const API_BASE_URL = ENV.apiBaseUrl;
 
 export interface RequestOptions extends RequestInit {
   retries?: number;
@@ -23,6 +23,32 @@ class ApiClient {
 
   constructor(baseUrl: string) {
     this.baseUrl = baseUrl.endsWith('/') ? baseUrl.slice(0, -1) : baseUrl;
+    if (typeof __DEV__ !== 'undefined' && __DEV__) {
+      console.log(`[Artifex ApiClient] Active Base URL: ${this.baseUrl}`);
+    }
+  }
+
+  public getBaseUrl(): string {
+    return this.baseUrl;
+  }
+
+  public setBaseUrl(newBaseUrl: string) {
+    this.baseUrl = newBaseUrl.endsWith('/') ? newBaseUrl.slice(0, -1) : newBaseUrl;
+  }
+
+  public resolveUrl(endpoint: string): string {
+    if (endpoint.startsWith('http://') || endpoint.startsWith('https://')) {
+      return endpoint;
+    }
+
+    const cleanEndpoint = endpoint.startsWith('/') ? endpoint.slice(1) : endpoint;
+
+    // Prevent duplicate '/api/v1/api/v1' when endpoint already contains the prefix
+    if (this.baseUrl.endsWith('/api/v1') && cleanEndpoint.startsWith('api/v1/')) {
+      return `${this.baseUrl}/${cleanEndpoint.slice(7)}`;
+    }
+
+    return `${this.baseUrl}/${cleanEndpoint}`;
   }
 
   public async request<T>(
@@ -37,9 +63,7 @@ class ApiClient {
       ...restOptions
     } = options;
 
-    const url = endpoint.startsWith('http')
-      ? endpoint
-      : `${this.baseUrl}${endpoint.startsWith('/') ? endpoint : '/' + endpoint}`;
+    const url = this.resolveUrl(endpoint);
 
     const token = useAuthStore.getState().session?.access_token;
     const requestId = generateRequestId();
@@ -59,6 +83,9 @@ class ApiClient {
       try {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+        if (restOptions.signal) {
+          restOptions.signal.addEventListener('abort', () => controller.abort());
+        }
 
         const response = await fetch(url, {
           ...restOptions,
@@ -173,6 +200,127 @@ class ApiClient {
       created_at: string;
       updated_at?: string;
     }>(`/ai-jobs/${jobId}`);
+  }
+
+  public generateProductDescription(data: {
+    name: string;
+    category?: string;
+    materials?: string;
+    dimensions?: string;
+    price?: number;
+    notes?: string;
+  }) {
+    return this.post<{
+      title: string;
+      description: string;
+      tags: string[];
+      provider: string;
+      model: string;
+      is_fallback: boolean;
+    }>('/ai/product-description', data);
+  }
+
+  public improveDescription(description: string, language: string = 'en') {
+    return this.post<{
+      improved_description: string;
+      provider: string;
+      model: string;
+      is_fallback: boolean;
+    }>('/ai/improve-description', { description, language });
+  }
+
+  public translateText(text: string, sourceLanguage: string = 'en', targetLanguage: string = 'hi') {
+    return this.post<{
+      translated_text: string;
+      source_language: string;
+      target_language: string;
+      provider: string;
+      is_fallback: boolean;
+    }>('/ai/translate', { text, source_language: sourceLanguage, target_language: targetLanguage });
+  }
+
+  public askArtifex(question: string, preferredLanguage: string = 'en') {
+    return this.post<{
+      answer: string;
+      metrics: {
+        products_count: number;
+        low_stock_count: number;
+        pending_orders_count: number;
+        completed_orders_count: number;
+        total_revenue: number;
+        today_revenue: number;
+      };
+      language: string;
+      provider: string;
+    }>('/ai/ask-artifex', { question, preferred_language: preferredLanguage });
+  }
+
+  public photoToRfq(imageBase64: string, mimeType: string = 'image/jpeg') {
+    return this.post<{
+      craft_type: string;
+      title: string;
+      material: string;
+      estimated_dimensions: string;
+      shape: string;
+      color: string;
+      patterns: string;
+      finishing_style: string;
+      specifications: string;
+      estimated_budget_unit: number;
+      estimated_lead_time_days: number;
+      confidence: number;
+    }>('/ai/photo-to-rfq', { image_base64: imageBase64, mime_type: mimeType });
+  }
+
+  public getCooperativeGroups(craftType?: string) {
+    const q = craftType ? `?craft_type=${encodeURIComponent(craftType)}` : '';
+    return this.get<any[]>(`/cooperative/groups${q}`);
+  }
+
+  public getCooperativeOrders() {
+    return this.get<any[]>('/cooperative/orders');
+  }
+
+  public createCooperativeOrder(data: {
+    title: string;
+    craft_type: string;
+    total_qty: number;
+    target_price_unit: number;
+    delivery_date: string;
+    group_id?: string;
+    rfq_id?: string;
+    specs?: Record<string, any>;
+  }) {
+    return this.post<any>('/cooperative/orders', data);
+  }
+
+  public getArtisanCooperativeOpportunities() {
+    return this.get<any[]>('/cooperative/artisan/opportunities');
+  }
+
+  public respondToCooperativeShare(shareId: string, action: 'accept' | 'reject', acceptedQty?: number, notes?: string) {
+    return this.post<any>(`/cooperative/artisan/shares/${shareId}/respond`, {
+      action,
+      accepted_qty: acceptedQty,
+      notes,
+    });
+  }
+
+  public updateShareProgress(shareId: string, progressPct: number, notes?: string) {
+    return this.post<any>(`/cooperative/artisan/shares/${shareId}/progress`, {
+      progress_pct: progressPct,
+      notes,
+    });
+  }
+
+  public getAiHealth() {
+    return this.get<{
+      status: string;
+      gemini: Record<string, unknown>;
+      opencode: Record<string, unknown>;
+      image_studio: Record<string, unknown>;
+      speech_asr: Record<string, unknown>;
+    }>('/ai/health');
   }
 }
 

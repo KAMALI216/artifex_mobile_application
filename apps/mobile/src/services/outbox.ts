@@ -1,6 +1,9 @@
 import { create } from 'zustand';
+import { appStorage } from './appStorage';
 import { secureStorage } from './secureStorage';
 import { supabase } from './supabase';
+import { readUriAsBinary, uploadBinaryToStorage } from './binaryFileReader';
+import { logDevError } from './userFriendlyErrors';
 
 export interface OutboxItem {
   id: string;
@@ -27,7 +30,7 @@ const OUTBOX_STORAGE_KEY = 'artifex_outbox_queue_v1';
 async function persistQueue(queue: OutboxItem[]) {
   try {
     const serialized = JSON.stringify(queue);
-    await secureStorage.setItem(OUTBOX_STORAGE_KEY, serialized);
+    await appStorage.setItem(OUTBOX_STORAGE_KEY, serialized);
   } catch {
     // Storage write warning ignored
   }
@@ -35,7 +38,15 @@ async function persistQueue(queue: OutboxItem[]) {
 
 async function readPersistedQueue(): Promise<OutboxItem[]> {
   try {
-    const serialized = await secureStorage.getItem(OUTBOX_STORAGE_KEY);
+    let serialized = await appStorage.getItem(OUTBOX_STORAGE_KEY);
+    if (!serialized) {
+      // Legacy fallback: check secureStorage and migrate if found
+      serialized = await secureStorage.getItem(OUTBOX_STORAGE_KEY);
+      if (serialized) {
+        await appStorage.setItem(OUTBOX_STORAGE_KEY, serialized);
+        await secureStorage.deleteItem(OUTBOX_STORAGE_KEY).catch(() => { });
+      }
+    }
     if (serialized) {
       return JSON.parse(serialized);
     }
@@ -132,22 +143,45 @@ class OutboxService {
   }
 
   /**
-   * Resumable upload (TUS protocol for Supabase Storage).
+   * Safe media upload to Supabase Storage supporting ArrayBuffer, string URI, or Blob.
+   * Eliminates the React Native Blob body.has crash.
    */
   public async resumableUpload(
     bucket: string,
     path: string,
-    fileBlob: Blob | string,
+    fileInput: ArrayBuffer | Blob | string,
     contentType = 'image/jpeg'
   ): Promise<boolean> {
     try {
+      let uploadData: ArrayBuffer | Blob | string = fileInput;
+      let resolvedContentType = contentType;
+
+      if (typeof fileInput === 'string') {
+        const binary = await readUriAsBinary(fileInput);
+        uploadData = binary.data;
+        resolvedContentType = binary.contentType || contentType;
+      }
+
+      if (uploadData instanceof ArrayBuffer) {
+        const { error } = await uploadBinaryToStorage(bucket, path, uploadData, resolvedContentType, { upsert: true });
+        if (error) {
+          logDevError(`Outbox binary upload failed (${bucket}/${path})`, error);
+          return false;
+        }
+        return true;
+      }
+
       const { error } = await supabase.storage
         .from(bucket)
-        .upload(path, fileBlob, { contentType, upsert: true });
+        .upload(path, uploadData as any, { contentType: resolvedContentType, upsert: true });
 
-      if (error) throw error;
+      if (error) {
+        logDevError(`Outbox upload failed (${bucket}/${path})`, error);
+        return false;
+      }
       return true;
-    } catch {
+    } catch (err) {
+      logDevError(`Outbox media upload exception (${bucket}/${path})`, err);
       return false;
     }
   }
@@ -193,7 +227,7 @@ class OutboxService {
         } else if (item.action === 'upload_media') {
           const bucket = String(item.payload.bucket || 'craft-media');
           const path = String(item.payload.path || `uploads/${item.recordId}`);
-          const fileBlob = item.payload.fileBlob as Blob | string;
+          const fileBlob = (item.payload.fileBlob || item.payload.uri) as ArrayBuffer | Blob | string;
           const contentType = String(item.payload.contentType || 'image/jpeg');
 
           const ok = await this.resumableUpload(bucket, path, fileBlob, contentType);

@@ -141,6 +141,8 @@ class CatalogDraftGenerateResponse(BaseModel):
     product_id: str
     status: str = "draft"
     ai_generated: bool = True
+    is_fallback: bool = False
+    ai_model: Optional[str] = "deterministic-heuristics-v1"
     source_language: str
     extracted_metadata: ExtractedMetadataSchema
     missing_fields: List[str]

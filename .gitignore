@@ -1,13 +1,23 @@
 
-# ==========================================
-# ENVIRONMENT VARIABLES AND SECRETS
-# ==========================================
+# ==================================================
+# ARTIFEX - GITIGNORE
+# React Native + Expo + FastAPI + Python ML + Supabase
+# ==================================================
+
+# ==================================================
+# 1. ENVIRONMENT VARIABLES AND SECRETS
+# ==================================================
+
 .env
 .env.*
 **/.env
 **/.env.*
+
+# Allow safe example environment files
 !.env.example
+!.env.sample
 !**/.env.example
+!**/.env.sample
 
 # Credentials and private keys
 *.pem
@@ -16,56 +26,77 @@
 *.pfx
 *.jks
 *.keystore
+*.mobileprovision
+
 credentials.json
 service-account*.json
+google-service-account*.json
 secrets.json
 secrets.*
 *secret*
 *credentials*
 
-# ==========================================
-# DEPENDENCIES
-# ==========================================
+# ==================================================
+# 2. DEPENDENCIES
+# ==================================================
+
 node_modules/
 **/node_modules/
+
 .venv/
 .venv-*/
 venv/
 env/
+ENV/
+
 __pycache__/
 *.py[cod]
 
-# ==========================================
-# EXPO / REACT NATIVE
-# ==========================================
+# ==================================================
+# 3. EXPO / REACT NATIVE
+# ==================================================
+
 .expo/
 .expo-shared/
 web-build/
 dist/
+
 .metro-health-check*
 npm-debug.log*
 yarn-debug.log*
+pnpm-debug.log*
+
 *.hbc
 
-# ==========================================
-# ANDROID / GRADLE
-# ==========================================
+# ==================================================
+# 4. ANDROID / GRADLE
+# ==================================================
+
 .gradle/
 **/.gradle/
-**/build/
-# Android generated and local files
+
+# Generated Android build outputs
+apps/mobile/android/app/build/
+apps/mobile/android/build/
+apps/mobile/android/.gradle/
+apps/mobile/android/.cxx/
+
+# Android local configuration
 **/android/local.properties
 **/android/.cxx/
 **/android/app/debug/
 **/android/app/release/
 
-# ==========================================
-# PYTHON / ML
-# ==========================================
+# ==================================================
+# 5. PYTHON / FASTAPI / MACHINE LEARNING
+# ==================================================
+
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
 .ipynb_checkpoints/
+
+# Model files
 *.model
 *.pt
 *.pth
@@ -75,35 +106,58 @@ yarn-debug.log*
 *.pkl
 *.joblib
 
-# ==========================================
-# EDITORS / OS
-# ==========================================
+# Python coverage
+.coverage
+.coverage.*
+htmlcov/
+
+# ==================================================
+# 6. EDITORS / OPERATING SYSTEM
+# ==================================================
+
 .vscode/
 .idea/
 *.iml
+
 .DS_Store
 Thumbs.db
 desktop.ini
 
-# ==========================================
-# LOGS / TEMPORARY FILES
-# ==========================================
+# ==================================================
+# 7. LOGS / TEMPORARY FILES
+# ==================================================
+
 *.log
 *.tmp
 *.temp
 *.bak
 *.swp
-# MLflow generated experiment data
+
+# ==================================================
+# 8. MLFLOW GENERATED EXPERIMENT DATA
+# ==================================================
+
 ml/mlruns/
 mlruns/
-# Generated analytics reports
+**/mlruns/
+
+# ==================================================
+# 9. GENERATED ANALYTICS REPORTS
+# ==================================================
+
 analytics/reports/
 
-# MLflow experiment tracking data
-**/mlruns/
-# Accidental terminal-generated files
-/apps/mobile/cd
-/apps/mobile/node
-/apps/mobile/npm
-/apps/mobile/npx
-/apps/mobile/where
+# ==================================================
+# 10. LOCAL DATABASES AND BACKUPS
+# ==================================================
+
+*.sqlite
+*.sqlite3
+*.db
+*.bak
+
+# ==================================================
+# END OF ARTIFEX GITIGNORE
+# ==================================================
+/scripts/find_active_gemini_model.py
+/scripts/test_gemini_and_opencode_features.py

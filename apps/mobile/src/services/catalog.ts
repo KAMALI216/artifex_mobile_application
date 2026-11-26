@@ -3,6 +3,7 @@
  * Connects to Phase 7 API endpoints with offline draft persistence and outbox queuing.
  */
 
+import { appStorage } from './appStorage';
 import { secureStorage } from './secureStorage';
 import { apiClient } from './api';
 import { useOutboxStore } from './outbox';
@@ -31,11 +32,12 @@ const LOCAL_DRAFT_KEY = 'artifex_persistent_product_draft_v1';
 export const catalogService = {
   /**
    * Saves product draft state locally to survive app-kill or crashes.
+   * Uses non-sensitive appStorage to avoid SecureStore 2048-byte limit warnings.
    */
   async saveLocalDraft(draft: LocalDraftState): Promise<void> {
     try {
       const serialized = JSON.stringify(draft);
-      await secureStorage.setItem(LOCAL_DRAFT_KEY, serialized);
+      await appStorage.setItem(LOCAL_DRAFT_KEY, serialized);
     } catch {
       // Ignore storage errors gracefully
     }
@@ -43,10 +45,19 @@ export const catalogService = {
 
   /**
    * Retrieves saved draft if available.
+   * Checks appStorage first, with legacy fallback to secureStorage for seamless migration.
    */
   async loadLocalDraft(): Promise<LocalDraftState | null> {
     try {
-      const serialized = await secureStorage.getItem(LOCAL_DRAFT_KEY);
+      let serialized = await appStorage.getItem(LOCAL_DRAFT_KEY);
+      if (!serialized) {
+        serialized = await secureStorage.getItem(LOCAL_DRAFT_KEY);
+        if (serialized) {
+          // Migrate to appStorage and clean up secureStorage
+          await appStorage.setItem(LOCAL_DRAFT_KEY, serialized);
+          await secureStorage.deleteItem(LOCAL_DRAFT_KEY).catch(() => {});
+        }
+      }
       return serialized ? JSON.parse(serialized) : null;
     } catch {
       return null;
@@ -58,7 +69,8 @@ export const catalogService = {
    */
   async clearLocalDraft(): Promise<void> {
     try {
-      await secureStorage.deleteItem(LOCAL_DRAFT_KEY);
+      await appStorage.deleteItem(LOCAL_DRAFT_KEY);
+      await secureStorage.deleteItem(LOCAL_DRAFT_KEY).catch(() => {});
     } catch {
       // Ignore
     }

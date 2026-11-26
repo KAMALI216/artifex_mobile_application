@@ -29,4 +29,11 @@ export * from './CapacityCalendar';
 export * from './AdminDashboard';
 export * from './ArtisanInsightsView';
 export * from './VirtualCraftList';
+export * from './UserAvatar';
+export * from './ArtifexLogo';
+export * from './ImageEditorModal';
+export * from './ProductQrModal';
+export * from './LiveSpeechModal';
+export * from './AiDescriptionModal';
+export * from './DraggableCropBox';
 

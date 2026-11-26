@@ -20,7 +20,7 @@ from src.logging_config import setup_json_logging
 from src.middleware.rate_limit import RateLimitMiddleware
 from src.middleware.request_id import RequestIDMiddleware
 from src.middleware.security_headers import SecurityHeadersMiddleware
-from src.routers import admin, analytics, auth, catalog, chat, image, insight, insights, order, pricing, reviews, rfq, shipping, voice
+from src.routers import admin, ai, analytics, auth, catalog, chat, cooperative, image, insight, insights, offers, order, pricing, reviews, rfq, shipping, voice
 
 # Initialize structured JSON logging
 setup_json_logging("artifex-api")
@@ -157,9 +157,15 @@ def create_app() -> FastAPI:
     # Register Routers
     api_prefix = "/api/v1"
     app.include_router(auth.router, prefix=api_prefix)
+    app.include_router(ai.router, prefix=api_prefix)
+    app.include_router(ai.router)  # Direct /ai/product-description, /ai/improve-description, /ai/health, etc.
     app.include_router(catalog.router, prefix=api_prefix)
     app.include_router(catalog.router, prefix="/v1")  # Direct /v1/catalog/draft
     app.include_router(rfq.router, prefix=api_prefix)
+    app.include_router(cooperative.router, prefix=api_prefix)
+    app.include_router(cooperative.router)  # Direct /cooperative/orders, /cooperative/artisan/...
+    app.include_router(offers.router, prefix=api_prefix)
+    app.include_router(offers.router)  # Direct /offers, /offers/buyer, /offers/artisan
     app.include_router(order.router, prefix=api_prefix)
     app.include_router(insight.router, prefix=api_prefix)
     app.include_router(image.router, prefix=api_prefix)

@@ -24,7 +24,7 @@ export default function AuthLayout() {
       <Stack.Screen name="language" options={{ headerShown: false }} />
       <Stack.Screen name="welcome" options={{ headerShown: false }} />
       <Stack.Screen name="role" options={{ title: t('selectRole', { ns: 'auth' }) }} />
-      <Stack.Screen name="login" options={{ title: t('enterPhone', { ns: 'auth' }) }} />
+      <Stack.Screen name="login" options={{ headerShown: false }} />
       <Stack.Screen name="consent" options={{ title: t('consentTitle', { ns: 'consent' }) }} />
       <Stack.Screen name="onboarding" options={{ title: t('onboardingTitle', { ns: 'auth' }) }} />
     </Stack>

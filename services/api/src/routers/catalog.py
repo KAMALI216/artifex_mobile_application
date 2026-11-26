@@ -16,11 +16,11 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 current_dir = os.path.dirname(os.path.abspath(__file__))
 ml_root_path = os.path.abspath(os.path.join(current_dir, "../../../ml"))
 if ml_root_path not in sys.path:
-    sys.path.insert(0, ml_root_path)
+    sys.path.append(ml_root_path)
 
 services_ml_src = os.path.abspath(os.path.join(current_dir, "../../../ml/src"))
 if services_ml_src not in sys.path:
-    sys.path.insert(0, services_ml_src)
+    sys.path.append(services_ml_src)
 
 from app.nlp import (
     apply_safety_guardrails,
@@ -35,6 +35,7 @@ from src.adapters.ondc import ondc_adapter
 from src.cache import api_ttl_cache
 from src.config import get_settings
 from src.database import get_supabase_client, memory_db
+from src.services.ai_provider import ai_provider
 
 try:
     from embeddings.clip_embedder import clip_embedder
@@ -569,6 +570,28 @@ async def generate_catalog_draft(
         sanitized_transcript,
         source_language=req.source_language
     )
+    is_ai_fallback = True
+    ai_model_name = "deterministic-heuristics-v1"
+
+    # Attempt enhancement via primary Gemini provider
+    try:
+        gemini_desc = ai_provider.gemini.generate_description(
+            name=extracted.name or "Handcrafted Artisan Piece",
+            category=req.category_slug or "craft",
+            materials=", ".join(extracted.materials) if extracted.materials else "",
+            dimensions=extracted.size or "",
+            price=extracted.price_mentioned or 0.0,
+            notes=sanitized_transcript
+        )
+        if gemini_desc and not gemini_desc.is_fallback:
+            content.title = gemini_desc.title[:70]
+            content.description = gemini_desc.description
+            if len(gemini_desc.tags) >= 8:
+                content.tags = gemini_desc.tags[:12]
+            is_ai_fallback = False
+            ai_model_name = f"gemini/{gemini_desc.model}"
+    except Exception:
+        pass
 
     # 5. Multilingual IndicTrans2 Translation with Glossary Protection & chrF validation
     product_id = str(uuid.uuid4())
@@ -675,6 +698,8 @@ async def generate_catalog_draft(
             product_id=product_id,
             status="draft",
             ai_generated=True,
+            is_fallback=is_ai_fallback,
+            ai_model=ai_model_name,
             source_language=req.source_language,
             extracted_metadata=ExtractedMetadataSchema(**extracted.model_dump()),
             missing_fields=extracted.missing_fields,

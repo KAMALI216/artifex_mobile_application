@@ -8,12 +8,14 @@ import {
   Dimensions,
   StatusBar,
   Platform,
+  ActivityIndicator,
 } from 'react-native';
 import { router, useRootNavigationState } from 'expo-router';
 import { useAuthStore } from '@/stores/authStore';
 import { COLORS } from '@/theme/colors';
 import { SPACING, RADIUS } from '@/theme/spacing';
 import { speechService } from '@/services/speech';
+import { ArtifexLogo } from '@/components/ArtifexLogo';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -25,6 +27,7 @@ export default function ArtifexSplashScreen() {
   const profile = useAuthStore((state) => state.profile);
 
   const hasRedirected = useRef(false);
+  const [minSplashElapsed, setMinSplashElapsed] = useState(false);
 
   // Animations
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -38,68 +41,77 @@ export default function ArtifexSplashScreen() {
     hasRedirected.current = true;
     speechService.triggerHaptic('light');
 
-    if (isAuthenticated && profile?.onboarding_done) {
-      if (role === 'buyer') {
+    const auth = useAuthStore.getState();
+    if (auth.isAuthenticated && auth.profile?.onboarding_done) {
+      if (auth.profile.role === 'buyer') {
         router.replace('/(buyer)');
-      } else if (role === 'admin') {
-        router.replace('/(admin)');
       } else {
         router.replace('/(artisan)');
       }
-    } else {
-      // First-time or unauthenticated user: navigate to existing language selection screen
-      router.replace('/(auth)/language');
+      return;
     }
+
+    if (auth.isAuthenticated && !auth.profile?.onboarding_done) {
+      router.replace('/(auth)/onboarding');
+      return;
+    }
+
+    // Expected launch flow for first-time / non-authenticated users
+    router.replace('/(auth)/language');
   };
 
   useEffect(() => {
-    // 1. Initial entrance animation
+    // 1. Fast, smooth entrance animation
     Animated.parallel([
       Animated.timing(fadeAnim, {
         toValue: 1,
-        duration: 800,
+        duration: 450,
         useNativeDriver: true,
       }),
       Animated.spring(scaleAnim, {
         toValue: 1,
-        friction: 7,
-        tension: 40,
+        friction: 8,
+        tension: 60,
         useNativeDriver: true,
       }),
     ]).start();
 
-    // 2. Delayed content entrance for tagline & description
+    // 2. Snappy content entrance for tagline & description
     Animated.parallel([
       Animated.timing(contentFadeAnim, {
         toValue: 1,
-        duration: 900,
-        delay: 350,
+        duration: 450,
+        delay: 150,
         useNativeDriver: true,
       }),
       Animated.timing(contentSlideAnim, {
         toValue: 0,
-        duration: 900,
-        delay: 350,
+        duration: 450,
+        delay: 150,
         useNativeDriver: true,
       }),
     ]).start();
 
-    // 3. Elegant progress bar fill over splash duration (~2.5s)
+    // 3. Progress bar fill over splash duration (1.0s)
     Animated.timing(progressAnim, {
       toValue: 1,
-      duration: 2500,
+      duration: 1000,
       useNativeDriver: false,
     }).start();
 
-    // 4. Automatic navigation after splash sequence completes
-    const timer = setTimeout(() => {
-      if (navigationState?.key && !isLoading) {
-        navigateNext();
-      }
-    }, 2800);
+    const minTimer = setTimeout(() => {
+      setMinSplashElapsed(true);
+    }, 950);
 
-    return () => clearTimeout(timer);
-  }, [navigationState?.key, isLoading]);
+    return () => clearTimeout(minTimer);
+  }, []);
+
+  // Smoothly trigger navigation when navigation is ready, splash min time has elapsed, and auth state is loaded
+  useEffect(() => {
+    if (minSplashElapsed && navigationState?.key && !isLoading && !hasRedirected.current) {
+      navigateNext();
+    }
+  }, [minSplashElapsed, navigationState?.key, isLoading]);
 
   // When navigator is ready or user taps to skip early
   const handleScreenPress = () => {
@@ -130,7 +142,7 @@ export default function ArtifexSplashScreen() {
 
       {/* Main Central Brand Area */}
       <View style={styles.centerContainer}>
-        {/* Layered Artisan Emblem */}
+        {/* Universal Artifex Logo */}
         <Animated.View
           style={[
             styles.emblemWrapper,
@@ -140,36 +152,7 @@ export default function ArtifexSplashScreen() {
             },
           ]}
         >
-          {/* Outer Terracotta Concentric Ring */}
-          <View style={styles.outerRing}>
-            {/* Middle Gold Border Ring */}
-            <View style={styles.middleRing}>
-              {/* Inner Royal Maroon Core */}
-              <View style={styles.innerCore}>
-                {/* Handcrafted Pottery Urn & Craft Symbol */}
-                <Text style={styles.emblemIcon}>🏺</Text>
-                <View style={styles.sparkleBadge}>
-                  <Text style={styles.sparkleText}>✨</Text>
-                </View>
-              </View>
-            </View>
-          </View>
-        </Animated.View>
-
-        {/* Brand Name */}
-        <Animated.View
-          style={[
-            styles.brandTextGroup,
-            {
-              opacity: fadeAnim,
-              transform: [{ scale: scaleAnim }],
-            },
-          ]}
-        >
-          <View style={styles.guildBadge}>
-            <Text style={styles.guildBadgeText}>HERITAGE CRAFT PLATFORM</Text>
-          </View>
-          <Text style={styles.brandTitle}>ARTIFEX</Text>
+          <ArtifexLogo size="lg" variant="full" />
         </Animated.View>
 
         {/* Tagline & One-Line Description */}
@@ -191,6 +174,14 @@ export default function ArtifexSplashScreen() {
           <Text style={styles.description}>
             Empowering artisans to showcase their crafts and connect with the right market.
           </Text>
+
+          {/* Loading Indicator when initializing profile/session */}
+          {isLoading && (
+            <View style={styles.loadingBox}>
+              <ActivityIndicator size="small" color={COLORS.terracotta || '#C2410C'} />
+              <Text style={styles.loadingText}>Connecting to craft guild...</Text>
+            </View>
+          )}
         </Animated.View>
 
         {/* Subtle Artisan-Inspired Craft Visuals Strip */}
@@ -248,6 +239,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.lg,
     paddingTop: Platform.OS === 'ios' ? 54 : 36,
     paddingBottom: Platform.OS === 'ios' ? 44 : 28,
+    ...(Platform.OS === 'web' ? { cursor: 'pointer' as any } : {}),
   },
 
   topPatternContainer: {
@@ -417,7 +409,27 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 22,
     maxWidth: 320,
-    marginBottom: SPACING.xl,
+    marginBottom: SPACING.lg,
+  },
+
+  loadingBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    marginBottom: SPACING.md,
+    backgroundColor: '#FAF6EE',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: RADIUS.full,
+    borderWidth: 1,
+    borderColor: '#E5DAC8',
+  },
+
+  loadingText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#C2410C',
   },
 
   craftVisualsStrip: {

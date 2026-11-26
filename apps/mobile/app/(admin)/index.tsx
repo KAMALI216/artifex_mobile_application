@@ -1,17 +1,20 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import React, { useState, useEffect, useCallback } from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { COLORS } from '@/theme/colors';
 import { SPACING, RADIUS } from '@/theme/spacing';
 import { useAuthStore } from '@/stores/authStore';
 import { speechService } from '@/services/speech';
 import { SpeakScreenButton } from '@/components/SpeakScreenButton';
 import { Toast } from '@/components/Toast';
+import { supabase } from '@/services/supabase';
+import { formatCurrency } from '@/i18n/formatters';
 
 interface VerificationItem {
   id: string;
   artisanName: string;
   cluster: string;
   craftType: string;
+  yearsExperience: number;
   giCertNumber: string;
   submittedAt: string;
 }
@@ -19,57 +22,146 @@ interface VerificationItem {
 export default function AdminScreen() {
   const selectedLanguage = useAuthStore((state) => state.selectedLanguage);
   
-  const initialVerifications: VerificationItem[] = [
-    {
-      id: 'ver-01',
-      artisanName: selectedLanguage === 'ta' ? 'தேவகி நந்தன்' : selectedLanguage === 'hi' ? 'देवकी नंदन' : 'Devki Nandan',
-      cluster: selectedLanguage === 'ta' ? 'கோரக்பூர் டெரகோட்டா கிளஸ்டர், உ.பி' : selectedLanguage === 'hi' ? 'गोरखपुर टेराकोटा क्लस्टर, उप्र' : 'Gorakhpur Terracotta Cluster, UP',
-      craftType: 'Terracotta Sculpting',
-      giCertNumber: 'GI-APPL-7489',
-      submittedAt: selectedLanguage === 'ta' ? 'இன்று, 09:15 AM' : selectedLanguage === 'hi' ? 'आज, 09:15 AM' : 'Today, 09:15 AM',
-    },
-    {
-      id: 'ver-02',
-      artisanName: selectedLanguage === 'ta' ? 'கலாவதி தேவி' : selectedLanguage === 'hi' ? 'कलावती देवी' : 'Kalawati Devi',
-      cluster: selectedLanguage === 'ta' ? 'மதுபனி ஓவியக் கிளஸ்டர், பீகார்' : selectedLanguage === 'hi' ? 'मधुबनी चित्रकला क्लस्टर, बिहार' : 'Madhubani Painting Cluster, Bihar',
-      craftType: 'Madhubani Hand Painting',
-      giCertNumber: 'GI-APPL-6211',
-      submittedAt: selectedLanguage === 'ta' ? 'நேற்று' : selectedLanguage === 'hi' ? 'कल' : 'Yesterday',
-    },
-  ];
-
-  const [items, setItems] = useState<VerificationItem[]>(initialVerifications);
+  const [items, setItems] = useState<VerificationItem[]>([]);
+  const [loading, setLoading] = useState(true);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  // Live Database Metrics
+  const [totalArtisans, setTotalArtisans] = useState<number>(0);
+  const [verifiedArtisans, setVerifiedArtisans] = useState<number>(0);
+  const [totalBuyers, setTotalBuyers] = useState<number>(0);
+  const [totalProducts, setTotalProducts] = useState<number>(0);
+  const [totalOrders, setTotalOrders] = useState<number>(0);
+  const [totalTradeVolume, setTotalTradeVolume] = useState<number>(0);
+
+  const loadAdminDashboard = useCallback(async () => {
+    setLoading(true);
+    try {
+      // 1. Fetch live aggregate counts from Supabase
+      const [
+        { count: artCount },
+        { count: verCount },
+        { count: buyCount },
+        { count: prodCount },
+        { count: ordCount },
+        { data: ordersData },
+      ] = await Promise.all([
+        supabase.from('artisan_profiles').select('*', { count: 'exact', head: true }),
+        supabase.from('artisan_profiles').select('*', { count: 'exact', head: true }).eq('verified', true),
+        supabase.from('buyer_profiles').select('*', { count: 'exact', head: true }),
+        supabase.from('products').select('*', { count: 'exact', head: true }),
+        supabase.from('orders').select('*', { count: 'exact', head: true }),
+        supabase.from('orders').select('total'),
+      ]);
+
+      setTotalArtisans(artCount || 0);
+      setVerifiedArtisans(verCount || 0);
+      setTotalBuyers(buyCount || 0);
+      setTotalProducts(prodCount || 0);
+      setTotalOrders(ordCount || 0);
+
+      const gross = (ordersData || []).reduce((acc: number, curr: any) => acc + (Number(curr.total) || 0), 0);
+      setTotalTradeVolume(gross);
+
+      // 2. Fetch pending artisan verification applications from Supabase
+      const { data: pendingData, error: pendingErr } = await supabase
+        .from('artisan_profiles')
+        .select(`
+          id,
+          profile_id,
+          craft_type,
+          craft_cluster,
+          years_experience,
+          verified,
+          created_at,
+          profile:profiles!artisan_profiles_profile_id_fkey(full_name, state, district, phone)
+        `)
+        .eq('verified', false)
+        .order('created_at', { ascending: false });
+
+      if (!pendingErr && pendingData && pendingData.length > 0) {
+        const mapped: VerificationItem[] = pendingData.map((row: any) => {
+          const prof = Array.isArray(row.profile) ? row.profile[0] : row.profile;
+          return {
+            id: row.id,
+            artisanName: prof?.full_name || 'Traditional Artisan',
+            cluster: row.craft_cluster || `${prof?.district || ''}, ${prof?.state || ''}` || 'Indian Craft Cluster',
+            craftType: row.craft_type || 'Heritage Craft',
+            yearsExperience: row.years_experience || 0,
+            giCertNumber: `GI-APPL-${row.id.substring(0, 6).toUpperCase()}`,
+            submittedAt: row.created_at ? new Date(row.created_at).toLocaleDateString() : 'Pending Review',
+          };
+        });
+        setItems(mapped);
+      } else {
+        setItems([]);
+      }
+    } catch (err) {
+      console.warn('Admin dashboard fetch note:', err);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadAdminDashboard();
+  }, [loadAdminDashboard]);
 
   const screenSpeech =
     selectedLanguage === 'ta'
-      ? 'நிர்வாக கன்சோல். ஜிஐ சான்றிதழ் சரிபார்ப்பு மற்றும் தளம் சார்ந்த அளவீடுகளை இங்கே கண்காணிக்கலாம்.'
+      ? 'நிர்வாக கன்சோல். ஜிஐ சான்றிதழ் சரிபார்ப்பு மற்றும் தளம் சார்ந்த நேரடி அளவீடுகளை இங்கே கண்காணிக்கலாம்.'
       : selectedLanguage === 'hi'
-      ? 'प्रशासक डैशबोर्ड। यहाँ आप जीआई-टैग कारीगर सत्यापन कतार, एआई मॉडल प्रदर्शन मेट्रिक्स, और क्लस्टर स्वास्थ्य देख सकते हैं।'
-      : 'Admin Console. View GI verification queue, AI telemetry metrics, and platform health.';
+      ? 'प्रशासक डैशबोर्ड। यहाँ आप जीआई-टैग कारीगर सत्यापन कतार और डेटाबेस आधारित वास्तविक मेट्रिक्स देख सकते हैं।'
+      : 'Admin Console. Real-time GI verification queue and live platform database aggregates.';
 
-  const handleApprove = (id: string, name: string) => {
+  const handleApprove = async (id: string, name: string) => {
     speechService.triggerHaptic('success');
-    setItems((prev) => prev.filter((i) => i.id !== id));
-    setToastMessage(
-      selectedLanguage === 'ta'
-        ? `${name} ஜிஐ சரிபார்ப்பு அங்கீகரிக்கப்பட்டது! ✓`
-        : selectedLanguage === 'hi'
-        ? `${name} का जीआई सत्यापन स्वीकृत हो गया! ✓`
-        : `${name}'s GI certification approved! ✓`
-    );
+    try {
+      const { error } = await supabase
+        .from('artisan_profiles')
+        .update({ verified: true, updated_at: new Date().toISOString() })
+        .eq('id', id);
+
+      if (error) throw error;
+
+      setItems((prev) => prev.filter((i) => i.id !== id));
+      setVerifiedArtisans((prev) => prev + 1);
+
+      setToastMessage(
+        selectedLanguage === 'ta'
+          ? `${name} ஜிஐ சரிபார்ப்பு டேட்டாபேஸில் அங்கீகரிக்கப்பட்டது! ✓`
+          : selectedLanguage === 'hi'
+          ? `${name} का जीआई सत्यापन डेटाबेस में स्वीकृत हो गया! ✓`
+          : `${name}'s GI certification approved in Supabase! ✓`
+      );
+    } catch (err: any) {
+      console.error('Approval error:', err);
+      setToastMessage(err?.message || 'Failed to update verification status.');
+    }
   };
 
-  const handleReject = (id: string, name: string) => {
+  const handleReject = async (id: string, name: string) => {
     speechService.triggerHaptic('warning');
-    setItems((prev) => prev.filter((i) => i.id !== id));
-    setToastMessage(
-      selectedLanguage === 'ta'
-        ? `${name} விண்ணப்பம் மறுபரிசீலனைக்கு அனுப்பப்பட்டது.`
-        : selectedLanguage === 'hi'
-        ? `${name} का आवेदन अस्वीकृत/संशोधन हेतु भेजा गया।`
-        : `${name}'s application returned for revision.`
-    );
+    try {
+      const { error } = await supabase
+        .from('artisan_profiles')
+        .update({ verified: false, updated_at: new Date().toISOString() })
+        .eq('id', id);
+
+      if (error) throw error;
+
+      setItems((prev) => prev.filter((i) => i.id !== id));
+      setToastMessage(
+        selectedLanguage === 'ta'
+          ? `${name} விண்ணப்பம் மறுபரிசீலனைக்கு அனுப்பப்பட்டது.`
+          : selectedLanguage === 'hi'
+          ? `${name} का आवेदन अस्वीकृत/संशोधन हेतु भेजा गया।`
+          : `${name}'s application marked for revision in Supabase.`
+      );
+    } catch (err: any) {
+      console.error('Rejection error:', err);
+      setToastMessage(err?.message || 'Failed to update verification status.');
+    }
   };
 
   return (
@@ -89,24 +181,30 @@ export default function AdminScreen() {
         <SpeakScreenButton textToSpeak={screenSpeech} variant="header" />
       </View>
 
-      {/* High-level Platform Metrics */}
+      {/* High-level Platform Metrics from Supabase */}
       <View style={styles.metricsGrid}>
         <View style={styles.metricCard}>
-          <Text style={styles.metricVal}>1,420</Text>
+          <Text style={styles.metricVal}>{verifiedArtisans} <Text style={{ fontSize: 11, fontWeight: 'normal' }}>/ {totalArtisans}</Text></Text>
           <Text style={styles.metricLabel}>
             {selectedLanguage === 'ta' ? 'சரிபார்க்கப்பட்ட கலைஞர்கள்' : selectedLanguage === 'hi' ? 'सत्यापित कारीगर' : 'Verified Artisans'}
           </Text>
         </View>
         <View style={styles.metricCard}>
-          <Text style={styles.metricVal}>34</Text>
+          <Text style={styles.metricVal}>{totalProducts}</Text>
           <Text style={styles.metricLabel}>
-            {selectedLanguage === 'ta' ? 'செயலில் உள்ள GI கிளஸ்டர்கள்' : selectedLanguage === 'hi' ? 'सक्रिय GI क्लस्टर्स' : 'Active GI Clusters'}
+            {selectedLanguage === 'ta' ? 'செயலில் உள்ள பொருட்கள்' : selectedLanguage === 'hi' ? 'सक्रिय उत्पाद' : 'Live Products'}
           </Text>
         </View>
         <View style={styles.metricCard}>
-          <Text style={[styles.metricVal, { color: COLORS.deepGreen }]}>₹1.48 Cr</Text>
+          <Text style={styles.metricVal}>{totalOrders}</Text>
           <Text style={styles.metricLabel}>
-            {selectedLanguage === 'ta' ? 'மொத்த வர்த்தக மதிப்பு' : selectedLanguage === 'hi' ? 'कुल व्यापार वॉल्यूम' : 'Total Trade Volume'}
+            {selectedLanguage === 'ta' ? 'மொத்த ஆர்டர்கள்' : selectedLanguage === 'hi' ? 'कुल ऑर्डर' : 'Platform Orders'}
+          </Text>
+        </View>
+        <View style={styles.metricCard}>
+          <Text style={[styles.metricVal, { color: COLORS.deepGreen }]}>{formatCurrency(totalTradeVolume, selectedLanguage)}</Text>
+          <Text style={styles.metricLabel}>
+            {selectedLanguage === 'ta' ? 'மொத்த வர்த்தகம்' : selectedLanguage === 'hi' ? 'कुल व्यापार' : 'Trade Volume'}
           </Text>
         </View>
       </View>

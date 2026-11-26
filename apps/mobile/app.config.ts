@@ -3,15 +3,33 @@ import { ExpoConfig, ConfigContext } from 'expo/config';
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
+
   name: 'Artifex',
-  slug: 'artifex',
+  slug: 'artifex-mobile-v2',
+  owner: 'luma_216',
   version: '1.0.0',
+
+  runtimeVersion: '1.0.0',
+
   orientation: 'portrait',
   scheme: 'artifex',
   userInterfaceStyle: 'automatic',
   jsEngine: 'hermes',
-  primaryColor: '#D97706',
+  primaryColor: '#C2410C',
 
+  icon: './assets/icon.png',
+
+  splash: {
+    image: './assets/splash.png',
+    resizeMode: 'contain',
+    backgroundColor: '#FAF6EE',
+  },
+  updates: {
+    url: 'https://u.expo.dev/5f649b2c-7ea6-42b6-b856-2a989531d228',
+    enabled: true,
+    checkAutomatically: 'ON_LOAD',
+    fallbackToCacheTimeout: 0,
+  },
   assetBundlePatterns: ['**/*'],
 
   ios: {
@@ -23,19 +41,41 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   android: {
     package: 'org.artifex.mobile',
     jsEngine: 'hermes',
+
+    adaptiveIcon: {
+      foregroundImage: './assets/adaptive-icon.png',
+      backgroundColor: '#FAF6EE',
+    },
+
     intentFilters: [
       {
         action: 'VIEW',
         data: [
           { scheme: 'artifex' },
-          { scheme: 'https', host: 'artifex.org', pathPrefix: '/product' },
-          { scheme: 'https', host: 'artifex.org', pathPrefix: '/order' },
-          { scheme: 'https', host: 'artifex.org', pathPrefix: '/rfq' },
-          { scheme: 'https', host: 'app.artifex.org' },
+          {
+            scheme: 'https',
+            host: 'artifex.org',
+            pathPrefix: '/product',
+          },
+          {
+            scheme: 'https',
+            host: 'artifex.org',
+            pathPrefix: '/order',
+          },
+          {
+            scheme: 'https',
+            host: 'artifex.org',
+            pathPrefix: '/rfq',
+          },
+          {
+            scheme: 'https',
+            host: 'app.artifex.org',
+          },
         ],
         category: ['BROWSABLE', 'DEFAULT'],
       },
     ],
+
     permissions: [
       'CAMERA',
       'RECORD_AUDIO',
@@ -63,17 +103,28 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ],
 
   extra: {
-    supabaseUrl: process.env.EXPO_PUBLIC_SUPABASE_URL ?? '',
-    supabaseAnonKey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '',
+    supabaseUrl:
+      process.env.EXPO_PUBLIC_SUPABASE_URL ?? '',
+
+    supabaseAnonKey:
+      process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '',
+
     apiBaseUrl:
-      process.env.EXPO_PUBLIC_API_BASE_URL ?? 'http://10.208.57.94:8000',
-    posthogKey: process.env.EXPO_PUBLIC_POSTHOG_KEY ?? '',
+      process.env.EXPO_PUBLIC_API_BASE_URL ??
+      'http://10.208.57.94:8000',
+
+    posthogKey:
+      process.env.EXPO_PUBLIC_POSTHOG_KEY ?? '',
+
     posthogHost:
-      process.env.EXPO_PUBLIC_POSTHOG_HOST ?? 'https://app.posthog.com',
-    sentryDsn: process.env.EXPO_PUBLIC_SENTRY_DSN ?? '',
+      process.env.EXPO_PUBLIC_POSTHOG_HOST ??
+      'https://app.posthog.com',
+
+    sentryDsn:
+      process.env.EXPO_PUBLIC_SENTRY_DSN ?? '',
 
     eas: {
-      projectId: 'd7e4332c-dcbc-476c-8f1d-5bbd61640d0a',
+      projectId: '5f649b2c-7ea6-42b6-b856-2a989531d228',
     },
   },
 });

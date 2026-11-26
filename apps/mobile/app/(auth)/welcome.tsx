@@ -9,6 +9,7 @@ import { speechService } from '@/services/speech';
 import { Button } from '@/components/Button';
 import { ProgressSteps } from '@/components/ProgressSteps';
 import { SpeakScreenButton } from '@/components/SpeakScreenButton';
+import { ArtifexLogo } from '@/components/ArtifexLogo';
 
 export default function WelcomeScreen() {
   const { t } = useTranslation(['auth', 'common']);
@@ -18,8 +19,8 @@ export default function WelcomeScreen() {
     selectedLanguage === 'ta'
       ? 'ஆர்டிஃபெக்ஸ் கைவினை வணிக தளத்திற்கு நல்வரவு. இந்திய கைவினைஞர்களுக்கு நியாயமான விலை மற்றும் நேரடி உலகளாவிய சந்தை. தொடங்க தொடரவும்.'
       : selectedLanguage === 'hi'
-      ? 'आर्टिफ़ेक्स शिल्प मंच में आपका स्वागत है। भारतीय कारीगरों के लिए उचित मूल्य और सीधा वैश्विक बाज़ार। शुरू करने के लिए आगे बढ़ें।'
-      : 'Welcome to Artifex Craft Commerce. Fair prices and direct global markets for Indian artisans. Tap Next to continue.';
+        ? 'आर्टिफ़ेक्स शिल्प मंच में आपका स्वागत है। भारतीय कारीगरों के लिए उचित मूल्य और सीधा वैश्विक बाज़ार। शुरू करने के लिए आगे बढ़ें।'
+        : 'Welcome to Artifex Craft Commerce. Fair prices and direct global markets for Indian artisans. Tap Next to continue.';
 
   const handleStart = () => {
     speechService.triggerHaptic('medium');
@@ -35,10 +36,8 @@ export default function WelcomeScreen() {
 
       {/* Hero Visual Card */}
       <View style={styles.heroCard}>
-        <View style={styles.iconCircle}>
-          <Text style={styles.heroIcon}>🏺</Text>
-        </View>
-        <Text style={styles.logoBadge}>✨ ARTIFEX</Text>
+        <ArtifexLogo size="md" variant="full" style={{ marginBottom: 10 }} />
+        <Text style={styles.tagline}>From Artisan Hands to Global Markets</Text>
         <Text style={styles.title}>{t('welcomeTitle', { ns: 'auth' })}</Text>
         <Text style={styles.subtitle}>{t('welcomeSubtitle', { ns: 'auth' })}</Text>
       </View>
@@ -92,12 +91,18 @@ const styles = StyleSheet.create({
     padding: SPACING.md,
     paddingTop: SPACING.xl,
     paddingBottom: SPACING.xxl,
+    maxWidth: 680,
+    width: '100%',
+    alignSelf: 'center',
+    flexGrow: 1,
+    justifyContent: 'space-between',
   },
   topBar: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: SPACING.md,
+    width: '100%',
   },
   heroCard: {
     backgroundColor: COLORS.surface,
@@ -126,6 +131,14 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     letterSpacing: 2,
     marginBottom: 4,
+  },
+  tagline: {
+    color: COLORS.terracottaDark,
+    fontSize: 14,
+    fontWeight: '700',
+    letterSpacing: 0.5,
+    marginBottom: SPACING.xs,
+    textAlign: 'center',
   },
   title: {
     color: COLORS.textPrimary,
@@ -172,6 +185,7 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
   },
   footer: {
-    marginTop: SPACING.md,
+    marginTop: 'auto',
+    paddingTop: SPACING.md,
   },
 });

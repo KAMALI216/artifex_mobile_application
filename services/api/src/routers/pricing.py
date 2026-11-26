@@ -20,7 +20,7 @@ from pydantic import BaseModel, Field
 current_dir = os.path.dirname(os.path.abspath(__file__))
 ml_root_path = os.path.abspath(os.path.join(current_dir, "../../../ml"))
 if ml_root_path not in sys.path:
-    sys.path.insert(0, ml_root_path)
+    sys.path.append(ml_root_path)
 
 from app.pricing.cost_plus import (
     MaterialItem,

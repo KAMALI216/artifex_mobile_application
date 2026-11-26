@@ -12,6 +12,8 @@ import { QualityScoreRing } from '@/components/QualityScoreRing';
 import { SpeakScreenButton } from '@/components/SpeakScreenButton';
 import { Button } from '@/components/Button';
 import { Toast } from '@/components/Toast';
+import { ImageEditorModal, EditablePhoto } from '@/components/ImageEditorModal';
+import { safeGoBack } from '@/services/userFriendlyErrors';
 
 interface StudioImage {
   id: string;
@@ -74,6 +76,7 @@ export default function ImageStudioScreen() {
   // Use original flag
   const [useOriginal, setUseOriginal] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [editingPhoto, setEditingPhoto] = useState<EditablePhoto | null>(null);
 
   const activeImage = images[selectedIndex] || images[0];
 
@@ -175,7 +178,7 @@ export default function ImageStudioScreen() {
     }
 
     setTimeout(() => {
-      router.back();
+      safeGoBack(router, '/(artisan)/products');
     }, 1200);
   };
 
@@ -426,6 +429,20 @@ export default function ImageStudioScreen() {
 
         <View style={styles.imageActionRow}>
           <TouchableOpacity
+            style={[styles.actionPill, { backgroundColor: '#F3EFE6' }]}
+            onPress={() =>
+              setEditingPhoto({
+                id: activeImage.id,
+                uri: activeImage.enhancedUri || activeImage.originalUri,
+              })
+            }
+          >
+            <Text style={[styles.actionPillText, { color: COLORS.terracotta }]}>
+              ✂️ {selectedLanguage === 'ta' ? 'அளவெடு (1:1, 4:3)' : selectedLanguage === 'hi' ? 'क्रॉप करें (1:1, 4:3)' : 'Crop (1:1, 4:3, 16:9)'}
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
             style={styles.actionPill}
             onPress={() => handleSetPrimary(selectedIndex)}
           >
@@ -486,6 +503,24 @@ export default function ImageStudioScreen() {
           accessibilityLabel="Accept enhanced images and return"
         />
       </View>
+
+      {/* Image Editor Modal with Real Cropping (1:1, 4:3, 16:9, etc.) */}
+      <ImageEditorModal
+        visible={!!editingPhoto}
+        photo={editingPhoto}
+        language={selectedLanguage}
+        onClose={() => setEditingPhoto(null)}
+        onSave={(updated) => {
+          setImages((prev) =>
+            prev.map((img, i) =>
+              i === selectedIndex
+                ? { ...img, enhancedUri: updated.uri, originalUri: updated.uri }
+                : img
+            )
+          );
+          setEditingPhoto(null);
+        }}
+      />
     </ScrollView>
   );
 }

@@ -1,3 +1,4 @@
+import './polyfills';
 import { createClient } from '@supabase/supabase-js';
 import { secureStorage } from './secureStorage';
 

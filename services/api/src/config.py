@@ -71,6 +71,22 @@ class Settings(BaseSettings):
     TWILIO_AUTH_TOKEN: Optional[str] = Field(default=None)
     GUPSHUP_API_KEY: Optional[str] = Field(default=None)
 
+    # Artifex AI Configuration (Google Gemini & OpenCode Zen)
+    GEMINI_API_KEY_PRIMARY: Optional[str] = Field(default=None, description="Primary Google Gemini API key")
+    GEMINI_API_KEY_SECONDARY: Optional[str] = Field(default=None, description="Secondary Google Gemini API key")
+    GEMINI_API_KEY_THIRD: Optional[str] = Field(default=None, description="Third Google Gemini API key")
+    GEMINI_MODEL: str = Field(default="gemini-flash-lite-latest", description="Primary Gemini model identifier")
+    GEMINI_FALLBACK_MODEL: str = Field(default="gemini-flash-latest", description="Fallback Gemini model identifier")
+
+    OPENCODE_API_KEY_PRIMARY: Optional[str] = Field(default=None, description="Primary OpenCode Zen API key")
+    OPENCODE_API_KEY_SECONDARY: Optional[str] = Field(default=None, description="Secondary OpenCode Zen API key")
+    OPENCODE_BASE_URL: str = Field(default="https://opencode.ai/zen/v1", description="OpenCode Zen API base URL")
+    OPENCODE_MODEL: str = Field(default="deepseek-v4.1-flash-free", description="OpenCode model identifier")
+
+    VERCEL_TOKEN: Optional[str] = Field(default=None, description="Vercel deployment token")
+    AI_REQUEST_TIMEOUT: int = Field(default=30, description="AI request timeout in seconds")
+    AI_MAX_RETRIES: int = Field(default=2, description="Maximum AI request retries")
+
 
     @field_validator("SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_JWT_SECRET", "DATABASE_URL")
     @classmethod

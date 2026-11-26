@@ -11,6 +11,8 @@ export interface TimelineStep {
   icon: string;
   date?: string;
   description?: string;
+  responsibleParty?: string;
+  responsibleRole?: 'artisan' | 'buyer' | 'both';
 }
 
 interface StatusTimelineProps {
@@ -20,43 +22,122 @@ interface StatusTimelineProps {
   languageCode?: string;
 }
 
-const DEFAULT_ORDER_STEPS: TimelineStep[] = [
-  { key: 'enquiry', label: 'Enquiry', icon: '💬', description: 'Buyer sent inquiry' },
-  { key: 'confirmed', label: 'Confirmed', icon: '📝', description: 'Order confirmed and advance received' },
-  { key: 'in_production', label: 'In Production', icon: '🔨', description: 'Artisan crafting product' },
-  { key: 'ready_to_ship', label: 'Ready to Ship', icon: '📦', description: 'Quality checked and packed' },
-  { key: 'shipped', label: 'Shipped', icon: '🚚', description: 'Handed over to logistics partner' },
-  { key: 'delivered', label: 'Delivered', icon: '✅', description: 'Delivered and payment settled' },
+export const buildDefaultOrderSteps = (lang = 'en', timestamps?: Record<string, string>): TimelineStep[] => [
+  {
+    key: 'enquiry',
+    label: lang === 'ta' ? 'விசாரிப்பு' : lang === 'hi' ? 'पूछताछ' : 'Enquiry',
+    icon: '💬',
+    description:
+      lang === 'ta'
+        ? 'வாங்குபவர் கைவினை கோரிக்கை அனுப்பியுள்ளார்'
+        : lang === 'hi'
+          ? 'खरीदार ने शिल्प अनुरोध भेजा है'
+          : 'Buyer sent inquiry request',
+    responsibleParty: lang === 'ta' ? '👤 கைவினைஞர் ஏற்பு' : lang === 'hi' ? '👤 कारीगर स्वीकृति' : '👤 Artisan Confirmation',
+    responsibleRole: 'artisan',
+    date: timestamps?.enquiry,
+  },
+  {
+    key: 'confirmed',
+    label: lang === 'ta' ? 'உறுதி செய்யப்பட்டது' : lang === 'hi' ? 'पुष्टीकृत' : 'Confirmed',
+    icon: '📝',
+    description:
+      lang === 'ta'
+        ? 'ஆர்டர் ஏற்கப்பட்டது & இருப்பு ஒதுக்கப்பட்டது'
+        : lang === 'hi'
+          ? 'ऑर्डर स्वीकृत व इन्वेंट्री आरक्षित'
+          : 'Order confirmed & advance secured',
+    responsibleParty: lang === 'ta' ? '🔨 உற்பத்தி தொடக்கம்' : lang === 'hi' ? '🔨 निर्माण प्रारंभ' : '🔨 Artisan Production',
+    responsibleRole: 'artisan',
+    date: timestamps?.confirmed,
+  },
+  {
+    key: 'in_production',
+    label: lang === 'ta' ? 'உற்பத்தியில் உள்ளது' : lang === 'hi' ? 'प्रगति पर' : 'In Production',
+    icon: '🔨',
+    description:
+      lang === 'ta'
+        ? 'கைவினைஞர் உற்பத்தி செய்து வருகிறார்'
+        : lang === 'hi'
+          ? 'कारीगर द्वारा शिल्प निर्माण चालू'
+          : 'Artisan actively crafting items',
+    responsibleParty: lang === 'ta' ? '📦 பேக்கிங் தயார்' : lang === 'hi' ? '📦 पैकिंग तैयारी' : '📦 Artisan Quality Check',
+    responsibleRole: 'artisan',
+    date: timestamps?.in_production,
+  },
+  {
+    key: 'ready_to_ship',
+    label: lang === 'ta' ? 'அனுப்பத் தயார்' : lang === 'hi' ? 'भेजने को तैयार' : 'Ready to Ship',
+    icon: '📦',
+    description:
+      lang === 'ta'
+        ? 'தரப் பரிசோதனை முடிந்து பார்சல் தயார்'
+        : lang === 'hi'
+          ? 'गुणवत्ता जांच व पैकिंग पूर्ण'
+          : 'Inspected, packed & dispatch ready',
+    responsibleParty: lang === 'ta' ? '🚚 கூரியர் ஒப்படைப்பு' : lang === 'hi' ? '🚚 कूरियर प्रेषण' : '🚚 Artisan Dispatch',
+    responsibleRole: 'artisan',
+    date: timestamps?.ready_to_ship,
+  },
+  {
+    key: 'shipped',
+    label: lang === 'ta' ? 'அனுப்பப்பட்டது' : lang === 'hi' ? 'भेजा गया' : 'Shipped',
+    icon: '🚚',
+    description:
+      lang === 'ta'
+        ? 'கூரியரில் வழியில் உள்ளது'
+        : lang === 'hi'
+          ? 'पारगमन में (ट्रैकिंग सक्रिय)'
+          : 'In transit with tracking ID',
+    responsibleParty: lang === 'ta' ? '🛍️ வாங்குபவர் ஒப்புதல்' : lang === 'hi' ? '🛍️ खरीदार रसीद' : '🛍️ Buyer Delivery Confirm',
+    responsibleRole: 'buyer',
+    date: timestamps?.shipped,
+  },
+  {
+    key: 'delivered',
+    label: lang === 'ta' ? 'வழங்கப்பட்டது' : lang === 'hi' ? 'डिलीवर हुआ' : 'Delivered',
+    icon: '✅',
+    description:
+      lang === 'ta'
+        ? 'பொருட்கள் கிடைத்தன & தொகை வழங்கப்பட்டது'
+        : lang === 'hi'
+          ? 'सामग्री प्राप्त व भुगतान जारी'
+          : 'Delivered & escrow payment settled',
+    responsibleParty: lang === 'ta' ? '✓ முடிந்தது' : lang === 'hi' ? '✓ पूर्ण' : '✓ Completed',
+    responsibleRole: 'both',
+    date: timestamps?.delivered,
+  },
 ];
 
 export const StatusTimeline: React.FC<StatusTimelineProps> = ({
   currentStatus,
-  steps = DEFAULT_ORDER_STEPS,
+  steps,
   onStepPress,
   languageCode = 'en',
 }) => {
   const { i18n } = useTranslation();
   const lang = languageCode || i18n.language || 'en';
+  const effectiveSteps = steps || buildDefaultOrderSteps(lang);
 
-  const currentIndex = steps.findIndex((s) => s.key === currentStatus);
+  const currentIndex = effectiveSteps.findIndex((s) => s.key === currentStatus);
   const activeIdx = currentIndex >= 0 ? currentIndex : 0;
 
   const handleSpeakStep = (step: TimelineStep, statusState: string) => {
     speechService.triggerHaptic('light');
-    const speechText = `${step.label}. ${step.description || ''}. Status: ${statusState}`;
+    const speechText = `${step.label}. ${step.description || ''}. ${step.responsibleParty ? `Responsible: ${step.responsibleParty}.` : ''} Status: ${statusState}`;
     speechService.speak(speechText, lang);
   };
 
   return (
     <View style={styles.container} accessibilityRole="list" accessibilityLabel="Order Status Timeline">
-      {steps.map((step, index) => {
+      {effectiveSteps.map((step, index) => {
         const isCompleted = index < activeIdx;
         const isActive = index === activeIdx;
         const isPending = index > activeIdx;
 
         let statusText = lang === 'ta' ? 'நிலுவையில்' : lang === 'hi' ? 'लंबित' : 'Pending';
-        if (isCompleted) statusText = lang === 'ta' ? 'முடிந்தது' : lang === 'hi' ? 'पूर्ण' : 'Completed';
-        if (isActive) statusText = lang === 'ta' ? 'தற்போதைய நிலை' : lang === 'hi' ? 'वर्तमान स्थिति' : 'Current Stage';
+        if (isCompleted) statusText = lang === 'ta' ? 'முடிந்தது ✓' : lang === 'hi' ? 'पूर्ण ✓' : 'Completed ✓';
+        if (isActive) statusText = lang === 'ta' ? 'செயலில் உள்ளது ⏳' : lang === 'hi' ? 'वर्तमान स्थिति ⏳' : 'Current Stage ⏳';
 
         return (
           <View key={step.key} style={styles.stepRow}>
@@ -72,7 +153,7 @@ export const StatusTimeline: React.FC<StatusTimelineProps> = ({
               >
                 <Text style={styles.stepIcon}>{step.icon}</Text>
               </View>
-              {index < steps.length - 1 && (
+              {index < effectiveSteps.length - 1 && (
                 <View
                   style={[
                     styles.connectorLine,
@@ -101,9 +182,14 @@ export const StatusTimeline: React.FC<StatusTimelineProps> = ({
                 accessibilityLabel={`${step.label}, ${statusText}`}
               >
                 <View style={styles.headerRow}>
-                  <Text style={[styles.stepLabel, isActive && styles.stepLabelActive]}>
+                  <Text style={[styles.stepLabel, isActive && styles.stepLabelActive, isCompleted && styles.stepLabelCompleted]}>
                     {step.label}
                   </Text>
+                  {step.responsibleParty && (
+                    <View style={[styles.roleBadge, step.responsibleRole === 'artisan' ? styles.artisanRoleBadge : step.responsibleRole === 'buyer' ? styles.buyerRoleBadge : styles.bothRoleBadge]}>
+                      <Text style={styles.roleBadgeText}>{step.responsibleParty}</Text>
+                    </View>
+                  )}
                   <View style={styles.speakerSpacer} />
                 </View>
 
@@ -122,7 +208,7 @@ export const StatusTimeline: React.FC<StatusTimelineProps> = ({
                   >
                     {statusText}
                   </Text>
-                  {step.date && <Text style={styles.dateText}>{step.date}</Text>}
+                  {step.date && <Text style={styles.dateText}>🕒 {step.date}</Text>}
                 </View>
               </TouchableOpacity>
 
@@ -237,6 +323,35 @@ const styles = StyleSheet.create({
   },
   stepLabelActive: {
     color: COLORS.terracottaDark,
+  },
+  stepLabelCompleted: {
+    color: COLORS.actionGreen,
+  },
+  roleBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: RADIUS.full,
+    marginRight: 6,
+  },
+  artisanRoleBadge: {
+    backgroundColor: '#FEF3C7',
+    borderWidth: 1,
+    borderColor: '#F59E0B',
+  },
+  buyerRoleBadge: {
+    backgroundColor: '#EFF6FF',
+    borderWidth: 1,
+    borderColor: '#3B82F6',
+  },
+  bothRoleBadge: {
+    backgroundColor: '#DCFCE7',
+    borderWidth: 1,
+    borderColor: '#22C55E',
+  },
+  roleBadgeText: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: COLORS.textPrimary,
   },
   speakerBtn: {
     padding: SPACING.xs,

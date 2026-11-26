@@ -1,8 +1,32 @@
 import React from 'react';
-import { Tabs } from 'expo-router';
+import { Tabs, router } from 'expo-router';
 import { View, Text, StyleSheet, Platform } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import { COLORS } from '@/theme/colors';
 import { useTranslation } from 'react-i18next';
+import { HeaderActions } from '@/components/HeaderActions';
+import { ArtifexLogo } from '@/components/ArtifexLogo';
+
+function PackagePlusTabIcon({ color, focused }: { color: string; focused: boolean }) {
+  return (
+    <Svg
+      width={focused ? 24 : 22}
+      height={focused ? 24 : 22}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={color}
+      strokeWidth={focused ? 2.4 : 2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <Path d="M16.5 9.4 7.55 4.24a1.78 1.78 0 0 0-2.5 1.55v12.42a1.78 1.78 0 0 0 2.5 1.55L16.5 14.6" />
+      <Path d="M21 16v6" />
+      <Path d="M18 19h6" />
+      <Path d="m3.29 7 10.42 6" />
+      <Path d="M12 22V12" />
+    </Svg>
+  );
+}
 
 export default function ArtisanTabLayout() {
   const { t } = useTranslation(['artisan', 'common']);
@@ -43,6 +67,7 @@ export default function ArtisanTabLayout() {
         headerTitleStyle: {
           fontWeight: '800',
         },
+        headerRight: () => <HeaderActions role="artisan" />,
       }}
     >
       <Tabs.Screen
@@ -53,7 +78,7 @@ export default function ArtisanTabLayout() {
           tabBarIcon: ({ focused }) => (
             <Text style={{ fontSize: focused ? 24 : 20 }}>🏠</Text>
           ),
-          headerTitle: t('title', { ns: 'artisan' }),
+          headerTitle: () => <ArtifexLogo size="sm" variant="compact" />,
         }}
       />
 
@@ -72,18 +97,12 @@ export default function ArtisanTabLayout() {
       <Tabs.Screen
         name="add-product"
         options={{
-          title: t('tabAdd', { ns: 'artisan' }),
-          tabBarLabel: '',
-          tabBarStyle: { display: 'none' },
-          tabBarIcon: () => (
-            <View style={styles.fabContainer}>
-              <View style={styles.fabCircle}>
-                <Text style={styles.fabPlus}>➕</Text>
-              </View>
-              <Text style={styles.fabLabel}>{t('addNew', { ns: 'artisan' })}</Text>
-            </View>
+          title: t('addNew', { ns: 'artisan', defaultValue: 'Add New' }),
+          tabBarLabel: t('addNew', { ns: 'artisan', defaultValue: 'Add New' }),
+          tabBarIcon: ({ color, focused }) => (
+            <PackagePlusTabIcon color={color} focused={focused} />
           ),
-          headerTitle: t('tabAdd', { ns: 'artisan' }),
+          headerTitle: t('tabAdd', { ns: 'artisan', defaultValue: 'Add Product' }),
         }}
       />
 
@@ -112,6 +131,18 @@ export default function ArtisanTabLayout() {
       />
 
       <Tabs.Screen
+        name="messages"
+        options={{
+          title: t('tabMessages', { ns: 'artisan', defaultValue: 'Messages' }),
+          tabBarLabel: t('tabMessages', { ns: 'artisan', defaultValue: 'Messages' }),
+          tabBarIcon: ({ focused }) => (
+            <Text style={{ fontSize: focused ? 24 : 20 }}>💬</Text>
+          ),
+          headerTitle: t('tabMessages', { ns: 'artisan', defaultValue: 'Messages' }),
+        }}
+      />
+
+      <Tabs.Screen
         name="image-studio"
         options={{
           href: null,
@@ -126,39 +157,41 @@ export default function ArtisanTabLayout() {
           headerTitle: 'Opportunities',
         }}
       />
+
+      <Tabs.Screen
+        name="product-details"
+        options={{
+          href: null,
+          headerShown: false,
+        }}
+      />
+
+      <Tabs.Screen
+        name="profile"
+        options={{
+          href: null,
+          title: t('tabProfile', { ns: 'artisan', defaultValue: 'Profile' }),
+          headerTitle: t('tabProfile', { ns: 'artisan', defaultValue: 'Artisan Profile' }),
+        }}
+      />
+
+      <Tabs.Screen
+        name="ask-artifex"
+        options={{
+          href: null,
+          title: 'Ask Artifex',
+          headerTitle: 'Ask Artifex Assistant',
+        }}
+      />
     </Tabs>
   );
 }
 
 const styles = StyleSheet.create({
-  fabContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    top: -12,
-  },
-  fabCircle: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
-    backgroundColor: COLORS.terracotta,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 3,
-    borderColor: COLORS.surface,
-    elevation: 6,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-  },
-  fabPlus: {
-    fontSize: 22,
-    color: COLORS.textInverse,
-  },
-  fabLabel: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: COLORS.terracottaDark,
-    marginTop: 2,
+  headerProfileBtn: {
+    marginRight: 16,
+    padding: 6,
+    borderRadius: 20,
+    backgroundColor: COLORS.creamMuted,
   },
 });

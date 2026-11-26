@@ -1,3 +1,4 @@
+import '@/services/polyfills';
 import React, { useEffect } from 'react';
 import { Stack, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -76,6 +77,7 @@ export default function RootLayout() {
           <Stack.Screen name="(buyer)" options={{ headerShown: false }} />
           <Stack.Screen name="(admin)" options={{ headerShown: false }} />
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="notifications" options={{ headerShown: false }} />
         </Stack>
       </View>
     </QueryClientProvider>

@@ -57,7 +57,8 @@ def transcribe_voice_note(
         duration_seconds=duration,
         language=detected_lang,
         text_override=text_override,
-        typical_materials=typical_materials
+        typical_materials=typical_materials,
+        audio_bytes=audio_bytes
     )
 
     return TranscriptionResult(

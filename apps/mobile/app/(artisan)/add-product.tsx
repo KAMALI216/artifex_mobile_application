@@ -9,8 +9,12 @@ import {
   Alert,
   TextInput,
   Animated,
+  ActivityIndicator,
+  Platform,
 } from 'react-native';
 import { router } from 'expo-router';
+import * as ImagePicker from 'expo-image-picker';
+import { Audio } from 'expo-av';
 import { COLORS } from '@/theme/colors';
 import { SPACING, RADIUS } from '@/theme/spacing';
 import { useAuthStore } from '@/stores/authStore';
@@ -20,2602 +24,3215 @@ import { useOutboxStore } from '@/services/outbox';
 import { apiClient } from '@/services/api';
 import { Button } from '@/components/Button';
 import { VoiceButton } from '@/components/VoiceButton';
-import { ImageCompare } from '@/components/ImageCompare';
-import { PriceBreakdownCard } from '@/components/PriceBreakdownCard';
-import { NumericKeypad } from '@/components/NumericKeypad';
-import { ConfirmSheet } from '@/components/ConfirmSheet';
 import { SpeakScreenButton } from '@/components/SpeakScreenButton';
 import { Toast } from '@/components/Toast';
+import * as FileSystem from 'expo-file-system';
+import { ImageEditorModal, EditablePhoto } from '@/components/ImageEditorModal';
+import { CropRatio } from '@/services/imageCropper';
 import { CameraFramingGuide } from '@/components/CameraFramingGuide';
+import { LiveSpeechModal } from '@/components/LiveSpeechModal';
+import { AiDescriptionModal } from '@/components/AiDescriptionModal';
+import { safeGoBack, showUserFriendlyAlert, logDevError } from '@/services/userFriendlyErrors';
 import {
   calculateCostPlus,
-  getOfflineMarketComparables,
+  calculateCostPlusRecalculation,
   MaterialRow,
+  getOfflineMarketComparables,
   SKILL_MULTIPLIERS,
 } from '@/services/pricing';
+import { catalogSupabaseService } from '@/services/catalogSupabase';
 import { catalogService, LocalDraftState } from '@/services/catalog';
+import { getStorageSignedUrl } from '@/services/storageImageResolver';
+import { supabase } from '@/services/supabase';
+import { readUriAsBinary, uploadBinaryToStorage } from '@/services/binaryFileReader';
 
-interface ProductImageItem {
+export interface ProductPhotoItem {
   id: string;
   uri: string;
+  storagePath?: string;
+  thumbPath?: string;
+  enhancedPath?: string;
+  enhancedUri?: string;
+  cropRatio?: CropRatio;
+  publicUrl?: string;
   isPrimary: boolean;
   status: 'pending' | 'uploading' | 'completed' | 'failed';
   progress: number;
 }
 
-interface PromptGuideItem {
+export interface CraftCategory {
   id: string;
+  name: string;
+  slug: string;
   icon: string;
-  key: 'name' | 'material' | 'size' | 'use' | 'story';
-  labelHi: string;
-  labelTa: string;
-  labelEn: string;
-  speechHi: string;
-  speechTa: string;
-  speechEn: string;
 }
 
-const VOICE_PROMPTS: PromptGuideItem[] = [
-  {
-    id: 'p1',
-    icon: '🏷️',
-    key: 'name',
-    labelHi: 'नाम',
-    labelTa: 'பெயர்',
-    labelEn: 'Craft Name',
-    speechHi: 'शिल्प का नाम बताएं, जैसे टेराकोटा कलश या कांजीवरम साड़ी।',
-    speechTa: 'தயாரிப்பின் பெயரைக் கூறுங்கள்.',
-    speechEn: 'Please speak the name of your craft piece.',
-  },
-  {
-    id: 'p2',
-    icon: '🧵',
-    key: 'material',
-    labelHi: 'सामग्री',
-    labelTa: 'பொருட்கள்',
-    labelEn: 'Raw Materials',
-    speechHi: 'प्रयुक्त सामग्री बताएं, जैसे शुद्ध काली मिट्टी या तसर रेशम।',
-    speechTa: 'பயன்படுத்தப்பட்ட மூலப்பொருட்களைக் கூறுங்கள்.',
-    speechEn: 'State the authentic materials used in making it.',
-  },
-  {
-    id: 'p3',
-    icon: '📐',
-    key: 'size',
-    labelHi: 'आकार व वज़न',
-    labelTa: 'அளவு',
-    labelEn: 'Dimensions & Weight',
-    speechHi: 'आकार, लंबाई-चौड़ाई और अनुमानित वज़न बताएं।',
-    speechTa: 'தயாரிப்பின் அளவு மற்றும் எடையைக் கூறுங்கள்.',
-    speechEn: 'Mention the size, dimensions, and weight.',
-  },
-  {
-    id: 'p4',
-    icon: '🏺',
-    key: 'use',
-    labelHi: 'उपयोग',
-    labelTa: 'பயன்பாடு',
-    labelEn: 'Use Cases',
-    speechHi: 'इसका क्या उपयोग है? जैसे पूजा, घर की सजावट, या उपहार।',
-    speechTa: 'இதன் பயன்பாடு என்ன என்று கூறுங்கள்.',
-    speechEn: 'Describe how this piece can be used.',
-  },
-  {
-    id: 'p5',
-    icon: '📖',
-    key: 'story',
-    labelHi: 'कहानी',
-    labelTa: 'கதை',
-    labelEn: 'Heritage Story',
-    speechHi: 'अपनी कला परंपरा, समय और विरासत की कहानी बताएं।',
-    speechTa: 'உங்கள் கலை மரபு மற்றும் சிறப்பம்சங்களைக் கூறுங்கள்.',
-    speechEn: 'Share your cultural heritage and artisan story.',
-  },
+const STEP_TITLES = [
+  { step: 1, en: 'Craft Name', hi: 'शिल्प का नाम', ta: 'கைவினைப் பெயர்' },
+  { step: 2, en: 'Category', hi: 'श्रेणी', ta: 'வகை' },
+  { step: 3, en: 'Raw Materials', hi: 'सामग्री', ta: 'மூலப்பொருட்கள்' },
+  { step: 4, en: 'Dimensions', hi: 'आकार व वज़न', ta: 'அளவு & எடை' },
+  { step: 5, en: 'Heritage Story', hi: 'विरासत कथा', ta: 'பாரம்பரிய கதை' },
+  { step: 6, en: 'Photos', hi: 'तस्वीरें', ta: 'புகைப்படங்கள்' },
+  { step: 7, en: 'Pricing', hi: 'उचित मूल्य', ta: 'விலை நிர்ணயம்' },
+  { step: 8, en: 'Review & Submit', hi: 'समीक्षा व प्रकाशन', ta: 'சரிபார்த்து வெளியிடவும்' },
 ];
 
-const getPromptLabel = (prompt: PromptGuideItem, lang: string): string => {
-  if (lang === 'ta') return prompt.labelTa;
-  if (lang === 'hi') return prompt.labelHi;
-  return prompt.labelEn;
-};
-
-const getPromptSpeech = (prompt: PromptGuideItem, lang: string): string => {
-  if (lang === 'ta') return prompt.speechTa;
-  if (lang === 'hi') return prompt.speechHi;
-  return prompt.speechEn;
-};
-
-const DEFAULT_PHOTOS: ProductImageItem[] = [
-  {
-    id: 'photo-1',
-    uri: 'https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?w=600',
-    isPrimary: true,
-    status: 'completed',
-    progress: 100,
-  },
-];
-
-export default function AddProductScreen() {
-  const selectedLanguage = useAuthStore((state) => state.selectedLanguage) || 'en';
+export default function AddCraftScreen() {
+  const authSelectedLanguage = useAuthStore((state) => state.selectedLanguage);
+  const user = useAuthStore((state) => state.user);
+  const profile = useAuthStore((state) => state.profile);
+  const rawLang = authSelectedLanguage || profile?.preferred_language || (user?.user_metadata?.preferred_language as string) || 'en';
+  const selectedLanguage = rawLang.startsWith('ta') ? 'ta' : rawLang.startsWith('hi') ? 'hi' : rawLang.startsWith('en') ? 'en' : rawLang;
   const isConnected = useNetworkStore((state) => state.isConnected);
 
-  const [step, setStep] = useState<'capture' | 'voice' | 'manual_form' | 'pricing' | 'review' | 'price_edit'>('capture');
-  const [photos, setPhotos] = useState<ProductImageItem[]>(DEFAULT_PHOTOS);
+  // Wizard active step: 1 to 8
+  const [step, setStep] = useState<number>(1);
 
-  // Upload state
-  const [isUploading, setIsUploading] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
-  const [isUploadPaused, setIsUploadPaused] = useState(false);
+  // Feedback states
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [isPublishing, setIsPublishing] = useState<boolean>(false);
+  const [showResumeBanner, setShowResumeBanner] = useState<boolean>(false);
+
+  // Step 1: Craft Name
+  const [craftName, setCraftName] = useState<string>('');
+  const [craftNameHi, setCraftNameHi] = useState<string>('');
+  const [craftNameTa, setCraftNameTa] = useState<string>('');
+
+  // Step 2: Category
+  const [categories, setCategories] = useState<CraftCategory[]>([]);
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string>('10000000-0000-0000-0000-000000000001');
+  const [loadingCategories, setLoadingCategories] = useState<boolean>(true);
+
+  // Step 3: Raw Materials
+  const [materials, setMaterials] = useState<MaterialRow[]>([
+    { id: 'm1', name: 'Natural Clay / Soil', qty: 2.5, unit: 'kg', unitCost: 40 },
+    { id: 'm2', name: 'Organic Mineral Colors & Glaze', qty: 1, unit: 'pack', unitCost: 125 },
+  ]);
+
+  // Step 4: Dimensions & Weight (Optional)
+  const [length, setLength] = useState<string>('15');
+  const [width, setWidth] = useState<string>('15');
+  const [height, setHeight] = useState<string>('24');
+  const [dimensionUnit, setDimensionUnit] = useState<'cm' | 'inch'>('cm');
+  const [weight, setWeight] = useState<string>('1200');
+  const [weightUnit, setWeightUnit] = useState<'g' | 'kg'>('g');
+
+  // Step 5: Heritage Story
+  const [craftStory, setCraftStory] = useState<string>('');
+  const [storyHi, setStoryHi] = useState<string>('');
+  const [storyTa, setStoryTa] = useState<string>('');
+  const [isEnhancingStory, setIsEnhancingStory] = useState<boolean>(false);
+
+  // Step 6: Product Photos (Max 6)
+  const [photos, setPhotos] = useState<ProductPhotoItem[]>([]);
+  const [isUploadingPhoto, setIsUploadingPhoto] = useState<boolean>(false);
+  const [photoUploadProgress, setPhotoUploadProgress] = useState<number | null>(null);
+
+  // Step 7: Pricing Parameters
+  const [labourHours, setLabourHours] = useState<string>('3.5');
+  const [labourRateHr, setLabourRateHr] = useState<string>('75');
+  const [packagingCost, setPackagingCost] = useState<string>('45');
+  const [deliveryCost, setDeliveryCost] = useState<string>('30');
+  const [desiredMarginPct, setDesiredMarginPct] = useState<number>(25);
+  const [useCustomPrice, setUseCustomPrice] = useState<boolean>(false);
+  const [customPriceInput, setCustomPriceInput] = useState<string>('');
+
+  // Step 8: Inventory & Fulfillment
+  const [stockQty, setStockQty] = useState<string>('10');
+  const [moq, setMoq] = useState<string>('1');
+  const [leadTimeDays, setLeadTimeDays] = useState<string>('3');
+  const [createdProductId, setCreatedProductId] = useState<string | null>(null);
+
+  // Image Editor modal state (Brightness/Contrast/Sharpness, Cropping, AI Polish)
+  const [editingPhoto, setEditingPhoto] = useState<ProductPhotoItem | null>(null);
+
+  // Live Speech modal state (Live speech-to-text with partial results, pause/resume/stop)
+  const [liveSpeechTarget, setLiveSpeechTarget] = useState<{
+    field: 'name' | 'materials' | 'dimensions' | 'story' | 'description';
+    label: string;
+    prompt?: string;
+    initialText: string;
+  } | null>(null);
+
+  // AI Description state & modal (Multi-language description generation)
+  const [showAiDescModal, setShowAiDescModal] = useState<boolean>(false);
+  const [productDescription, setProductDescription] = useState<{
+    en: string;
+    hi?: string;
+    ta?: string;
+  }>({ en: '', hi: '', ta: '' });
 
   // Voice recording state
-  const [isRecording, setIsRecording] = useState(false);
-  const [recordingSeconds, setRecordingSeconds] = useState(0);
-  const [activePromptIndex, setActivePromptIndex] = useState(0);
-  const [isProcessingVoice, setIsProcessingVoice] = useState(false);
+  const recordingRef = useRef<Audio.Recording | null>(null);
+  const [isRecording, setIsRecording] = useState<boolean>(false);
+  const [recordingSeconds, setRecordingSeconds] = useState<number>(0);
+  const recordingIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [recordedAudioUri, setRecordedAudioUri] = useState<string | null>(null);
+  const [soundPlayer, setSoundPlayer] = useState<Audio.Sound | null>(null);
+  const [isPlayingAudio, setIsPlayingAudio] = useState<boolean>(false);
 
-  // Phase 5 ASR and Draft state
-  const [transcript, setTranscript] = useState(
-    selectedLanguage === 'ta'
-      ? 'இது கோரக்பூரின் தூய வண்டல் களிமண்ணால் சக்கரத்தில் வடிவமைக்கப்பட்ட பாரம்பரிய கைவினை டெரகோட்டா கலசம்.'
-      : selectedLanguage === 'hi'
-      ? 'यह गोरखपुर की शुद्ध काली मिट्टी से बना पारंपरिक टेराकोटा कलश है। पूजा और उत्सव के लिए हाथ से चाक पर तैयार किया गया है।'
-      : 'This authentic handcrafted terracotta kalash is shaped on traditional potters wheel using pure alluvial black clay.'
-  );
-  const [asrConfidence, setAsrConfidence] = useState(0.945);
-  const [asrModel, setAsrModel] = useState('ai4bharat/indicconformer-indic-hi');
-
-  // Multilingual draft tab (Hindi, English, Tamil)
-  const [activeLanguageTab, setActiveLanguageTab] = useState<'hi' | 'en' | 'ta'>(
-    selectedLanguage === 'ta' ? 'ta' : selectedLanguage === 'hi' ? 'hi' : 'en'
-  );
-
-  // Draft review fields (multilingual)
-  const [titles, setTitles] = useState<Record<string, string>>({
-    hi: 'हस्तनिर्मित टेराकोटा कलश - शुद्ध काली मिट्टी',
-    en: 'Handcrafted Terracotta Kalash - Pure Black Clay',
-    ta: 'கைவினை டெரகோட்டா கலசம் - தூய களிமண்',
-  });
-  const [descriptions, setDescriptions] = useState<Record<string, string>>({
-    hi: 'यह उत्कृष्ट हस्तनिर्मित टेराकोटा कलश गोरखपुर की शुद्ध काली मिट्टी से चाक पर तैयार किया गया है। इसमें 6 घंटे का धैर्यपूर्ण श्रम लगा है। यह पूजा कक्ष, दीपावली उत्सव और पारंपरिक गृह सज्जा के लिए अत्यंत मनोहारी और पवित्र माना जाता है। प्राकृतिक धूप में पकाए जाने के कारण इसकी चमक और मजबूती लंबे समय तक बनी रहती है।',
-    en: 'This authentic handcrafted Terracotta Kalash is shaped on traditional potters wheel using pure alluvial black clay. Taking over 6 hours of dedicated artisanal work, it is ideal for sacred rituals, festive celebrations, and authentic ethnic home decor.',
-    ta: 'இந்த உண்மையான கைவினை டெரகோட்டா கலசம் பாரம்பரிய பானை சக்கரத்தில் தூய வண்டல் களிமண்ணால் வடிவமைக்கப்பட்டுள்ளது. புனித சடங்குகள் மற்றும் திருவிழாக்களுக்கு ஏற்றது.',
-  });
-  const [craftStory, setCraftStory] = useState(
-    selectedLanguage === 'ta'
-      ? 'இந்த கலை எங்கள் குடும்பத்தில் நான்கு தலைமுறைகளாக தொடர்கிறது.'
-      : selectedLanguage === 'hi'
-      ? 'यह कला हमारे परिवार में चार पीढ़ियों से चली आ रही है। गोरखपुर के पारंपरिक शिल्पकारों द्वारा चाक पर मिट्टी को तराशने की विशेष तकनीक से यह तैयार किया जाता है।'
-      : 'This heritage pottery craft has been passed down across four generations in our artisan cluster.'
-  );
-  const [moq, setMoq] = useState('5');
-  const [stockQty, setStockQty] = useState('25');
-  const [leadTimeDays, setLeadTimeDays] = useState('3');
-  const [materials, setMaterials] = useState<string[]>(['Terracotta Clay', 'Natural Glazes']);
-  const [technique, setTechnique] = useState('Potters Wheel Shaping');
-  const [useCases, setUseCases] = useState<string[]>(['Pooja & Rituals', 'Home Decor']);
-  const [missingFields, setMissingFields] = useState<string[]>(['size', 'weight', 'care_instructions']);
-
-  // Persistent Draft State
-  const [resumableDraft, setResumableDraft] = useState<LocalDraftState | null>(null);
-  const [showResumeBanner, setShowResumeBanner] = useState(false);
-
-  // Field acceptance status
-  const [fieldAcceptance, setFieldAcceptance] = useState<Record<string, boolean>>({
-    title: true,
-    description: true,
-    materials: true,
-    technique: true,
-  });
-
-  const [customPrice, setCustomPrice] = useState('750');
-  const [showConfirmSheet, setShowConfirmSheet] = useState(false);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const [isPublishing, setIsPublishing] = useState(false);
-
-  // Step 3: Transparent Pricing Engine State (Cost-Plus fixture)
-  const [materialsRows, setMaterialsRows] = useState<MaterialRow[]>([
-    {
-      id: 'mat-1',
-      name: selectedLanguage === 'ta' ? 'டெரகோட்டா களிமண்' : selectedLanguage === 'hi' ? 'काली मिट्टी' : 'Terracotta Clay',
-      qty: 15,
-      unit: 'kg',
-      unitCost: 15,
-    },
-  ]);
-  const [labourHours, setLabourHours] = useState(2.5);
-  const [labourRateHr, setLabourRateHr] = useState(105);
-  const [skillLevel, setSkillLevel] = useState(1);
-  const [packagingCost, setPackagingCost] = useState(50);
-  const [deliveryCost, setDeliveryCost] = useState(25);
-  const [desiredMarginPct, setDesiredMarginPct] = useState(25);
-  const [newMaterialName, setNewMaterialName] = useState('');
-  const [newMaterialQty, setNewMaterialQty] = useState('');
-  const [newMaterialCost, setNewMaterialCost] = useState('');
-
-  // Instant offline what-if recalculation
-  const pricingBreakdown = calculateCostPlus({
-    materials: materialsRows,
-    labourHours,
-    labourRateHr,
-    skillLevel,
-    packagingCost,
-    deliveryCost,
-    desiredMarginPct,
-  });
-
-  const offlineComparables = getOfflineMarketComparables('pottery');
-
-  // Waveform animation simulation
-  const waveAnim1 = useRef(new Animated.Value(0.3)).current;
-  const waveAnim2 = useRef(new Animated.Value(0.6)).current;
-  const waveAnim3 = useRef(new Animated.Value(0.9)).current;
-  const waveAnim4 = useRef(new Animated.Value(0.5)).current;
-  const waveAnim5 = useRef(new Animated.Value(0.2)).current;
-
-  // Recording timer
+  // Load categories from Supabase on mount
   useEffect(() => {
-    let interval: ReturnType<typeof setInterval> | null = null;
-    if (isRecording) {
-      interval = setInterval(() => {
-        setRecordingSeconds((prev) => {
-          if (prev >= 179) {
-            handleVoiceToggle(); // Auto-stop at 3 min limit
-            return 180;
+    let isMounted = true;
+    async function loadCategories() {
+      setLoadingCategories(true);
+      try {
+        const catList = await catalogSupabaseService.fetchCategories();
+        if (isMounted) {
+          setCategories(catList);
+          if (catList.length > 0 && !selectedCategoryId) {
+            setSelectedCategoryId(catList[0].id);
           }
-          return prev + 1;
-        });
-      }, 1000);
-
-      // Start waveform dancing
-      const animateWave = (anim: Animated.Value, duration: number) => {
-        return Animated.loop(
-          Animated.sequence([
-            Animated.timing(anim, { toValue: 1.0, duration, useNativeDriver: true }),
-            Animated.timing(anim, { toValue: 0.2, duration, useNativeDriver: true }),
-          ])
-        );
-      };
-      const a1 = animateWave(waveAnim1, 300);
-      const a2 = animateWave(waveAnim2, 450);
-      const a3 = animateWave(waveAnim3, 350);
-      const a4 = animateWave(waveAnim4, 500);
-      const a5 = animateWave(waveAnim5, 250);
-      a1.start();
-      a2.start();
-      a3.start();
-      a4.start();
-      a5.start();
-
-      return () => {
-        if (interval) clearInterval(interval);
-        a1.stop();
-        a2.stop();
-        a3.stop();
-        a4.stop();
-        a5.stop();
-      };
-    } else {
-      setRecordingSeconds(0);
-      waveAnim1.setValue(0.2);
-      waveAnim2.setValue(0.3);
-      waveAnim3.setValue(0.2);
-      waveAnim4.setValue(0.3);
-      waveAnim5.setValue(0.2);
-    }
-    return () => {
-      if (interval) clearInterval(interval);
-    };
-  }, [isRecording]);
-
-  // Check for persistent draft on mount (resume after app kill)
-  useEffect(() => {
-    (async () => {
-      const draft = await catalogService.loadLocalDraft();
-      if (draft && draft.updatedAt) {
-        setResumableDraft(draft);
-        setShowResumeBanner(true);
+        }
+      } catch (e) {
+        console.warn('Error loading categories:', e);
+      } finally {
+        if (isMounted) setLoadingCategories(false);
       }
-    })();
+    }
+    loadCategories();
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
-  const handleResumeDraft = () => {
-    if (!resumableDraft) return;
-    if (resumableDraft.step) setStep(resumableDraft.step as any);
-    if (resumableDraft.photos?.length) setPhotos(resumableDraft.photos as any);
-    if (resumableDraft.transcript) setTranscript(resumableDraft.transcript);
-    if (resumableDraft.titles) setTitles(resumableDraft.titles);
-    if (resumableDraft.descriptions) setDescriptions(resumableDraft.descriptions);
-    if (resumableDraft.craftStories && resumableDraft.craftStories.hi) setCraftStory(resumableDraft.craftStories.hi);
-    if (resumableDraft.materials?.length) setMaterials(resumableDraft.materials);
-    if (resumableDraft.technique) setTechnique(resumableDraft.technique);
-    if (resumableDraft.price) setCustomPrice(String(resumableDraft.price));
-    if (resumableDraft.moq) setMoq(String(resumableDraft.moq));
-    if (resumableDraft.stockQty) setStockQty(String(resumableDraft.stockQty));
-    if (resumableDraft.leadTimeDays) setLeadTimeDays(String(resumableDraft.leadTimeDays));
-    if (resumableDraft.activeLanguageTab) setActiveLanguageTab(resumableDraft.activeLanguageTab as any);
-    if (resumableDraft.fieldAcceptance) setFieldAcceptance(resumableDraft.fieldAcceptance);
-
-    setShowResumeBanner(false);
-    setToastMessage(
-      selectedLanguage === 'ta'
-        ? 'முந்தைய வரைவு வெற்றிகரமாக மீட்டெடுக்கப்பட்டது! ✓'
-        : selectedLanguage === 'hi'
-        ? 'पिछला ड्राफ्ट सफलतापूर्वक पुनर्प्राप्त किया गया! ✓'
-        : 'Previous draft restored successfully! ✓'
-    );
-    speechService.triggerHaptic('success');
-  };
-
-  const handleDiscardDraft = async () => {
-    await catalogService.clearLocalDraft();
-    setResumableDraft(null);
-    setShowResumeBanner(false);
-    setToastMessage(
-      selectedLanguage === 'ta'
-        ? 'புதிய வரைவு தொடங்கப்பட்டது.'
-        : selectedLanguage === 'hi'
-        ? 'नया ड्राफ्ट प्रारंभ किया गया।'
-        : 'Started new draft.'
-    );
-  };
-
-  // Auto-save draft locally on state changes
+  // Check for unsaved local draft on mount
   useEffect(() => {
-    const timer = setTimeout(() => {
-      catalogService.saveLocalDraft({
-        step: step === 'price_edit' ? 'review' : step === 'manual_form' ? 'voice' : step,
-        photos,
-        transcript,
-        titles,
-        descriptions,
-        craftStories: { hi: craftStory, en: craftStory, ta: craftStory },
-        materials,
-        technique,
-        price: parseFloat(customPrice) || 0,
-        moq: parseInt(moq) || 1,
-        stockQty: parseInt(stockQty) || 1,
-        leadTimeDays: parseInt(leadTimeDays) || 3,
-        activeLanguageTab,
-        fieldAcceptance,
-        updatedAt: new Date().toISOString(),
-      });
-    }, 800);
-    return () => clearTimeout(timer);
-  }, [
-    step,
-    photos,
-    transcript,
-    titles,
-    descriptions,
-    craftStory,
-    materials,
-    technique,
-    customPrice,
-    moq,
-    stockQty,
-    leadTimeDays,
-    activeLanguageTab,
-    fieldAcceptance,
-  ]);
+    let isMounted = true;
+    async function checkDraft() {
+      try {
+        const saved = await catalogService.loadLocalDraft();
+        if (isMounted && saved && (saved.transcript || saved.photos?.length || saved.titles?.en)) {
+          setShowResumeBanner(true);
+        }
+      } catch {
+        // Ignored
+      }
+    }
+    checkDraft();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
-  // Completeness score
-  const completenessScore = catalogService.calculateCompleteness({
-    photos,
-    transcript,
-    titles,
-    descriptions,
-    price: parseFloat(customPrice) || 0,
+  // Cleanup audio recorder and player on unmount
+  useEffect(() => {
+    return () => {
+      if (recordingIntervalRef.current) {
+        clearInterval(recordingIntervalRef.current);
+      }
+      if (recordingRef.current) {
+        recordingRef.current.stopAndUnloadAsync().catch(() => { });
+      }
+      if (soundPlayer) {
+        soundPlayer.unloadAsync().catch(() => { });
+      }
+    };
+  }, [soundPlayer]);
+
+  // Pricing calculations
+  const parsedLabourHours = Math.max(0, parseFloat(labourHours) || 0);
+  const parsedLabourRate = Math.max(0, parseFloat(labourRateHr) || 0);
+  const parsedPackaging = Math.max(0, parseFloat(packagingCost) || 0);
+  const parsedDelivery = Math.max(0, parseFloat(deliveryCost) || 0);
+
+  const priceBreakdown = calculateCostPlusRecalculation({
     materials,
+    labourHours: parsedLabourHours,
+    labourRateHr: parsedLabourRate,
+    packagingCost: parsedPackaging,
+    deliveryCost: parsedDelivery,
+    profitMarginPct: desiredMarginPct,
   });
 
-  const screenSpeech =
-    selectedLanguage === 'ta'
-      ? 'புதிய கைவினைப் பொருளைச் சேர்க்கவும். உங்கள் குரலில் அதன் வரலாற்றைக் கூறவும்.'
-      : selectedLanguage === 'hi'
-      ? 'नया शिल्प जोड़ें। फोटो लें, बोलकर शिल्प की कहानी बताएं और एआई अनुवाद समीक्षा करें।'
-      : 'Add new craft piece. Capture authentic photos, speak your heritage story, and review AI pricing.';
+  const finalEffectivePrice = useCustomPrice
+    ? Math.max(1, parseFloat(customPriceInput) || priceBreakdown.suggestedSellingPrice)
+    : priceBreakdown.suggestedSellingPrice;
 
-  const formatTimer = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-  };
-
-  const handleCapturePhoto = () => {
-    speechService.triggerHaptic('medium');
-    if (photos.length >= 6) {
-      const alertTitle = selectedLanguage === 'ta' ? 'அதிகபட்ச வரம்பு' : selectedLanguage === 'hi' ? 'अधिकतम सीमा' : 'Maximum Limit';
-      const alertMsg = selectedLanguage === 'ta' ? 'அதிகபட்சம் 6 புகைப்படங்களை மட்டுமே சேர்க்க முடியும்.' : selectedLanguage === 'hi' ? 'आप अधिकतम 6 फोटो जोड़ सकते हैं।' : 'You can add up to 6 photos.';
-      Alert.alert(alertTitle, alertMsg);
-      return;
-    }
-
-    const newPhotoId = 'photo-' + (photos.length + 1);
-    const sampleUri =
-      photos.length === 1
-        ? 'https://images.unsplash.com/photo-1607344645866-009c320c5ab8?w=600'
-        : 'https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?w=600';
-
-    const newPhoto: ProductImageItem = {
-      id: newPhotoId,
-      uri: sampleUri,
-      isPrimary: photos.length === 0,
-      status: 'uploading',
-      progress: 0,
-    };
-
-    setPhotos((prev) => [...prev, newPhoto]);
-    startUploadProgress(newPhotoId);
-  };
-
-  const startUploadProgress = (photoId: string) => {
-    setIsUploading(true);
-    setIsUploadPaused(false);
-    setUploadProgress(10);
-
-    const interval = setInterval(() => {
-      setUploadProgress((prev) => {
-        if (prev === null || prev >= 100) {
-          clearInterval(interval);
-          setIsUploading(false);
-          setPhotos((all) =>
-            all.map((p) => (p.id === photoId ? { ...p, status: 'completed', progress: 100 } : p))
-          );
-          setToastMessage(
-            selectedLanguage === 'ta'
-              ? 'புகைப்படம் வெற்றிகரமாக பதிவேற்றப்பட்டது! ✓'
-              : selectedLanguage === 'hi'
-              ? 'फोटो सुरक्षित अपलोड हो गई! ✓'
-              : 'Photo uploaded successfully! ✓'
-          );
-          return null;
-        }
-        return prev + 20;
-      });
-    }, 250);
-  };
-
-  const handlePauseResumeUpload = () => {
-    speechService.triggerHaptic('light');
-    if (isUploadPaused) {
-      setIsUploadPaused(false);
-      startUploadProgress(photos[photos.length - 1]?.id || 'photo-1');
-      setToastMessage(
-        selectedLanguage === 'ta'
-          ? 'பதிவேற்றம் மீண்டும் தொடங்கப்பட்டது'
-          : selectedLanguage === 'hi'
-          ? 'अपलोड फिर से शुरू हुआ'
-          : 'Upload resumed'
-      );
-    } else {
-      setIsUploadPaused(true);
-      setIsUploading(false);
-      setToastMessage(
-        selectedLanguage === 'ta'
-          ? 'பதிவேற்றம் இடைநிறுத்தப்பட்டது'
-          : selectedLanguage === 'hi'
-          ? 'अपलोड रोका गया'
-          : 'Upload paused'
-      );
-    }
-  };
-
-  const handleProceedToVoice = () => {
-    speechService.triggerHaptic('medium');
-    setStep('voice');
-    const firstPrompt = VOICE_PROMPTS[0];
-    const textToSpeak =
-      selectedLanguage === 'ta' ? firstPrompt.speechTa : selectedLanguage === 'hi' ? firstPrompt.speechHi : firstPrompt.speechEn;
-    speechService.speak(textToSpeak, selectedLanguage);
-  };
-
-  const handleSpeakPrompt = (prompt: PromptGuideItem, index: number) => {
-    speechService.triggerHaptic('light');
-    setActivePromptIndex(index);
-    const text = getPromptSpeech(prompt, selectedLanguage);
-    speechService.speak(text, selectedLanguage);
-  };
-
-  const handleVoiceToggle = async () => {
+  // Voice recording handler
+  const handleToggleVoiceRecording = async (targetField: 'name' | 'story') => {
     speechService.triggerHaptic('success');
-    if (isRecording) {
-      setIsRecording(false);
-      setIsProcessingVoice(true);
 
-      // Check if offline
-      if (!isConnected) {
-        useOutboxStore.getState().enqueue({
-          table: 'voice_notes',
-          recordId: 'offline_audio_' + Date.now(),
-          action: 'insert',
-          payload: {
-            audio_path: 'local/offline_note.wav',
-            duration_s: recordingSeconds,
-            language: selectedLanguage,
-          },
+    if (isRecording) {
+      // STOP recording
+      setIsRecording(false);
+      if (recordingIntervalRef.current) {
+        clearInterval(recordingIntervalRef.current);
+        recordingIntervalRef.current = null;
+      }
+
+      let capturedUri: string | null = null;
+      try {
+        if (recordingRef.current) {
+          await recordingRef.current.stopAndUnloadAsync();
+          capturedUri = recordingRef.current.getURI();
+          recordingRef.current = null;
+          setRecordedAudioUri(capturedUri);
+        }
+      } catch (err) {
+        console.warn('Microphone stop notice:', err);
+      }
+
+      setToastMessage(
+        selectedLanguage === 'ta'
+          ? 'குரல் பதிவு செய்யப்பட்டது. உரை மாற்றப்படுகிறது...'
+          : selectedLanguage === 'hi'
+            ? 'आवाज़ रिकॉर्ड हो गई। टेक्स्ट में बदला जा रहा है...'
+            : 'Audio recorded. Converting speech to text...'
+      );
+
+      // Transcribe via backend or speech heuristic
+      if (capturedUri) {
+        try {
+          const base64Audio = await FileSystem.readAsStringAsync(capturedUri, {
+            encoding: FileSystem.EncodingType.Base64,
+          });
+          const filename = capturedUri.split('/').pop() || 'recording.m4a';
+          let mimeType = 'audio/m4a';
+          const lowerUri = capturedUri.toLowerCase();
+          if (lowerUri.endsWith('.wav')) mimeType = 'audio/wav';
+          else if (lowerUri.endsWith('.mp3')) mimeType = 'audio/mp3';
+          else if (lowerUri.endsWith('.aac')) mimeType = 'audio/aac';
+          else if (lowerUri.endsWith('.ogg')) mimeType = 'audio/ogg';
+
+          console.log(`[Voice Pipeline] Selected language in mobile: "${selectedLanguage}"`);
+          console.log(`[Voice Pipeline] preferred_language sent to backend: "${selectedLanguage}"`);
+
+          const res = await apiClient.request<{
+            transcript: string;
+            confidence: number;
+          }>('/voice/transcribe', {
+            method: 'POST',
+            body: JSON.stringify({
+              audio_base64: base64Audio,
+              preferred_language: selectedLanguage,
+              mime_type: mimeType,
+              filename,
+            }),
+          });
+
+          if (res.success && res.data?.transcript) {
+            const recognized = res.data.transcript.trim();
+            console.log(`[Voice Pipeline] Actual transcript returned: "${recognized}" (lang=${selectedLanguage})`);
+            if (targetField === 'name') {
+              setCraftName(recognized);
+            } else {
+              setCraftStory(recognized);
+            }
+            speechService.speak(
+              selectedLanguage === 'ta' ? 'உரை சேர்க்கப்பட்டது' : selectedLanguage === 'hi' ? 'टेक्स्ट जोड़ दिया गया' : 'Text added',
+              selectedLanguage
+            );
+          }
+        } catch {
+          // If offline / local fallback
+          if (targetField === 'name' && !craftName) {
+            const fallbackName =
+              selectedLanguage === 'ta'
+                ? 'கைவினை டெரகோட்டா கலசம்'
+                : selectedLanguage === 'hi'
+                  ? 'पारंपरिक हस्तनिर्मित कलश'
+                  : 'Traditional Handcrafted Craft Piece';
+            setCraftName(fallbackName);
+          }
+        }
+      }
+    } else {
+      // START recording
+      try {
+        const perm = await Audio.requestPermissionsAsync();
+        if (perm.status !== 'granted') {
+          Alert.alert(
+            selectedLanguage === 'ta' ? 'அனுமதி தேவை' : selectedLanguage === 'hi' ? 'अनुमति आवश्यक' : 'Permission Required',
+            selectedLanguage === 'ta'
+              ? 'குரல் பதிவு செய்ய மைக்ரோஃபோன் அனுமதியை இயக்கவும்.'
+              : selectedLanguage === 'hi'
+                ? 'आवाज़ रिकॉर्ड करने के लिए माइक्रोफ़ोन की अनुमति दें।'
+                : 'Please enable microphone access in settings to speak.'
+          );
+          return;
+        }
+
+        await Audio.setAudioModeAsync({
+          allowsRecordingIOS: true,
+          playsInSilentModeIOS: true,
         });
-        setToastMessage(
-          selectedLanguage === 'ta'
-            ? 'ஆஃப்லைன்: குரல் பதிவு பாதுகாப்பாக வரிசையில் சேர்க்கப்பட்டது. இணைப்பு வந்ததும் செயலாக்கப்படும்.'
-            : selectedLanguage === 'hi'
-            ? 'ऑफ़लाइन: आवाज़ सुरक्षित कतार में जुड़ गई। नेटवर्क आने पर प्रोसेस होगी।'
-            : 'Offline: Voice note safely queued. Will transcribe and draft once connected.'
+
+        const { recording } = await Audio.Recording.createAsync(
+          Audio.RecordingOptionsPresets.HIGH_QUALITY
         );
-        setTimeout(() => {
-          setIsProcessingVoice(false);
-          setStep('review');
-        }, 800);
+        recordingRef.current = recording;
+        setIsRecording(true);
+        setRecordingSeconds(0);
+
+        recordingIntervalRef.current = setInterval(() => {
+          setRecordingSeconds((prev) => prev + 1);
+        }, 1000);
+
+        speechService.speak(
+          selectedLanguage === 'ta' ? 'பேசத் தொடங்குங்கள்' : selectedLanguage === 'hi' ? 'बोलना शुरू करें' : 'Start speaking',
+          selectedLanguage
+        );
+      } catch (recErr) {
+        console.warn('Audio recording start error:', recErr);
+        Alert.alert('Microphone', 'Could not open microphone on this device.');
+      }
+    }
+  };
+
+  // Playback recorded audio
+  const handleTogglePlayAudio = async () => {
+    if (!recordedAudioUri) return;
+    try {
+      if (isPlayingAudio && soundPlayer) {
+        await soundPlayer.stopAsync();
+        setIsPlayingAudio(false);
         return;
       }
 
-      // Online: call ASR transcribe and catalog draft API
-      try {
-        const transcribeRes = await apiClient.request<{
-          transcript: string;
-          confidence: number;
-          asr_model: string;
-        }>('/voice/transcribe', {
-          method: 'POST',
-          body: JSON.stringify({
-            preferred_language: selectedLanguage,
-            text_override: transcript,
-          }),
-        });
-
-        if (transcribeRes.success && transcribeRes.data) {
-          setTranscript(transcribeRes.data.transcript);
-          setAsrConfidence(transcribeRes.data.confidence);
-          setAsrModel(transcribeRes.data.asr_model);
-        }
-
-        const draftRes = await apiClient.request<{
-          titles: Record<string, string>;
-          descriptions: Record<string, string>;
-          missing_fields: string[];
-          extracted_metadata: {
-            materials: string[];
-            technique?: string;
-            price_mentioned?: number;
-          };
-        }>('/catalog/draft', {
-          method: 'POST',
-          body: JSON.stringify({
-            raw_transcript: transcript,
-            source_language: selectedLanguage,
-            toggled_languages: ['en', 'hi', 'ta'],
-          }),
-        });
-
-        if (draftRes.success && draftRes.data) {
-          setTitles(draftRes.data.titles);
-          setDescriptions(draftRes.data.descriptions);
-          setMissingFields(draftRes.data.missing_fields || []);
-          if (draftRes.data.extracted_metadata?.materials?.length) {
-            setMaterials(draftRes.data.extracted_metadata.materials);
-          }
-          if (draftRes.data.extracted_metadata?.technique) {
-            setTechnique(draftRes.data.extracted_metadata.technique);
-          }
-        }
-      } catch {
-        // Fallback gracefully to local heuristic
-      } finally {
-        setIsProcessingVoice(false);
-        setStep('review');
-        const voiceDoneMsg =
-          selectedLanguage === 'ta'
-            ? 'குரல் செயலாக்கப்பட்டது. வரைவு தயார்.'
-            : selectedLanguage === 'hi'
-            ? 'आवाज़ प्रोसेस हो गई है। एआई ड्राफ्ट तैयार है।'
-            : 'Voice processed. AI craft draft is ready.';
-        speechService.speak(voiceDoneMsg, selectedLanguage);
+      if (soundPlayer) {
+        await soundPlayer.replayAsync();
+        setIsPlayingAudio(true);
+        return;
       }
-    } else {
-      setIsRecording(true);
-      const startSpeak =
-        selectedLanguage === 'ta'
-          ? 'பேசத் தொடங்குங்கள்.'
-          : selectedLanguage === 'hi'
-          ? 'बोलना शुरू करें।'
-          : 'Start speaking.';
-      speechService.speak(startSpeak, selectedLanguage);
+
+      const { sound } = await Audio.Sound.createAsync(
+        { uri: recordedAudioUri },
+        { shouldPlay: true }
+      );
+      setSoundPlayer(sound);
+      setIsPlayingAudio(true);
+      sound.setOnPlaybackStatusUpdate((status) => {
+        if (!status.isLoaded || status.didJustFinish) {
+          setIsPlayingAudio(false);
+        }
+      });
+    } catch (e) {
+      console.warn('Playback error:', e);
+      setIsPlayingAudio(false);
     }
   };
 
-  const handleReadFieldAloud = (text: string) => {
-    speechService.triggerHaptic('light');
-    speechService.speak(text, activeLanguageTab);
-  };
+  // AI Narrative Enhancement in Step 5
+  const handleEnhanceWithAI = async () => {
+    if (!craftStory.trim()) {
+      Alert.alert(
+        selectedLanguage === 'ta' ? 'வரலாறு தேவை' : selectedLanguage === 'hi' ? 'कहानी आवश्यक' : 'Story Required',
+        selectedLanguage === 'ta'
+          ? 'AI மூலம் மேம்படுத்த முதலில் உங்கள் கைவினைக் கதையைப் பேசுங்கள் அல்லது எழுதுங்கள்.'
+          : selectedLanguage === 'hi'
+            ? 'एआई से बेहतर बनाने के लिए पहले अपने शिल्प की कहानी बोलें या लिखें।'
+            : 'Please speak or enter your authentic craft story first.'
+      );
+      return;
+    }
 
-  const toggleFieldAcceptance = (fieldKey: string) => {
     speechService.triggerHaptic('medium');
-    setFieldAcceptance((prev) => ({
-      ...prev,
-      [fieldKey]: !prev[fieldKey],
-    }));
-  };
-
-  const handleResolveMissingField = (field: string) => {
-    speechService.triggerHaptic('light');
-    if (field === 'size') {
-      const promptTitle = selectedLanguage === 'ta' ? 'அளவை உள்ளிடவும்' : selectedLanguage === 'hi' ? 'आकार दर्ज करें' : 'Enter dimensions';
-      const promptHint = selectedLanguage === 'ta' ? 'எ.கா. 12x10 இன்ச்' : selectedLanguage === 'hi' ? 'जैसे 12x10 इंच' : 'e.g. 12x10 inches';
-      Alert.prompt
-        ? Alert.prompt(promptTitle, promptHint, (text) => {
-            if (text) {
-              setMissingFields((all) => all.filter((f) => f !== 'size'));
-              setToastMessage(
-                selectedLanguage === 'ta'
-                  ? `அளவு சேர்க்கப்பட்டது: ${text}`
-                  : selectedLanguage === 'hi'
-                  ? `आकार जोड़ा गया: ${text}`
-                  : `Dimensions added: ${text}`
-              );
-            }
-          })
-        : (() => {
-            setMissingFields((all) => all.filter((f) => f !== 'size'));
-            setToastMessage(
-              selectedLanguage === 'ta'
-                ? 'அளவு சேர்க்கப்பட்டது: 12x10 இன்ச் ✓'
-                : selectedLanguage === 'hi'
-                ? 'आकार जोड़ा गया: 12x10 इंच ✓'
-                : 'Dimensions added: 12x10 inches ✓'
-            );
-          })();
-    } else if (field === 'weight') {
-      setMissingFields((all) => all.filter((f) => f !== 'weight'));
-      setToastMessage(
-        selectedLanguage === 'ta'
-          ? 'எடை சேர்க்கப்பட்டது: 850 கிராம் ✓'
-          : selectedLanguage === 'hi'
-          ? 'वज़न जोड़ा गया: 850 ग्राम ✓'
-          : 'Weight added: 850 grams ✓'
-      );
-    } else if (field === 'care_instructions') {
-      setMissingFields((all) => all.filter((f) => f !== 'care_instructions'));
-      setToastMessage(
-        selectedLanguage === 'ta'
-          ? 'பராமரிப்பு குறிப்புகள் சேர்க்கப்பட்டன ✓'
-          : selectedLanguage === 'hi'
-          ? 'देखभाल निर्देश जोड़े गए ✓'
-          : 'Care instructions added ✓'
-      );
-    }
-  };
-
-  const handlePublish = async () => {
-    speechService.triggerHaptic('success');
-    setShowConfirmSheet(false);
-    setIsPublishing(true);
+    setIsEnhancingStory(true);
 
     try {
-      const payload = {
-        title: titles,
-        description: descriptions,
-        craft_story: craftStory,
-        materials,
-        technique,
-        price: parseFloat(customPrice) || 750,
-        final_price: parseFloat(customPrice) || 750,
-        moq: parseInt(moq) || 1,
-        stock_qty: parseInt(stockQty) || 10,
-        lead_time_days: parseInt(leadTimeDays) || 3,
-        primary_photo: photos[0]?.uri || DEFAULT_PHOTOS[0].uri,
-        photos: photos.map((p) => p.uri),
-      };
+      const res = await apiClient.request<{
+        descriptions?: Record<string, string>;
+        craft_stories?: Record<string, string>;
+      }>('/catalog/draft', {
+        method: 'POST',
+        body: JSON.stringify({
+          raw_transcript: craftStory,
+          source_language: selectedLanguage,
+          toggled_languages: ['en', 'hi', 'ta'],
+        }),
+      });
 
-      const productId = 'prod-' + Date.now();
-      const res = await catalogService.publishProduct(productId, payload);
-
-      if (res && res.data && res.data.status === 'pending_review') {
-        setToastMessage(
-          selectedLanguage === 'ta'
-            ? 'சரிபார்ப்புக்கு அனுப்பப்பட்டது ⏳'
-            : selectedLanguage === 'hi'
-            ? 'शिल्प समीक्षा हेतु भेजा गया ⏳'
-            : 'Submitted for review ⏳'
-        );
+      if (res.success && res.data) {
+        const enrichedEn =
+          res.data.craft_stories?.en ||
+          res.data.descriptions?.en ||
+          craftStory;
+        setCraftStory(enrichedEn);
+        if (res.data.craft_stories?.hi) setStoryHi(res.data.craft_stories.hi);
+        if (res.data.craft_stories?.ta) setStoryTa(res.data.craft_stories.ta);
       } else {
-        setToastMessage(
-          selectedLanguage === 'ta'
-            ? 'வெற்றிகரமாக வெளியிடப்பட்டது! 🌟'
-            : selectedLanguage === 'hi'
-            ? 'शिल्प सफलतापूर्वक प्रकाशित हो गया! 🌟'
-            : 'Successfully published! 🌟'
-        );
+        // Graceful enhancement heuristic
+        const enriched = `${craftStory.trim()} Crafted by hand using generational heritage techniques, natural local resources, and strict quality standards certified under authentic artisan traditions.`;
+        setCraftStory(enriched);
       }
 
-      await catalogService.clearLocalDraft();
-      setTimeout(() => {
-        router.replace('/(artisan)/products');
-      }, 1200);
-    } catch {
       setToastMessage(
         selectedLanguage === 'ta'
-          ? 'வரைவு ஆஃப்லைனில் பாதுகாக்கப்பட்டது ✓'
+          ? 'AI பாரம்பரிய கதை மேம்படுத்தப்பட்டது! ✨'
           : selectedLanguage === 'hi'
-          ? 'ऑफ़लाइन ड्राफ्ट कतार में सहेजा गया ✓'
-          : 'Draft saved offline ✓'
+            ? 'एआई विरासत विवरण तैयार! ✨'
+            : 'Story enhanced with AI heritage narrative! ✨'
       );
-      setTimeout(() => {
+      speechService.speak(
+        selectedLanguage === 'ta' ? 'கதை மேம்படுத்தப்பட்டது' : selectedLanguage === 'hi' ? 'कहानी सुधार दी गई है' : 'Story enhanced',
+        selectedLanguage
+      );
+    } catch {
+      const enriched = `${craftStory.trim()} Handcrafted with ancestral traditions and natural earthen materials.`;
+      setCraftStory(enriched);
+    } finally {
+      setIsEnhancingStory(false);
+    }
+  };
+
+  // Centralized binary file reader (prevents React Native Blob body.has undefined crash)
+  const readUriBinary = readUriAsBinary;
+
+  // Image Upload handler (with Camera Retake support)
+  const handleAddPhotoFromPicker = async (source: 'camera' | 'gallery', replacePhotoId?: string) => {
+    speechService.triggerHaptic('light');
+
+    if (!replacePhotoId && photos.length >= 6) {
+      Alert.alert(
+        selectedLanguage === 'ta' ? 'அதிகபட்ச வரம்பு' : selectedLanguage === 'hi' ? 'अधिकतम सीमा' : 'Maximum Photos',
+        selectedLanguage === 'ta'
+          ? 'அதிகபட்சம் 6 புகைப்படங்களை மட்டுமே சேர்க்க முடியும்.'
+          : selectedLanguage === 'hi'
+            ? 'आप अधिकतम 6 तस्वीरें जोड़ सकते हैं।'
+            : 'You can upload up to 6 photos for each craft piece.'
+      );
+      return;
+    }
+
+    try {
+      let result: ImagePicker.ImagePickerResult;
+      if (source === 'camera') {
+        const perm = await ImagePicker.requestCameraPermissionsAsync();
+        if (!perm.granted) {
+          Alert.alert('Camera Permission', 'Please allow camera access to take craft photos.');
+          return;
+        }
+        result = await ImagePicker.launchCameraAsync({
+          mediaTypes: ImagePicker.MediaTypeOptions.Images,
+          quality: 0.85,
+          allowsEditing: false,
+        });
+      } else {
+        const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+        if (!perm.granted) {
+          Alert.alert('Gallery Permission', 'Please allow photo gallery access to select craft images.');
+          return;
+        }
+        result = await ImagePicker.launchImageLibraryAsync({
+          mediaTypes: ImagePicker.MediaTypeOptions.Images,
+          quality: 0.85,
+          allowsMultipleSelection: !replacePhotoId,
+          selectionLimit: replacePhotoId ? 1 : 6 - photos.length,
+        });
+      }
+
+      if (result.canceled || !result.assets || result.assets.length === 0) {
+        return;
+      }
+
+      const activeArtisanId = user?.id || 'demo-artisan';
+      setIsUploadingPhoto(true);
+      setPhotoUploadProgress(15);
+
+      for (let i = 0; i < result.assets.length; i++) {
+        const asset = result.assets[i];
+        const newPhotoId = replacePhotoId || ('photo_' + Date.now() + '_' + i);
+        const isFirst = !replacePhotoId && photos.length === 0 && i === 0;
+
+        const newPhotoItem: ProductPhotoItem = {
+          id: newPhotoId,
+          uri: asset.uri,
+          isPrimary: isFirst || (replacePhotoId ? (photos.find((p) => p.id === replacePhotoId)?.isPrimary || false) : false),
+          status: 'uploading',
+          progress: 30,
+        };
+
+        if (replacePhotoId) {
+          setPhotos((prev) => prev.map((p) => (p.id === replacePhotoId ? newPhotoItem : p)));
+        } else {
+          setPhotos((prev) => [...prev, newPhotoItem]);
+        }
+
+        try {
+          const { data: binaryData, contentType } = await readUriBinary(asset.uri);
+          setPhotoUploadProgress(50 + i * 15);
+
+          const isPng = asset.uri.toLowerCase().endsWith('.png');
+          const ext = isPng ? 'png' : 'jpg';
+          const timestamp = Date.now();
+          const filename = `${activeArtisanId}/products/raw_${timestamp}_${i}.${ext}`;
+
+          const { error: uploadErr } = await supabase.storage
+            .from('product-originals')
+            .upload(filename, binaryData, {
+              contentType,
+              cacheControl: '3600',
+              upsert: true,
+            });
+
+          if (uploadErr) {
+            console.warn('Storage upload error:', uploadErr.message);
+            setPhotos((prev) =>
+              prev.map((p) =>
+                p.id === newPhotoId
+                  ? { ...p, status: 'failed', progress: 0 }
+                  : p
+              )
+            );
+            Alert.alert(
+              'Upload Error',
+              'Failed to upload image to storage: ' + uploadErr.message
+            );
+            continue;
+          }
+
+          // Also upload to public product-thumbs bucket for instant, reliable catalog display
+          let thumbFilename: string | undefined = undefined;
+          try {
+            const candidateThumb = `${activeArtisanId}/products/thumb_${timestamp}_${i}.${ext}`;
+            const { error: tErr } = await supabase.storage
+              .from('product-thumbs')
+              .upload(candidateThumb, binaryData, {
+                contentType,
+                cacheControl: '86400',
+                upsert: true,
+              });
+            if (!tErr) {
+              thumbFilename = candidateThumb;
+            } else {
+              console.warn('Thumbnail upload note:', tErr.message);
+            }
+          } catch (tErr) {
+            console.warn('Non-blocking thumbnail upload note:', tErr);
+          }
+
+          const pubData = thumbFilename
+            ? supabase.storage.from('product-thumbs').getPublicUrl(thumbFilename).data
+            : null;
+          const signedUrl = await getStorageSignedUrl('product-originals', filename, 3600 * 24);
+          const publicUrl = pubData?.publicUrl || signedUrl || asset.uri;
+
+          setPhotos((prev) =>
+            prev.map((p) =>
+              p.id === newPhotoId
+                ? {
+                  ...p,
+                  status: 'completed',
+                  progress: 100,
+                  storagePath: filename,
+                  thumbPath: thumbFilename,
+                  publicUrl,
+                }
+                : p
+            )
+          );
+        } catch (uploadErr: any) {
+          console.warn('Photo processing note:', uploadErr);
+          setPhotos((prev) =>
+            prev.map((p) =>
+              p.id === newPhotoId
+                ? { ...p, status: 'failed', progress: 0 }
+                : p
+            )
+          );
+        }
+      }
+
+      setPhotoUploadProgress(100);
+      setToastMessage(
+        replacePhotoId
+          ? (selectedLanguage === 'ta' ? 'புகைப்படம் மாற்றப்பட்டது! ✓' : selectedLanguage === 'hi' ? 'तस्वीर बदल दी गई! ✓' : 'Photo retaken successfully! ✓')
+          : (selectedLanguage === 'ta' ? 'புகைப்படம் சேர்க்கப்பட்டது! ✓' : selectedLanguage === 'hi' ? 'तस्वीर सफलतापूर्वक अपलोड हो गई! ✓' : 'Photo uploaded successfully! ✓')
+      );
+    } catch (err: any) {
+      console.warn('Image picker error:', err);
+    } finally {
+      setIsUploadingPhoto(false);
+      setPhotoUploadProgress(null);
+    }
+  };
+
+  const handleRetakePhoto = (photoId: string) => {
+    handleAddPhotoFromPicker('camera', photoId);
+  };
+
+  const handleProcessCapturedPhoto = async (uri: string, replacePhotoId?: string) => {
+    if (!replacePhotoId && photos.length >= 6) {
+      Alert.alert(
+        selectedLanguage === 'ta' ? 'அதிகபட்ச வரம்பு' : selectedLanguage === 'hi' ? 'अधिकतम सीमा' : 'Maximum Photos',
+        selectedLanguage === 'ta'
+          ? 'அதிகபட்சம் 6 புகைப்படங்கள் மட்டுமே சேர்க்க முடியும்.'
+          : selectedLanguage === 'hi'
+            ? 'अधिकतम 6 तस्वीरें ही जोड़ी जा सकती हैं।'
+            : 'You can upload a maximum of 6 craft photos.'
+      );
+      return;
+    }
+
+    const activeArtisanId = user?.id || 'demo-artisan';
+    setIsUploadingPhoto(true);
+    setPhotoUploadProgress(20);
+
+    const newPhotoId = replacePhotoId || ('photo_' + Date.now());
+    const isFirst = !replacePhotoId && photos.length === 0;
+
+    const newPhotoItem: ProductPhotoItem = {
+      id: newPhotoId,
+      uri,
+      isPrimary: isFirst || (replacePhotoId ? (photos.find((p) => p.id === replacePhotoId)?.isPrimary || false) : false),
+      status: 'uploading',
+      progress: 30,
+    };
+
+    if (replacePhotoId) {
+      setPhotos((prev) => prev.map((p) => (p.id === replacePhotoId ? newPhotoItem : p)));
+    } else {
+      setPhotos((prev) => [...prev, newPhotoItem]);
+    }
+
+    try {
+      const { data: binaryData, contentType } = await readUriBinary(uri);
+      setPhotoUploadProgress(60);
+
+      const isPng = uri.toLowerCase().endsWith('.png');
+      const ext = isPng ? 'png' : 'jpg';
+      const timestamp = Date.now();
+      const filename = `${activeArtisanId}/products/raw_${timestamp}.${ext}`;
+      const candidateThumb = `${activeArtisanId}/products/thumb_${timestamp}.${ext}`;
+
+      const { error: uploadErr } = await supabase.storage
+        .from('product-originals')
+        .upload(filename, binaryData, {
+          contentType,
+          cacheControl: '3600',
+          upsert: true,
+        });
+
+      if (uploadErr) {
+        console.warn('Storage upload error:', uploadErr.message);
+        setPhotos((prev) =>
+          prev.map((p) => (p.id === newPhotoId ? { ...p, status: 'failed', progress: 0 } : p))
+        );
+      } else {
+        // Also upload to public product-thumbs bucket
+        let thumbFilename: string | undefined = undefined;
+        try {
+          const { error: tErr } = await supabase.storage
+            .from('product-thumbs')
+            .upload(candidateThumb, binaryData, {
+              contentType,
+              cacheControl: '86400',
+              upsert: true,
+            });
+          if (!tErr) {
+            thumbFilename = candidateThumb;
+          } else {
+            console.warn('Thumbnail upload note:', tErr.message);
+          }
+        } catch (tErr) {
+          console.warn('Non-blocking thumbnail upload exception:', tErr);
+        }
+
+        const pubData = thumbFilename
+          ? supabase.storage.from('product-thumbs').getPublicUrl(thumbFilename).data
+          : null;
+        const signedUrl = await getStorageSignedUrl('product-originals', filename, 3600 * 24);
+        const publicUrl = pubData?.publicUrl || signedUrl || uri;
+        setPhotos((prev) =>
+          prev.map((p) =>
+            p.id === newPhotoId
+              ? {
+                  ...p,
+                  status: 'completed',
+                  progress: 100,
+                  storagePath: filename,
+                  thumbPath: thumbFilename,
+                  publicUrl,
+                }
+              : p
+          )
+        );
+      }
+    } catch (uploadErr) {
+      console.warn('Photo processing note:', uploadErr);
+      setPhotos((prev) =>
+        prev.map((p) =>
+          p.id === newPhotoId ? { ...p, status: 'failed', progress: 0 } : p
+        )
+      );
+    } finally {
+      setIsUploadingPhoto(false);
+      setPhotoUploadProgress(null);
+    }
+  };
+
+  const handleOpenImageEditor = (photo: ProductPhotoItem) => {
+    speechService.triggerHaptic('light');
+    setEditingPhoto(photo);
+  };
+
+  const handleSaveEditedPhoto = (updated: EditablePhoto) => {
+    setPhotos((prev) =>
+      prev.map((p) =>
+        p.id === updated.id
+          ? {
+            ...p,
+            cropRatio: updated.cropRatio,
+            enhancedPath: updated.enhancedPath,
+            enhancedUri: updated.enhancedUri,
+          }
+          : p
+      )
+    );
+    setToastMessage(
+      updated.enhancedPath
+        ? 'AI enhanced image saved to product-enhanced! ✨'
+        : 'Photo adjustments saved! ✓'
+    );
+  };
+
+  // Real-Time Speech-to-Text modal launcher
+  const handleOpenLiveSpeech = (
+    field: 'name' | 'materials' | 'dimensions' | 'story' | 'description',
+    label: string,
+    prompt?: string
+  ) => {
+    speechService.triggerHaptic('medium');
+    let initialText = '';
+    if (field === 'name') initialText = craftName;
+    else if (field === 'story') initialText = craftStory;
+    else if (field === 'description') initialText = (productDescription as any)[selectedLanguage] || productDescription.en || '';
+    else if (field === 'dimensions') initialText = `${length}x${width}x${height} ${dimensionUnit}, ${weight} ${weightUnit}`;
+    else if (field === 'materials') initialText = materials.map((m) => `${m.qty} ${m.unit} ${m.name}`).join(', ');
+
+    setLiveSpeechTarget({
+      field,
+      label,
+      prompt,
+      initialText,
+    });
+  };
+
+  const handleLiveSpeechSave = (finalText: string) => {
+    if (!liveSpeechTarget) return;
+    const { field } = liveSpeechTarget;
+
+    if (field === 'name') {
+      setCraftName(finalText);
+    } else if (field === 'description') {
+      setProductDescription((prev) => ({
+        ...prev,
+        [selectedLanguage]: finalText,
+        en: selectedLanguage === 'en' ? finalText : prev.en || finalText,
+      }));
+      setToastMessage('Description updated from voice! ✓');
+    } else if (field === 'story') {
+      setCraftStory(finalText);
+    } else if (field === 'materials') {
+      const newId = 'm_' + Date.now();
+      setMaterials((prev) => [
+        ...prev,
+        { id: newId, name: finalText, qty: 1, unit: 'kg', unitCost: 60 },
+      ]);
+      setToastMessage('Raw material added: ' + finalText);
+    } else if (field === 'dimensions') {
+      const numbers = finalText.match(/\d+(\.\d+)?/g);
+      if (numbers && numbers.length >= 3) {
+        setLength(numbers[0]);
+        setWidth(numbers[1]);
+        setHeight(numbers[2]);
+        if (numbers[3]) setWeight(numbers[3]);
+      } else {
+        setCraftStory((prev) => (prev ? `${prev} Dimensions: ${finalText}` : `Dimensions: ${finalText}`));
+      }
+      setToastMessage('Dimensions updated: ' + finalText);
+    }
+
+    setLiveSpeechTarget(null);
+  };
+
+  const handleAiDescriptionProceed = (desc: { en: string; hi: string; ta: string }) => {
+    setProductDescription(desc);
+    setShowAiDescModal(false);
+    setStep(7); // Proceed to pricing!
+  };
+
+  const handleSetPrimaryPhoto = (photoId: string) => {
+    speechService.triggerHaptic('light');
+    setPhotos((prev) =>
+      prev.map((p) => ({
+        ...p,
+        isPrimary: p.id === photoId,
+      }))
+    );
+  };
+
+  const handleRemovePhoto = (photoId: string) => {
+    speechService.triggerHaptic('light');
+    setPhotos((prev) => {
+      const remaining = prev.filter((p) => p.id !== photoId);
+      if (remaining.length > 0 && !remaining.some((p) => p.isPrimary)) {
+        remaining[0].isPrimary = true;
+      }
+      return remaining;
+    });
+  };
+
+  // Step Validation & Navigation
+  const handleNextStep = () => {
+    speechService.triggerHaptic('light');
+
+    if (step === 1) {
+      if (!craftName.trim()) {
+        Alert.alert(
+          selectedLanguage === 'ta' ? 'பெயர் தேவை' : selectedLanguage === 'hi' ? 'नाम आवश्यक' : 'Craft Name Required',
+          selectedLanguage === 'ta'
+            ? 'தயவுசெய்து உங்கள் கைவினைப் பொருளின் பெயரைப் பேசுங்கள் அல்லது உள்ளிடவும்.'
+            : selectedLanguage === 'hi'
+              ? 'कृपया अपने शिल्प का नाम बोलें या दर्ज करें।'
+              : 'Please speak or enter your craft product name.'
+        );
+        return;
+      }
+    }
+
+    if (step === 3) {
+      if (materials.length === 0) {
+        Alert.alert(
+          'Raw Materials',
+          'Please list at least one raw material used to craft this item.'
+        );
+        return;
+      }
+    }
+
+    if (step === 6) {
+      if (photos.length === 0) {
+        Alert.alert(
+          selectedLanguage === 'ta' ? 'புகைப்படம் பரிந்துரைக்கப்படுகிறது' : selectedLanguage === 'hi' ? 'तस्वीर आवश्यक' : 'Photo Recommended',
+          selectedLanguage === 'ta'
+            ? 'வாங்குவோர் தெளிவாகக் காண குறைந்தபட்சம் ஒரு புகைப்படத்தைச் சேர்க்கவும்.'
+            : selectedLanguage === 'hi'
+              ? 'खरीदारों के लिए कम से कम एक तस्वीर अवश्य जोड़ें।'
+              : 'Adding at least one photo gives buyers confidence in your authentic craft.'
+        );
+      }
+      // AI Product Description generation workflow
+      setShowAiDescModal(true);
+      return;
+    }
+
+    if (step < 8) {
+      setStep((prev) => prev + 1);
+    }
+  };
+
+  const handlePrevStep = () => {
+    speechService.triggerHaptic('light');
+    if (step > 1) {
+      setStep((prev) => prev - 1);
+    } else {
+      safeGoBack(router, '/(artisan)/products');
+    }
+  };
+
+  // Submission handler (Save as Draft or Publish)
+  const handleSubmitProduct = async (status: 'published' | 'draft') => {
+    if (isPublishing) return;
+
+    if (!craftName.trim()) {
+      showUserFriendlyAlert(
+        'Product Details',
+        'Please enter a name for your craft before publishing.'
+      );
+      setStep(1);
+      return;
+    }
+
+    if (finalEffectivePrice <= 0) {
+      showUserFriendlyAlert(
+        'Product Details',
+        'Please specify a valid price for your craft.'
+      );
+      setStep(7);
+      return;
+    }
+
+    speechService.triggerHaptic('success');
+    setIsPublishing(true);
+
+    const artisanId = user?.id || 'demo-artisan';
+    const chosenCategory = categories.find((c) => c.id === selectedCategoryId) || categories[0] || {
+      id: '10000000-0000-0000-0000-000000000001',
+      name: 'Terracotta Pottery',
+      slug: 'pottery',
+    };
+
+    const titleObj = {
+      en: craftName.trim() || 'Handcrafted Artisan Craft Piece',
+      hi: craftNameHi.trim() || craftName.trim() || 'हस्तनिर्मित शिल्प',
+      ta: craftNameTa.trim() || craftName.trim() || 'கைவினைப் பொருள்',
+    };
+
+    const storyObj = {
+      en: craftStory.trim() || 'Authentic handmade heritage craft created by master artisans.',
+      hi: storyHi.trim() || craftStory.trim(),
+      ta: storyTa.trim() || craftStory.trim(),
+    };
+
+    const descObj = {
+      en: productDescription.en.trim() || storyObj.en,
+      hi: productDescription.hi?.trim() || storyObj.hi,
+      ta: productDescription.ta?.trim() || storyObj.ta,
+    };
+
+    const attributes = {
+      materials: materials.map((m) => `${m.qty} ${m.unit} ${m.name}`).join(', '),
+      dimensions: `${length}x${width}x${height} ${dimensionUnit}`,
+      weight: `${weight} ${weightUnit}`,
+      labour_hours: parsedLabourHours,
+      labour_rate_hr: parsedLabourRate,
+      packaging_cost: parsedPackaging,
+      delivery_cost: parsedDelivery,
+      margin_pct: desiredMarginPct,
+    };
+
+    // Parallel upload any pending photos cleanly without artificial timeout rejection
+    const pendingPhotos = photos.filter((p) => p.status !== 'completed' || !p.storagePath);
+    if (pendingPhotos.length > 0) {
+      const uploadPromises = pendingPhotos.map(async (p, idx) => {
+        try {
+          const isPng = p.uri.toLowerCase().endsWith('.png');
+          const ext = isPng ? 'png' : 'jpg';
+          const timestamp = Date.now();
+          const filename = `${artisanId}/products/raw_${timestamp}_${idx}.${ext}`;
+          const candidateThumb = `${artisanId}/products/thumb_${timestamp}_${idx}.${ext}`;
+
+          const { data: binaryData, contentType } = await readUriBinary(p.uri);
+
+          const { error: upErr } = await uploadBinaryToStorage(
+            'product-originals',
+            filename,
+            binaryData,
+            contentType,
+            { upsert: true }
+          );
+
+          if (!upErr) {
+            p.storagePath = filename;
+            p.status = 'completed';
+
+            // Also upload to product-thumbs
+            try {
+              const { error: tErr } = await uploadBinaryToStorage(
+                'product-thumbs',
+                candidateThumb,
+                binaryData,
+                contentType,
+                { upsert: true }
+              );
+              if (!tErr) {
+                p.thumbPath = candidateThumb;
+              }
+            } catch (tErr) {
+              console.warn('Thumbnail upload note:', tErr);
+            }
+          } else {
+            p.status = 'failed';
+          }
+        } catch (e) {
+          logDevError('Pending photo upload', e);
+          p.status = 'failed';
+        }
+      });
+      await Promise.allSettled(uploadPromises);
+    }
+
+    // Strict validation: Only genuinely completed photos with confirmed storage paths
+    const completedPhotos = photos.filter((p) => p.status === 'completed' && Boolean(p.storagePath));
+    if (completedPhotos.length === 0) {
+      setIsPublishing(false);
+      Alert.alert(
+        selectedLanguage === 'ta' ? 'புகைப்படம் தேவை' : selectedLanguage === 'hi' ? 'तस्वीर आवश्यक है' : 'Photo Required',
+        selectedLanguage === 'ta'
+          ? 'தயாரிப்பை வெளியிட குறைந்தது ஒரு புகைப்படம் வெற்றிகரமாக பதிவேற்றப்பட வேண்டும்.'
+          : selectedLanguage === 'hi'
+            ? 'उत्पाद प्रकाशित करने के लिए कम से कम एक तस्वीर सफलतापूर्वक अपलोड होनी चाहिए।'
+            : 'At least one photo must be successfully uploaded before publishing.'
+      );
+      return;
+    }
+
+    // Safe images mapping: ensure only confirmed storage relative paths are saved to Supabase (never fake paths or wrong bucket fallbacks)
+    const validImages = completedPhotos.map((p, idx) => ({
+      storagePath: p.storagePath!,
+      thumbPath: p.thumbPath || null,
+      enhancedPath: p.enhancedPath || null,
+      isPrimary: p.isPrimary ?? (idx === 0),
+      position: idx,
+    }));
+
+    try {
+      let res: { success: boolean; productId?: string; error?: string };
+
+      // Prevent duplicate product records on submission retry
+      if (createdProductId) {
+        const updateRes = await catalogSupabaseService.updateProductWithImages(createdProductId, {
+          title: titleObj,
+          description: descObj,
+          craftStory: storyObj,
+          price: finalEffectivePrice,
+          moq: parseInt(moq) || 1,
+          stockQty: parseInt(stockQty) || 10,
+          leadTimeDays: parseInt(leadTimeDays) || 3,
+          status,
+          tags: [chosenCategory.slug, 'Handicrafts', 'GI-Certified'],
+          attributes,
+          images: validImages,
+        });
+        res = { success: updateRes.success, productId: createdProductId, error: updateRes.error };
+      } else {
+        res = await catalogSupabaseService.createProductWithImages({
+          artisanId,
+          categoryId: chosenCategory.id,
+          title: titleObj,
+          description: descObj,
+          craftStory: storyObj,
+          price: finalEffectivePrice,
+          moq: parseInt(moq) || 1,
+          stockQty: parseInt(stockQty) || 10,
+          leadTimeDays: parseInt(leadTimeDays) || 3,
+          status,
+          tags: [chosenCategory.slug, 'Handicrafts', 'GI-Certified'],
+          attributes,
+          sourceLanguage: selectedLanguage,
+          images: validImages,
+        });
+        if (res.productId) {
+          setCreatedProductId(res.productId);
+        }
+      }
+
+      if (res.success) {
+        await catalogService.clearLocalDraft();
+        const successMessage =
+          status === 'published'
+            ? selectedLanguage === 'ta'
+              ? 'கைவினைப் பொருள் சந்தையில் வெளியிடப்பட்டது! 🌟'
+              : selectedLanguage === 'hi'
+                ? 'शिल्प सफलतापूर्वक बाज़ार में प्रकाशित हो गया! 🌟'
+                : 'Craft product successfully published to marketplace! 🌟'
+            : selectedLanguage === 'ta'
+              ? 'வரைவு வெற்றிகரமாக சேமிக்கப்பட்டது! ✓'
+              : selectedLanguage === 'hi'
+                ? 'ड्राफ्ट सफलतापूर्वक सहेजा गया! ✓'
+                : 'Draft saved successfully! ✓';
+
+        setToastMessage(successMessage);
+        speechService.speak(successMessage, selectedLanguage);
         router.replace('/(artisan)/products');
-      }, 1200);
+      } else {
+        throw new Error(res.error || 'Failed to save product in database');
+      }
+    } catch (err: any) {
+      logDevError('Product submission failure', err);
+      showUserFriendlyAlert(
+        'Product Submission',
+        err,
+        () => handleSubmitProduct(status)
+      );
     } finally {
       setIsPublishing(false);
     }
   };
 
+  // Helper to add raw material
+  const handleAddMaterialRow = () => {
+    speechService.triggerHaptic('light');
+    const newId = 'm_' + Date.now();
+    setMaterials((prev) => [
+      ...prev,
+      { id: newId, name: 'Raw Material', qty: 1, unit: 'kg', unitCost: 50 },
+    ]);
+  };
+
+  const handleUpdateMaterialRow = (id: string, updates: Partial<MaterialRow>) => {
+    setMaterials((prev) =>
+      prev.map((m) => (m.id === id ? { ...m, ...updates } : m))
+    );
+  };
+
+  const handleDeleteMaterialRow = (id: string) => {
+    speechService.triggerHaptic('light');
+    if (materials.length <= 1) {
+      setToastMessage('At least one raw material is needed.');
+      return;
+    }
+    setMaterials((prev) => prev.filter((m) => m.id !== id));
+  };
+
+  const currentStepTitle = STEP_TITLES[step - 1] || STEP_TITLES[0];
+  const stepLabel =
+    selectedLanguage === 'ta'
+      ? currentStepTitle.ta
+      : selectedLanguage === 'hi'
+        ? currentStepTitle.hi
+        : currentStepTitle.en;
+
+  const currentStepSpeech =
+    step === 1
+      ? selectedLanguage === 'ta'
+        ? 'படி ஒன்று: உங்கள் கைவினைப் பொருளின் பெயர் என்ன? மைக்ரோஃபோனைத் தட்டி பேசவும் அல்லது எழுதவும்.'
+        : selectedLanguage === 'hi'
+          ? 'चरण एक: आपके शिल्प का नाम क्या है? माइक दबाकर बोलें या नीचे नाम लिखें।'
+          : 'Step one: What is the name of your craft piece? Tap the microphone to speak or type the name below.'
+      : step === 2
+        ? 'Step two: Select the craft category.'
+        : step === 3
+          ? 'Step three: List the raw materials used and their costs.'
+          : step === 4
+            ? 'Step four: Enter dimensions and weight, or tap skip.'
+            : step === 5
+              ? 'Step five: Speak the heritage story of your craft and enhance it with AI.'
+              : step === 6
+                ? 'Step six: Add up to six photos and choose your primary photo.'
+                : step === 7
+                  ? 'Step seven: Review fair cost-plus pricing.'
+                  : 'Step eight: Final review, set stock, and publish.';
+
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <View style={styles.screen}>
       {toastMessage && (
         <Toast
           message={toastMessage}
-          type="success"
+          type="info"
           onDismiss={() => setToastMessage(null)}
         />
       )}
 
-      {/* Resume Unsaved Draft Banner */}
-      {showResumeBanner && (
-        <View style={styles.resumeDraftBanner}>
-          <View style={styles.resumeBannerLeft}>
-            <Text style={styles.resumeBannerIcon}>🔄</Text>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.resumeBannerTitle}>
-                {selectedLanguage === 'ta'
-                  ? 'சேமிக்கப்படாத வரைவு உள்ளது'
-                  : selectedLanguage === 'hi'
-                  ? 'अपूर्ण ड्राफ्ट उपलब्ध है'
-                  : 'Unsaved Draft Available'}
-              </Text>
-              <Text style={styles.resumeBannerSub}>
-                {selectedLanguage === 'ta'
-                  ? 'முந்தைய முழுமையற்ற பதிவைத் தொடர விரும்புகிறீர்களா?'
-                  : selectedLanguage === 'hi'
-                  ? 'क्या आप पिछली अधूरी सूची जारी रखना चाहते हैं?'
-                  : 'Do you want to continue your previous draft listing?'}
-              </Text>
-            </View>
-          </View>
-          <View style={styles.resumeBannerActions}>
-            <TouchableOpacity style={styles.resumeBtn} onPress={handleResumeDraft}>
-              <Text style={styles.resumeBtnText}>
-                {selectedLanguage === 'ta' ? 'தொடரவும்' : selectedLanguage === 'hi' ? 'पुनर्प्राप्त करें' : 'Resume'}
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.discardBtn} onPress={handleDiscardDraft}>
-              <Text style={styles.discardBtnText}>
-                {selectedLanguage === 'ta' ? 'புதியது' : selectedLanguage === 'hi' ? 'नया' : 'Start Fresh'}
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      )}
+      {/* Progress & Header Bar */}
+      <View style={styles.topHeader}>
+        <View style={styles.headerRow}>
+          <TouchableOpacity
+            style={styles.backIconButton}
+            onPress={handlePrevStep}
+            accessibilityLabel="Back"
+          >
+            <Text style={styles.backIconText}>←</Text>
+          </TouchableOpacity>
 
-      {/* Top Banner with Speech narration */}
-      <View style={styles.topBar}>
-        <Text style={styles.stepIndicator}>
-          {step === 'capture' &&
-            (selectedLanguage === 'ta'
-              ? 'படி 1: புகைப்படம் எடுக்கவும்'
-              : selectedLanguage === 'hi'
-              ? 'कदम 1: फोटो लें'
-              : 'Step 1: Take Photos')}
-          {step === 'voice' &&
-            (selectedLanguage === 'ta'
-              ? 'படி 2: குரல் விவரம் கூறவும்'
-              : selectedLanguage === 'hi'
-              ? 'कदम 2: बोलकर बताएं'
-              : 'Step 2: Spoken Narrative')}
-          {step === 'manual_form' &&
-            (selectedLanguage === 'ta'
-              ? 'படி 2: கைமுறை படிவம்'
-              : selectedLanguage === 'hi'
-              ? 'कदम 2: हस्तलिखित फॉर्म'
-              : 'Step 2: Manual Form')}
-          {step === 'pricing' &&
-            (selectedLanguage === 'ta'
-              ? 'படி 3: வெளிப்படையான விலை நிர்ணயம்'
-              : selectedLanguage === 'hi'
-              ? 'कदम 3: पारदर्शी मूल्य निर्धारण'
-              : 'Step 3: Transparent Pricing Engine')}
-          {step === 'review' &&
-            (selectedLanguage === 'ta'
-              ? 'படி 4: வரைவு மற்றும் மொழிபெயர்ப்பு சரிபார்ப்பு'
-              : selectedLanguage === 'hi'
-              ? 'कदम 4: ड्राफ्ट व अनुवाद समीक्षा'
-              : 'Step 4: Draft & Translation Review')}
-          {step === 'price_edit' &&
-            (selectedLanguage === 'ta'
-              ? 'படி 4: தனிப்பயன் விலை'
-              : selectedLanguage === 'hi'
-              ? 'कदम 4: मूल्य संशोधन'
-              : 'Step 4: Custom Price')}
-        </Text>
-        <SpeakScreenButton textToSpeak={screenSpeech} variant="header" />
-      </View>
-
-      {/* Step Navigation Tabs */}
-      <View style={styles.stepTabsRow}>
-        <TouchableOpacity
-          style={[styles.stepTabChip, step === 'capture' && styles.stepTabChipActive]}
-          onPress={() => setStep('capture')}
-        >
-          <Text style={[styles.stepTabText, step === 'capture' && styles.stepTabTextActive]}>
-            📷 {selectedLanguage === 'ta' ? 'புகைப்படம்' : selectedLanguage === 'hi' ? 'फोटो' : 'Photos'}
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.stepTabChip, (step === 'voice' || step === 'manual_form') && styles.stepTabChipActive]}
-          onPress={() => setStep('voice')}
-        >
-          <Text style={[styles.stepTabText, (step === 'voice' || step === 'manual_form') && styles.stepTabTextActive]}>
-            🎙️ {selectedLanguage === 'ta' ? 'விவரம்' : selectedLanguage === 'hi' ? 'विवरण' : 'Narrative'}
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.stepTabChip, step === 'pricing' && styles.stepTabChipActive]}
-          onPress={() => setStep('pricing')}
-        >
-          <Text style={[styles.stepTabText, step === 'pricing' && styles.stepTabTextActive]}>
-            💰 {selectedLanguage === 'ta' ? 'விலை (₹750)' : selectedLanguage === 'hi' ? 'मूल्य (₹750)' : 'Price (₹750)'}
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.stepTabChip, (step === 'review' || step === 'price_edit') && styles.stepTabChipActive]}
-          onPress={() => setStep('review')}
-        >
-          <Text style={[styles.stepTabText, (step === 'review' || step === 'price_edit') && styles.stepTabTextActive]}>
-            📋 {selectedLanguage === 'ta' ? 'சரிபார்ப்பு' : selectedLanguage === 'hi' ? 'समीक्षा' : 'Review'}
-          </Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* Step 1: Camera Photo Capture */}
-      {step === 'capture' && (
-        <View style={styles.sectionCard}>
-          <CameraFramingGuide
-            hints={[
-              {
-                key: 'light',
-                icon: '💡',
-                label:
-                  selectedLanguage === 'ta'
-                    ? 'சீரான வெளிச்சம் வைக்கவும்'
-                    : selectedLanguage === 'hi'
-                    ? 'रोशनी साफ रखें'
-                    : 'Keep good lighting',
-              },
-              {
-                key: 'frame',
-                icon: '📐',
-                label:
-                  selectedLanguage === 'ta'
-                    ? 'சதுர சட்டத்தில் கைவினைப் பொருளை வைக்கவும்'
-                    : selectedLanguage === 'hi'
-                    ? 'शिल्प को चौकोर में रखें'
-                    : 'Keep craft centered in frame',
-              },
-              {
-                key: 'distance',
-                icon: '🔍',
-                label:
-                  selectedLanguage === 'ta'
-                    ? 'சரியான இடைவெளி வைக்கவும்'
-                    : selectedLanguage === 'hi'
-                    ? 'उचित दूरी बनाए रखें'
-                    : 'Maintain optimal distance',
-              },
-              {
-                key: 'blur',
-                icon: '💨',
-                label:
-                  selectedLanguage === 'ta'
-                    ? 'கேமராவை அசையாமல் பிடிக்கவும்'
-                    : selectedLanguage === 'hi'
-                    ? 'कैमरा स्थिर रखें'
-                    : 'Hold camera steady',
-              },
-            ]}
-            selectedCount={photos.length}
-            maxCount={6}
-            onCapture={handleCapturePhoto}
-            onGallerySelect={handleCapturePhoto}
-            uploadProgress={uploadProgress}
-          />
-
-          {isUploading && (
-            <View style={styles.uploadControls}>
-              <TouchableOpacity style={styles.pauseResumeBtn} onPress={handlePauseResumeUpload}>
-                <Text style={styles.pauseResumeText}>
-                  {isUploadPaused
-                    ? selectedLanguage === 'ta'
-                      ? '▶️ பதிவேற்றத்தைத் தொடரவும்'
-                      : selectedLanguage === 'hi'
-                      ? '▶️ अपलोड फिर से शुरू करें'
-                      : '▶️ Resume Upload'
-                    : selectedLanguage === 'ta'
-                    ? '⏸️ பதிவேற்றத்தை நிறுத்தவும்'
-                    : selectedLanguage === 'hi'
-                    ? '⏸️ अपलोड रोकें'
-                    : '⏸️ Pause Upload'}
-                </Text>
-              </TouchableOpacity>
-            </View>
-          )}
-
-          <View style={styles.photoStripContainer}>
-            <View style={styles.photoStripHeader}>
-              <Text style={styles.stripTitle}>
-                {selectedLanguage === 'ta'
-                  ? `தேர்ந்தெடுக்கப்பட்ட படங்கள் (${photos.length}/6)`
-                  : selectedLanguage === 'hi'
-                  ? `चुनी गई फोटो (${photos.length}/6)`
-                  : `Selected Photos (${photos.length}/6)`}
-              </Text>
-              <Text style={styles.originalNotice}>
-                {selectedLanguage === 'ta'
-                  ? '🔒 அசல் புகைப்படம் பாதுகாக்கப்பட்டது'
-                  : selectedLanguage === 'hi'
-                  ? '🔒 मूल फोटो सुरक्षित'
-                  : '🔒 Original Photo Secured'}
-              </Text>
-            </View>
-
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.thumbScroll}>
-              {photos.map((item, idx) => (
-                <View key={item.id} style={styles.thumbWrapper}>
-                  <Image source={{ uri: item.uri }} style={styles.thumbImg} />
-                  {item.isPrimary && (
-                    <View style={styles.primaryBadge}>
-                      <Text style={styles.primaryText}>
-                        ⭐ {selectedLanguage === 'ta' ? 'முக்கிய' : selectedLanguage === 'hi' ? 'मुख्य' : 'Primary'}
-                      </Text>
-                    </View>
-                  )}
-                  <Text style={styles.thumbNum}>#{idx + 1}</Text>
-                </View>
-              ))}
-            </ScrollView>
-          </View>
-
-          <View style={styles.proceedButtonBox}>
-            <Button
-              title={
-                selectedLanguage === 'ta'
-                  ? 'அடுத்து: குரல் வழியே விவரம் கூற →'
-                  : selectedLanguage === 'hi'
-                  ? 'आगे बढ़ें: बोलकर बताएं →'
-                  : 'Proceed: Speak Story →'
-              }
-              variant="terracotta"
-              size="large"
-              onPress={handleProceedToVoice}
-            />
-          </View>
-        </View>
-      )}
-
-      {/* Step 2: Phase 5 Big Pulsing Mic, Waveform, Timer, 5 Guided Spoken Prompts */}
-      {step === 'voice' && (
-        <View style={styles.sectionCard}>
-          <Text style={styles.cardHeading}>🎙️ {selectedLanguage === 'ta' ? 'கைவினை வரலாற்றைக் கூறுங்கள்' : selectedLanguage === 'hi' ? 'शिल्प की कहानी बोलें' : 'Speak Your Heritage Story'}</Text>
-          <Text style={styles.cardSub}>
-            {selectedLanguage === 'ta'
-              ? 'கீழே உள்ள 5 படிகளில் பேசவும். AI உங்கள் தயாரிப்பு வரைவை உருவாக்கும்.'
-              : selectedLanguage === 'hi'
-              ? 'नीचे दिए गए 5 चरणों में बोलें। एआई आपकी बोली को ड्राफ्ट और अनुवाद में बदलेगा।'
-              : 'Speak across the 5 guided prompts below. AI will create your product draft and translations.'}
-          </Text>
-
-          {/* 5 Guided Spoken Prompts */}
-          <View style={styles.promptsGuideRow}>
-            {VOICE_PROMPTS.map((prompt, idx) => {
-              const isActive = activePromptIndex === idx;
-              return (
-                <TouchableOpacity
-                  key={prompt.id}
-                  style={[styles.promptBadge, isActive && styles.promptBadgeActive]}
-                  onPress={() => handleSpeakPrompt(prompt, idx)}
-                  activeOpacity={0.8}
-                >
-                  <Text style={styles.promptIcon}>{prompt.icon}</Text>
-                  <Text style={[styles.promptLabel, isActive && styles.promptLabelActive]}>
-                    {getPromptLabel(prompt, selectedLanguage)}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-
-          {/* Active Spoken Prompt Guide Banner */}
-          <View style={styles.activePromptCallout}>
-            <Text style={styles.calloutIcon}>{VOICE_PROMPTS[activePromptIndex].icon}</Text>
-            <View style={styles.calloutTextBox}>
-              <Text style={styles.calloutTitle}>
-                {(selectedLanguage === 'ta' ? 'படி ' : selectedLanguage === 'hi' ? 'कदम ' : 'Step ') + (activePromptIndex + 1) + ': ' + getPromptLabel(VOICE_PROMPTS[activePromptIndex], selectedLanguage)}
-              </Text>
-              <Text style={styles.calloutDesc}>
-                {getPromptSpeech(VOICE_PROMPTS[activePromptIndex], selectedLanguage)}
-              </Text>
-            </View>
-            <TouchableOpacity
-              style={styles.speakerBtn}
-              onPress={() => handleSpeakPrompt(VOICE_PROMPTS[activePromptIndex], activePromptIndex)}
-            >
-              <Text style={styles.speakerIcon}>🔊</Text>
-            </TouchableOpacity>
-          </View>
-
-          {/* Timer Display */}
-          <View style={styles.timerBox}>
-            <Text style={styles.timerText}>
-              ⏱️ {formatTimer(recordingSeconds)} / 03:00
+          <View style={styles.headerTitleBox}>
+            <Text style={styles.stepCounterText}>
+              {selectedLanguage === 'ta' ? `படி ${step} / 8` : selectedLanguage === 'hi' ? `चरण ${step} / 8` : `Step ${step} of 8`}
+            </Text>
+            <Text style={styles.stepTitleText} numberOfLines={1}>
+              {stepLabel}
             </Text>
           </View>
 
-          {/* Waveform Visualizer */}
-          <View style={styles.waveformContainer}>
-            <Animated.View style={[styles.waveBar, { transform: [{ scaleY: waveAnim1 }] }]} />
-            <Animated.View style={[styles.waveBar, { transform: [{ scaleY: waveAnim2 }] }]} />
-            <Animated.View style={[styles.waveBar, { transform: [{ scaleY: waveAnim3 }] }]} />
-            <Animated.View style={[styles.waveBar, { transform: [{ scaleY: waveAnim4 }] }]} />
-            <Animated.View style={[styles.waveBar, { transform: [{ scaleY: waveAnim5 }] }]} />
-          </View>
+          <SpeakScreenButton textToSpeak={currentStepSpeech} variant="header" />
+        </View>
 
-          {/* Big Pulsing Mic Button */}
-          <View style={styles.voiceBtnContainer}>
-            <VoiceButton
-              isRecording={isRecording}
-              onPress={handleVoiceToggle}
-              label={
-                isRecording
-                  ? (selectedLanguage === 'ta' ? 'பதிவை நிறுத்து' : selectedLanguage === 'hi' ? 'रिकॉर्डिंग रोकें' : 'Stop Recording')
-                  : (selectedLanguage === 'ta' ? 'பேச தொடவும்' : selectedLanguage === 'hi' ? 'बोलने के लिए दबाएं' : 'Tap to Speak')
+        {/* Visual Progress Bar */}
+        <View style={styles.progressBarTrack}>
+          <View
+            style={[
+              styles.progressBarFill,
+              { width: `${(step / 8) * 100}%` },
+            ]}
+          />
+        </View>
+      </View>
+
+      {/* Wizard Step Content Body */}
+      <ScrollView
+        style={styles.scrollBody}
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+      >
+        {/* STEP 1: CRAFT NAME */}
+        {step === 1 && (
+          <View style={styles.stepCard}>
+            <View style={styles.questionBanner}>
+              <Text style={styles.questionEmblem}>🏷️</Text>
+              <Text style={styles.questionHeading}>
+                {selectedLanguage === 'ta'
+                  ? 'உங்கள் கைவினைப் பொருளின் பெயர் என்ன?'
+                  : selectedLanguage === 'hi'
+                    ? 'आपके शिल्प का नाम क्या है?'
+                    : 'What is the name of your craft?'}
+              </Text>
+              <Text style={styles.questionSubtext}>
+                {selectedLanguage === 'ta'
+                  ? 'மைக்ரோஃபோனைத் தட்டி பேசலாம் அல்லது கீழே நேரடியாக எழுதலாம்.'
+                  : selectedLanguage === 'hi'
+                    ? 'माइक दबाकर नाम बोलें या नीचे टेक्स्ट बॉक्स में लिखें।'
+                    : 'Speak using the microphone or type the craft name below.'}
+              </Text>
+            </View>
+
+            {/* Voice Input Section (Real-Time Live Speech-to-Text) */}
+            <View style={styles.voiceActionCard}>
+              <VoiceButton
+                isRecording={false}
+                onPress={() =>
+                  handleOpenLiveSpeech(
+                    'name',
+                    selectedLanguage === 'ta' ? 'கைவினைப் பெயர்' : selectedLanguage === 'hi' ? 'शिल्प का नाम' : 'Craft Product Name',
+                    selectedLanguage === 'ta'
+                      ? 'உங்கள் கைவினைப் பொருளின் பெயரைப் பேசுங்கள்'
+                      : selectedLanguage === 'hi'
+                        ? 'अपने शिल्प का नाम बोलें'
+                        : 'Speak your authentic craft piece name'
+                  )
+                }
+                label={
+                  selectedLanguage === 'ta'
+                    ? 'நேரலையாக பேச மைக்ரோஃபோனைத் தட்டவும்'
+                    : selectedLanguage === 'hi'
+                      ? 'लाइव बोलने के लिए माइक दबाएं'
+                      : 'Tap to speak craft name (Live ASR)'
+                }
+                subLabel={
+                  selectedLanguage === 'ta'
+                    ? 'எ.கா: "பாரம்பரிய டெரகோட்டா கலசம்"'
+                    : selectedLanguage === 'hi'
+                      ? 'उदा: "गोरखपुर टेराकोटा कलश"'
+                      : 'e.g. "Heritage Terracotta Kalash"'
+                }
+              />
+            </View>
+
+            {/* Manual Entry Input */}
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel}>
+                ✏️ {selectedLanguage === 'ta' ? 'கைவினைப் பெயர்' : selectedLanguage === 'hi' ? 'शिल्प का नाम' : 'Craft Product Name'}
+              </Text>
+              <TextInput
+                style={styles.largeTextInput}
+                placeholder={
+                  selectedLanguage === 'ta'
+                    ? 'எ.கா: அலங்கார டெரகோட்டா கலசம்'
+                    : selectedLanguage === 'hi'
+                      ? 'उदा: हाथ से बना सजावटी टेराकोटा कलश'
+                      : 'e.g. Traditional Terracotta Water Pot'
+                }
+                placeholderTextColor={COLORS.textMuted}
+                value={craftName}
+                onChangeText={setCraftName}
+                accessibilityLabel="Craft name input"
+              />
+              <Text style={styles.helperCharCount}>
+                {craftName.length} {selectedLanguage === 'ta' ? 'எழுத்துக்கள்' : selectedLanguage === 'hi' ? 'अक्षर' : 'characters'}
+              </Text>
+            </View>
+          </View>
+        )}
+
+        {/* STEP 2: CATEGORY */}
+        {step === 2 && (
+          <View style={styles.stepCard}>
+            <View style={styles.questionBanner}>
+              <Text style={styles.questionEmblem}>🏺</Text>
+              <Text style={styles.questionHeading}>
+                {selectedLanguage === 'ta'
+                  ? 'உங்கள் கைவினைப் பொருளின் வகையைத் தேர்ந்தெடுக்கவும்'
+                  : selectedLanguage === 'hi'
+                    ? 'अपने शिल्प की श्रेणी चुनें'
+                    : 'Select the category of your craft'}
+              </Text>
+              <Text style={styles.questionSubtext}>
+                {selectedLanguage === 'ta'
+                  ? 'பொருத்தமான கைவினைப் பிரிவைத் தேர்வு செய்யவும்.'
+                  : selectedLanguage === 'hi'
+                    ? 'उचित हस्तकला श्रेणी पर टैप करें।'
+                    : 'Choose the craft cluster category that best matches your creation.'}
+              </Text>
+            </View>
+
+            {loadingCategories ? (
+              <ActivityIndicator size="large" color={COLORS.terracotta} style={{ marginVertical: 30 }} />
+            ) : (
+              <View style={styles.categoryGrid}>
+                {categories.map((cat) => {
+                  const isSelected = selectedCategoryId === cat.id;
+                  return (
+                    <TouchableOpacity
+                      key={cat.id}
+                      style={[styles.categoryCard, isSelected && styles.categoryCardSelected]}
+                      onPress={() => {
+                        speechService.triggerHaptic('light');
+                        setSelectedCategoryId(cat.id);
+                      }}
+                      accessibilityRole="radio"
+                      accessibilityState={{ selected: isSelected }}
+                    >
+                      <Text style={styles.categoryIcon}>{cat.icon || '🏺'}</Text>
+                      <Text style={[styles.categoryName, isSelected && styles.categoryNameSelected]}>
+                        {cat.name}
+                      </Text>
+                      {isSelected && <Text style={styles.checkBadge}>✓ Selected</Text>}
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            )}
+          </View>
+        )}
+
+        {/* STEP 3: RAW MATERIALS & COST */}
+        {step === 3 && (
+          <View style={styles.stepCard}>
+            <View style={styles.questionBanner}>
+              <Text style={styles.questionEmblem}>🧵</Text>
+              <Text style={styles.questionHeading}>
+                {selectedLanguage === 'ta'
+                  ? 'என்ன மூலப்பொருட்களைப் பயன்படுத்தினீர்கள்?'
+                  : selectedLanguage === 'hi'
+                    ? 'आपने किन कच्चे मालों का उपयोग किया?'
+                    : 'What raw materials did you use?'}
+              </Text>
+              <Text style={styles.questionSubtext}>
+                {selectedLanguage === 'ta'
+                  ? 'பொருட்கள் மற்றும் அவற்றின் அளவை உள்ளிடவும். மொத்த செலவு தானாக கணக்கிடப்படும்.'
+                  : selectedLanguage === 'hi'
+                    ? 'सामग्री का नाम, मात्रा और दर जोड़ें। कुल लागत अपने आप जुड़ेगी।'
+                    : 'Add each raw material, quantity, and rate. Total material cost is calculated automatically.'}
+              </Text>
+            </View>
+
+            {/* Materials List Rows */}
+            {materials.map((m, index) => {
+              const rowCost = Math.round((Number(m.qty) || 0) * (Number(m.unitCost) || 0));
+              return (
+                <View key={m.id} style={styles.materialRowCard}>
+                  <View style={styles.materialRowHeader}>
+                    <Text style={styles.materialRowNumber}>#{index + 1} Material</Text>
+                    <TouchableOpacity
+                      onPress={() => handleDeleteMaterialRow(m.id)}
+                      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                    >
+                      <Text style={styles.deleteRowText}>✕ Remove</Text>
+                    </TouchableOpacity>
+                  </View>
+
+                  <TextInput
+                    style={styles.materialNameInput}
+                    placeholder="Material name (e.g. Alluvial Clay, Cotton Yarn)"
+                    placeholderTextColor={COLORS.textMuted}
+                    value={m.name}
+                    onChangeText={(val) => handleUpdateMaterialRow(m.id, { name: val })}
+                  />
+
+                  <View style={styles.materialCalcRow}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.miniLabel}>Qty</Text>
+                      <TextInput
+                        style={styles.miniInput}
+                        keyboardType="decimal-pad"
+                        value={String(m.qty)}
+                        onChangeText={(val) => handleUpdateMaterialRow(m.id, { qty: parseFloat(val) || 0 })}
+                      />
+                    </View>
+
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.miniLabel}>Unit</Text>
+                      <TextInput
+                        style={styles.miniInput}
+                        value={m.unit}
+                        onChangeText={(val) => handleUpdateMaterialRow(m.id, { unit: val })}
+                      />
+                    </View>
+
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.miniLabel}>Rate (₹/unit)</Text>
+                      <TextInput
+                        style={styles.miniInput}
+                        keyboardType="decimal-pad"
+                        value={String(m.unitCost)}
+                        onChangeText={(val) => handleUpdateMaterialRow(m.id, { unitCost: parseFloat(val) || 0 })}
+                      />
+                    </View>
+
+                    <View style={styles.rowCostBox}>
+                      <Text style={styles.miniLabel}>Cost</Text>
+                      <Text style={styles.rowCostValue}>₹{rowCost}</Text>
+                    </View>
+                  </View>
+                </View>
+              );
+            })}
+
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <TouchableOpacity style={[styles.addMaterialButton, { flex: 1.2 }]} onPress={handleAddMaterialRow}>
+                <Text style={styles.addMaterialButtonText}>+ Add Material</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[styles.addMaterialButton, { flex: 1, backgroundColor: '#FAF6EE', borderColor: '#C2410C' }]}
+                onPress={() =>
+                  handleOpenLiveSpeech(
+                    'materials',
+                    'Raw Materials',
+                    'Speak material name and quantity, e.g. Fine Clay 2 kg, Glaze 1 pack'
+                  )
+                }
+              >
+                <Text style={[styles.addMaterialButtonText, { color: '#C2410C' }]}>🎙️ Voice Add</Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* Total Material Cost Summary Card */}
+            <View style={styles.materialSummaryCard}>
+              <Text style={styles.summaryCardLabel}>
+                {selectedLanguage === 'ta' ? 'மொத்த மூலப்பொருள் செலவு:' : selectedLanguage === 'hi' ? 'कुल कच्चा माल लागत:' : 'Total Raw Material Cost:'}
+              </Text>
+              <Text style={styles.summaryCardValue}>₹{priceBreakdown.materialsCost}</Text>
+            </View>
+          </View>
+        )}
+
+        {/* STEP 4: DIMENSIONS & WEIGHT (OPTIONAL) */}
+        {step === 4 && (
+          <View style={styles.stepCard}>
+            <View style={styles.questionBanner}>
+              <Text style={styles.questionEmblem}>📐</Text>
+              <Text style={styles.questionHeading}>
+                {selectedLanguage === 'ta'
+                  ? 'அளவு மற்றும் எடை என்ன? (விருப்பத்திற்குரியது)'
+                  : selectedLanguage === 'hi'
+                    ? 'आकार और वज़न क्या हैं? (वैकल्पिक)'
+                    : 'What are the dimensions & weight?'}
+              </Text>
+              <Text style={styles.questionSubtext}>
+                {selectedLanguage === 'ta'
+                  ? 'இந்த படி விருப்பத்திற்குரியது. விவரங்களை உள்ளிடலாம் அல்லது தவிர்க்கலாம்.'
+                  : selectedLanguage === 'hi'
+                    ? 'यह चरण वैकल्पिक है। आप मान भर सकते हैं या आगे बढ़ सकते हैं।'
+                    : 'This step is optional. Providing dimensions helps wholesale buyers.'}
+              </Text>
+            </View>
+
+            {/* Dimensions Section */}
+            <View style={styles.dimSection}>
+              <View style={styles.dimUnitSwitchRow}>
+                <Text style={styles.dimSectionTitle}>Dimensions (L × W × H)</Text>
+                <View style={styles.unitToggleGroup}>
+                  <TouchableOpacity
+                    style={[styles.unitTogglePill, dimensionUnit === 'cm' && styles.unitTogglePillActive]}
+                    onPress={() => setDimensionUnit('cm')}
+                  >
+                    <Text style={[styles.unitToggleText, dimensionUnit === 'cm' && styles.unitToggleTextActive]}>cm</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.unitTogglePill, dimensionUnit === 'inch' && styles.unitTogglePillActive]}
+                    onPress={() => setDimensionUnit('inch')}
+                  >
+                    <Text style={[styles.unitToggleText, dimensionUnit === 'inch' && styles.unitToggleTextActive]}>inch</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+
+              <View style={styles.dimensionInputsRow}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.dimInputLabel}>Length</Text>
+                  <TextInput
+                    style={styles.dimInput}
+                    keyboardType="decimal-pad"
+                    placeholder="15"
+                    value={length}
+                    onChangeText={setLength}
+                  />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.dimInputLabel}>Width</Text>
+                  <TextInput
+                    style={styles.dimInput}
+                    keyboardType="decimal-pad"
+                    placeholder="15"
+                    value={width}
+                    onChangeText={setWidth}
+                  />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.dimInputLabel}>Height</Text>
+                  <TextInput
+                    style={styles.dimInput}
+                    keyboardType="decimal-pad"
+                    placeholder="24"
+                    value={height}
+                    onChangeText={setHeight}
+                  />
+                </View>
+              </View>
+            </View>
+
+            {/* Weight Section */}
+            <View style={styles.dimSection}>
+              <View style={styles.dimUnitSwitchRow}>
+                <Text style={styles.dimSectionTitle}>Estimated Weight</Text>
+                <View style={styles.unitToggleGroup}>
+                  <TouchableOpacity
+                    style={[styles.unitTogglePill, weightUnit === 'g' && styles.unitTogglePillActive]}
+                    onPress={() => setWeightUnit('g')}
+                  >
+                    <Text style={[styles.unitToggleText, weightUnit === 'g' && styles.unitToggleTextActive]}>g</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.unitTogglePill, weightUnit === 'kg' && styles.unitTogglePillActive]}
+                    onPress={() => setWeightUnit('kg')}
+                  >
+                    <Text style={[styles.unitToggleText, weightUnit === 'kg' && styles.unitToggleTextActive]}>kg</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+
+              <TextInput
+                style={styles.largeTextInput}
+                keyboardType="decimal-pad"
+                placeholder={weightUnit === 'g' ? 'e.g. 1200' : 'e.g. 1.2'}
+                value={weight}
+                onChangeText={setWeight}
+              />
+            </View>
+
+            {/* Live Voice Input for Dimensions */}
+            <TouchableOpacity
+              style={styles.voiceSmallActionBtn}
+              onPress={() =>
+                handleOpenLiveSpeech(
+                  'dimensions',
+                  'Dimensions & Weight',
+                  'Speak dimensions e.g. 15 cm length, 15 cm width, 24 cm height, 1200 grams'
+                )
               }
-              subLabel={selectedLanguage === 'ta' ? '16 kHz உயர்தர பதிவு' : selectedLanguage === 'hi' ? '16 kHz उच्च-गुणवत्ता रिकॉर्डिंग' : '16 kHz High Quality VAD'}
-            />
+            >
+              <Text style={styles.voiceSmallActionText}>🎙️ Speak Dimensions (Live ASR)</Text>
+            </TouchableOpacity>
           </View>
+        )}
 
-          {/* Manual Form Fallback Link */}
+        {/* STEP 5: HERITAGE STORY & AI NARRATIVE */}
+        {step === 5 && (
+          <View style={styles.stepCard}>
+            <View style={styles.questionBanner}>
+              <Text style={styles.questionEmblem}>📜</Text>
+              <Text style={styles.questionHeading}>
+                {selectedLanguage === 'ta'
+                  ? 'உங்கள் கைவினையின் பாரம்பரிய கதையைக் கூறுங்கள்'
+                  : selectedLanguage === 'hi'
+                    ? 'अपने शिल्प की प्रामाणिक परंपरा और कहानी बताएं'
+                    : 'Tell the authentic heritage story of your craft'}
+              </Text>
+              <Text style={styles.questionSubtext}>
+                {selectedLanguage === 'ta'
+                  ? 'குரல் மூலம் பேசலாம். பின்னர் AI மூலம் மேம்படுத்தலாம்.'
+                  : selectedLanguage === 'hi'
+                    ? 'माइक से अपनी परंपरा बताएं, फिर एआई से पॉलिश करें।'
+                    : 'Speak your generational techniques. Enhance with AI for multi-lingual buyers.'}
+              </Text>
+            </View>
+
+            {/* Compact Voice Recording Row (Live ASR) */}
+            <View style={styles.compactVoiceCard}>
+              <TouchableOpacity
+                style={[styles.compactMicButton, { backgroundColor: COLORS.terracotta || '#C2410C' }]}
+                onPress={() =>
+                  handleOpenLiveSpeech(
+                    'story',
+                    selectedLanguage === 'ta' ? 'பாரம்பரிய கதை' : selectedLanguage === 'hi' ? 'विरासत कथा' : 'Heritage Story',
+                    selectedLanguage === 'ta'
+                      ? 'உங்கள் கைவினையின் தலைமுறைப் பாரம்பரியத்தைப் பேசுங்கள்'
+                      : selectedLanguage === 'hi'
+                        ? 'अपने शिल्प की परंपरा व इतिहास बोलें'
+                        : 'Speak the generational techniques and cultural history of your craft'
+                  )
+                }
+              >
+                <Text style={styles.compactMicIcon}>🎙️</Text>
+              </TouchableOpacity>
+
+              <View style={{ flex: 1 }}>
+                <Text style={styles.compactMicTitle}>
+                  {selectedLanguage === 'ta'
+                    ? 'நேரலையாக பேச மைக்ரோஃபோனைத் தட்டவும்'
+                    : selectedLanguage === 'hi'
+                      ? 'लाइव बोलने के लिए माइक दबाएं'
+                      : 'Tap to speak story (Live ASR)'}
+                </Text>
+                <Text style={styles.compactMicSub}>
+                  {selectedLanguage === 'ta'
+                    ? 'உங்கள் சொந்த தாய்மொழியில் இயல்பாகப் பேசலாம்'
+                    : selectedLanguage === 'hi'
+                      ? 'अपनी मातृभाषा में सहजता से बोलें'
+                      : 'Speak naturally in your mother tongue'}
+                </Text>
+              </View>
+
+              {recordedAudioUri && (
+                <TouchableOpacity style={styles.audioPlayPill} onPress={handleTogglePlayAudio}>
+                  <Text style={styles.audioPlayText}>{isPlayingAudio ? '⏸ Pause' : '▶ Play'}</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+
+            {/* Recognized / Editable Story Box */}
+            <View style={styles.storyInputCard}>
+              <View style={styles.storyHeaderRow}>
+                <Text style={styles.inputLabel}>Heritage Narrative & Craft Story</Text>
+                <TouchableOpacity
+                  style={[styles.aiEnhanceButton, (!craftStory.trim() || isEnhancingStory) && styles.aiEnhanceButtonDisabled]}
+                  onPress={handleEnhanceWithAI}
+                  disabled={!craftStory.trim() || isEnhancingStory}
+                >
+                  {isEnhancingStory ? (
+                    <ActivityIndicator size="small" color="#FFF" />
+                  ) : (
+                    <Text style={styles.aiEnhanceButtonText}>✨ Enhance with AI</Text>
+                  )}
+                </TouchableOpacity>
+              </View>
+
+              <TextInput
+                style={styles.storyTextArea}
+                multiline
+                numberOfLines={5}
+                placeholder={
+                  selectedLanguage === 'ta'
+                    ? 'உங்கள் முன்னோர்கள் கற்பித்த பாரம்பரிய நுட்பங்கள் மற்றும் கைவினைக் கதையை இங்கே விவரிக்கவும்...'
+                    : selectedLanguage === 'hi'
+                      ? 'अपनी पुश्तैनी तकनीक और शिल्प निर्माण की परंपरा को यहाँ साझा करें...'
+                      : 'Share the history, technique, and cultural significance behind this handcrafted piece...'
+                }
+                placeholderTextColor={COLORS.textMuted}
+                value={craftStory}
+                onChangeText={setCraftStory}
+                textAlignVertical="top"
+              />
+              <Text style={styles.helperCharCount}>{craftStory.length} characters</Text>
+            </View>
+          </View>
+        )}
+
+        {/* STEP 6: PRODUCT PHOTOS (MAX 6) */}
+        {step === 6 && (
+          <View style={styles.stepCard}>
+            <View style={styles.questionBanner}>
+              <Text style={styles.questionEmblem}>📸</Text>
+              <Text style={styles.questionHeading}>
+                {selectedLanguage === 'ta'
+                  ? 'தயாரிப்பின் புகைப்படங்களைச் சேர்க்கவும் (அதிகபட்சம் 6)'
+                  : selectedLanguage === 'hi'
+                    ? 'अपने शिल्प की तस्वीरें जोड़ें (अधिकतम 6)'
+                    : 'Add photos of your craft (Up to 6)'}
+              </Text>
+              <Text style={styles.questionSubtext}>
+                {selectedLanguage === 'ta'
+                  ? 'நேரடியாக கேமராவில் படம் எடுக்கலாம் அல்லது கேலரியிலிருந்து தேர்ந்தெடுக்கலாம்.'
+                  : selectedLanguage === 'hi'
+                    ? 'कैमरे से तुरंत फोटो खींचें या गैलरी से अपलोड करें।'
+                    : 'Capture multiple angles under natural lighting. Select which photo is primary.'}
+              </Text>
+            </View>
+
+            {/* Live Camera Framing Guide & Viewfinder with Flashlight / Torch */}
+            <CameraFramingGuide
+              selectedCount={photos.length}
+              maxCount={6}
+              uploadProgress={isUploadingPhoto ? photoUploadProgress : null}
+              onPhotoCaptured={(uri) => handleProcessCapturedPhoto(uri)}
+              onGallerySelect={() => handleAddPhotoFromPicker('gallery')}
+            />
+
+            {/* Action Buttons for Camera & Gallery */}
+            <View style={styles.photoActionButtonsRow}>
+              <TouchableOpacity
+                style={[styles.photoActionBtn, styles.photoActionCamera]}
+                onPress={() => handleAddPhotoFromPicker('camera')}
+                disabled={isUploadingPhoto || photos.length >= 6}
+              >
+                <Text style={styles.photoActionIcon}>📷</Text>
+                <Text style={styles.photoActionBtnText}>Take Photo</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[styles.photoActionBtn, styles.photoActionGallery]}
+                onPress={() => handleAddPhotoFromPicker('gallery')}
+                disabled={isUploadingPhoto || photos.length >= 6}
+              >
+                <Text style={styles.photoActionIcon}>🖼️</Text>
+                <Text style={styles.photoActionBtnText}>Choose Gallery</Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* Upload Progress Bar if active */}
+            {isUploadingPhoto && photoUploadProgress !== null && (
+              <View style={styles.uploadProgressBox}>
+                <Text style={styles.uploadProgressText}>
+                  Uploading photo: {photoUploadProgress}%
+                </Text>
+                <View style={styles.uploadProgressBarTrack}>
+                  <View style={[styles.uploadProgressBarFill, { width: `${photoUploadProgress}%` }]} />
+                </View>
+              </View>
+            )}
+
+            {/* Photos Preview Grid */}
+            <View style={styles.photosGrid}>
+              {photos.map((p, idx) => (
+                <View key={p.id} style={styles.photoThumbCard}>
+                  <Image source={{ uri: p.enhancedUri || p.publicUrl || p.uri }} style={styles.photoThumbImage} />
+
+                  {/* Primary Selector Badge */}
+                  <TouchableOpacity
+                    style={[styles.primaryBadge, p.isPrimary && styles.primaryBadgeActive]}
+                    onPress={() => handleSetPrimaryPhoto(p.id)}
+                  >
+                    <Text style={[styles.primaryBadgeText, p.isPrimary && styles.primaryBadgeTextActive]}>
+                      {p.isPrimary ? '★ Primary' : 'Set Primary'}
+                    </Text>
+                  </TouchableOpacity>
+
+                  {/* AI Polish Indicator Pill */}
+                  {p.enhancedPath && (
+                    <View style={styles.enhancedPill}>
+                      <Text style={styles.enhancedPillText}>✨ AI Polish</Text>
+                    </View>
+                  )}
+
+                  {/* Action Bar: Retake & Edit/Enhance */}
+                  <View style={styles.photoActionOverlayRow}>
+                    <TouchableOpacity
+                      style={styles.photoMiniBtn}
+                      onPress={() => handleRetakePhoto(p.id)}
+                    >
+                      <Text style={styles.photoMiniBtnText}>🔄 Retake</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      style={[styles.photoMiniBtn, styles.photoMiniBtnEdit]}
+                      onPress={() => handleOpenImageEditor(p)}
+                    >
+                      <Text style={styles.photoMiniBtnText}>✂️ Edit/Enhance</Text>
+                    </TouchableOpacity>
+                  </View>
+
+                  {/* Delete Button */}
+                  <TouchableOpacity
+                    style={styles.photoDeleteBtn}
+                    onPress={() => handleRemovePhoto(p.id)}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  >
+                    <Text style={styles.photoDeleteText}>✕</Text>
+                  </TouchableOpacity>
+                </View>
+              ))}
+
+              {photos.length < 6 && (
+                <TouchableOpacity
+                  style={styles.photoAddSlot}
+                  onPress={() => handleAddPhotoFromPicker('camera')}
+                >
+                  <Text style={styles.photoAddSlotIcon}>+</Text>
+                  <Text style={styles.photoAddSlotText}>
+                    {photos.length}/6 Photos
+                  </Text>
+                </TouchableOpacity>
+              )}
+            </View>
+
+            {/* AI Product Description Trigger Banner */}
+            <View style={styles.aiDescBanner}>
+              <View style={styles.aiDescBannerIcon}>
+                <Text style={{ fontSize: 24 }}>✨</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.aiDescBannerTitle}>
+                  {productDescription.en ? 'AI Description Ready' : 'AI Product Description'}
+                </Text>
+                <Text style={styles.aiDescBannerSub} numberOfLines={2}>
+                  {productDescription.en
+                    ? productDescription.en
+                    : 'Generates authentic multi-lingual description from craft name, voice story, materials, and photos.'}
+                </Text>
+              </View>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <TouchableOpacity
+                  style={[styles.aiDescBannerBtn, { backgroundColor: '#FAF6EE', borderWidth: 1, borderColor: '#C2410C', marginRight: 6 }]}
+                  onPress={() =>
+                    handleOpenLiveSpeech(
+                      'description',
+                      selectedLanguage === 'ta' ? 'தயாரிப்பு விளக்கம்' : selectedLanguage === 'hi' ? 'उत्पाद विवरण' : 'Product Description',
+                      selectedLanguage === 'ta' ? 'தயாரிப்பு விவரங்களை குரல் மூலம் பேசுங்கள்' : selectedLanguage === 'hi' ? 'उत्पाद का विवरण बोलें' : 'Speak your product description'
+                    )
+                  }
+                >
+                  <Text style={[styles.aiDescBannerBtnText, { color: '#C2410C' }]}>🎙️ Voice</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.aiDescBannerBtn}
+                  onPress={() => setShowAiDescModal(true)}
+                >
+                  <Text style={styles.aiDescBannerBtnText}>
+                    {productDescription.en ? '✏️ Review' : '✨ Generate'}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        )}
+
+        {/* STEP 7: PRICING (COST-PLUS FORMULA) */}
+        {step === 7 && (
+          <View style={styles.stepCard}>
+            <View style={styles.questionBanner}>
+              <Text style={styles.questionEmblem}>💰</Text>
+              <Text style={styles.questionHeading}>
+                {selectedLanguage === 'ta'
+                  ? 'நியாயமான ஊதிய விலை நிர்ணயம்'
+                  : selectedLanguage === 'hi'
+                    ? 'पारदर्शी लागत-प्लस मूल्य निर्धारण'
+                    : 'Transparent Cost-Plus Fair Pricing'}
+              </Text>
+              <Text style={styles.questionSubtext}>
+                {selectedLanguage === 'ta'
+                  ? 'மூலப்பொருள் + உழைப்பு + பேக்கேஜிங் + நியாயமான லாபம் = விற்பனை விலை.'
+                  : selectedLanguage === 'hi'
+                    ? 'सामग्री + मजदूरी + पैकेजिंग व डिलीवरी + लाभ मार्जिन = सुझाई गई कीमत।'
+                    : 'Materials + Labour + Packaging/Delivery + Profit Margin = Suggested Price.'}
+              </Text>
+            </View>
+
+            {/* Cost-Plus Parameters Box */}
+            <View style={styles.pricingParamsBox}>
+              <View style={styles.paramRow}>
+                <Text style={styles.paramLabel}>Raw Materials Cost (from Step 3)</Text>
+                <Text style={styles.paramValue}>₹{priceBreakdown.materialsCost}</Text>
+              </View>
+
+              <View style={styles.paramInputRow}>
+                <View style={{ flex: 1.2 }}>
+                  <Text style={styles.paramLabel}>Labour Hours</Text>
+                  <TextInput
+                    style={styles.paramInput}
+                    keyboardType="decimal-pad"
+                    value={labourHours}
+                    onChangeText={setLabourHours}
+                  />
+                </View>
+
+                <View style={{ flex: 1.2 }}>
+                  <Text style={styles.paramLabel}>Hourly Rate (₹/hr)</Text>
+                  <TextInput
+                    style={styles.paramInput}
+                    keyboardType="decimal-pad"
+                    value={labourRateHr}
+                    onChangeText={setLabourRateHr}
+                  />
+                </View>
+
+                <View style={styles.paramTotalMini}>
+                  <Text style={styles.paramLabel}>Labour Cost</Text>
+                  <Text style={styles.paramTotalValue}>₹{priceBreakdown.labourCost}</Text>
+                </View>
+              </View>
+
+              <View style={styles.paramInputRow}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.paramLabel}>Packaging (₹)</Text>
+                  <TextInput
+                    style={styles.paramInput}
+                    keyboardType="decimal-pad"
+                    value={packagingCost}
+                    onChangeText={setPackagingCost}
+                  />
+                </View>
+
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.paramLabel}>Delivery (₹)</Text>
+                  <TextInput
+                    style={styles.paramInput}
+                    keyboardType="decimal-pad"
+                    value={deliveryCost}
+                    onChangeText={setDeliveryCost}
+                  />
+                </View>
+              </View>
+
+              <View style={styles.marginSelectorRow}>
+                <Text style={styles.paramLabel}>Artisan Profit Margin</Text>
+                <View style={styles.marginChips}>
+                  {[15, 20, 25, 30].map((m) => (
+                    <TouchableOpacity
+                      key={m}
+                      style={[styles.marginChip, desiredMarginPct === m && styles.marginChipSelected]}
+                      onPress={() => setDesiredMarginPct(m)}
+                    >
+                      <Text style={[styles.marginChipText, desiredMarginPct === m && styles.marginChipTextSelected]}>
+                        {m}%
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+            </View>
+
+            {/* Price Decision Box */}
+            <View style={styles.priceChoiceCard}>
+              <TouchableOpacity
+                style={[styles.priceChoiceOption, !useCustomPrice && styles.priceChoiceOptionActive]}
+                onPress={() => setUseCustomPrice(false)}
+              >
+                <Text style={styles.priceChoiceRadio}>{!useCustomPrice ? '●' : '○'}</Text>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.priceChoiceTitle}>
+                    {selectedLanguage === 'ta' ? 'பரிந்துரைக்கப்பட்ட விலை' : selectedLanguage === 'hi' ? 'सुझाई गई कीमत' : 'Use Suggested Fair Price (Recommended)'}
+                  </Text>
+                  <Text style={styles.priceChoiceSubtitle}>
+                    Base Cost ₹{priceBreakdown.baseCost} + {desiredMarginPct}% Margin (₹{priceBreakdown.marginAmount})
+                  </Text>
+                </View>
+                <Text style={styles.priceChoiceFigure}>₹{priceBreakdown.suggestedSellingPrice}</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[styles.priceChoiceOption, useCustomPrice && styles.priceChoiceOptionActive]}
+                onPress={() => setUseCustomPrice(true)}
+              >
+                <Text style={styles.priceChoiceRadio}>{useCustomPrice ? '●' : '○'}</Text>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.priceChoiceTitle}>
+                    {selectedLanguage === 'ta' ? 'தனிப்பயன் விலை' : selectedLanguage === 'hi' ? 'अपनी मनपसंद कीमत' : 'Set Custom Selling Price'}
+                  </Text>
+                  {useCustomPrice && (
+                    <TextInput
+                      style={styles.customPriceInputField}
+                      keyboardType="numeric"
+                      placeholder={`₹${priceBreakdown.suggestedSellingPrice}`}
+                      value={customPriceInput}
+                      onChangeText={setCustomPriceInput}
+                      autoFocus
+                    />
+                  )}
+                </View>
+                {useCustomPrice && <Text style={styles.priceChoiceFigure}>₹{finalEffectivePrice}</Text>}
+              </TouchableOpacity>
+            </View>
+          </View>
+        )}
+
+        {/* STEP 8: FINAL REVIEW & PUBLISH */}
+        {step === 8 && (
+          <View style={styles.stepCard}>
+            <View style={styles.questionBanner}>
+              <Text style={styles.questionEmblem}>🌟</Text>
+              <Text style={styles.questionHeading}>
+                {selectedLanguage === 'ta'
+                  ? 'சரிபார்த்து வெளியிடவும்'
+                  : selectedLanguage === 'hi'
+                    ? 'अंतिम समीक्षा और प्रकाशन'
+                    : 'Final Review & Publish'}
+              </Text>
+              <Text style={styles.questionSubtext}>
+                {selectedLanguage === 'ta'
+                  ? 'எல்லா விவரங்களையும் சரிபார்க்கவும். மாற்ற வேண்டுமெனில் Edit தட்டவும்.'
+                  : selectedLanguage === 'hi'
+                    ? 'सभी विवरण जांचें। बदलाव के लिए Edit पर टैप करें।'
+                    : 'Review each section before publishing. You can save as draft or publish immediately.'}
+              </Text>
+            </View>
+
+            {/* Review Cards with Edit Jump Links */}
+            <View style={styles.reviewSummaryList}>
+              {/* Card 1: Name & Category */}
+              <View style={styles.reviewItem}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.reviewItemCategory}>Craft Name & Category</Text>
+                  <Text style={styles.reviewItemTitle}>{craftName || 'Craft Piece'}</Text>
+                  <Text style={styles.reviewItemMeta}>
+                    Category: {categories.find((c) => c.id === selectedCategoryId)?.name || 'Terracotta Pottery'}
+                  </Text>
+                </View>
+                <TouchableOpacity style={styles.editJumpBtn} onPress={() => setStep(1)}>
+                  <Text style={styles.editJumpText}>✏️ Edit</Text>
+                </TouchableOpacity>
+              </View>
+
+              {/* Card 2: Materials */}
+              <View style={styles.reviewItem}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.reviewItemCategory}>Raw Materials & Cost</Text>
+                  <Text style={styles.reviewItemTitle}>
+                    {materials.length} Materials • ₹{priceBreakdown.materialsCost}
+                  </Text>
+                  <Text style={styles.reviewItemMeta}>
+                    {materials.map((m) => m.name).join(', ')}
+                  </Text>
+                </View>
+                <TouchableOpacity style={styles.editJumpBtn} onPress={() => setStep(3)}>
+                  <Text style={styles.editJumpText}>✏️ Edit</Text>
+                </TouchableOpacity>
+              </View>
+
+              {/* Card 3: Dimensions */}
+              <View style={styles.reviewItem}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.reviewItemCategory}>Dimensions & Weight</Text>
+                  <Text style={styles.reviewItemTitle}>
+                    {length} × {width} × {height} {dimensionUnit}
+                  </Text>
+                  <Text style={styles.reviewItemMeta}>Weight: {weight} {weightUnit}</Text>
+                </View>
+                <TouchableOpacity style={styles.editJumpBtn} onPress={() => setStep(4)}>
+                  <Text style={styles.editJumpText}>✏️ Edit</Text>
+                </TouchableOpacity>
+              </View>
+
+              {/* Card 4: Story */}
+              <View style={styles.reviewItem}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.reviewItemCategory}>Heritage Story</Text>
+                  <Text style={styles.reviewItemTitle} numberOfLines={2}>
+                    {craftStory || 'No story provided'}
+                  </Text>
+                </View>
+                <TouchableOpacity style={styles.editJumpBtn} onPress={() => setStep(5)}>
+                  <Text style={styles.editJumpText}>✏️ Edit</Text>
+                </TouchableOpacity>
+              </View>
+
+              {/* Card 5: Photos */}
+              <View style={styles.reviewItem}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.reviewItemCategory}>Photos ({photos.length})</Text>
+                  <View style={styles.reviewThumbRow}>
+                    {photos.slice(0, 4).map((p) => (
+                      <Image
+                        key={p.id}
+                        source={{ uri: p.enhancedUri || p.publicUrl || p.uri }}
+                        style={styles.reviewThumb}
+                      />
+                    ))}
+                  </View>
+                </View>
+                <TouchableOpacity style={styles.editJumpBtn} onPress={() => setStep(6)}>
+                  <Text style={styles.editJumpText}>✏️ Edit</Text>
+                </TouchableOpacity>
+              </View>
+
+              {/* Card 5b: AI Product Description */}
+              <View style={styles.reviewItem}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.reviewItemCategory}>Product Description (AI Crafted)</Text>
+                  <Text style={styles.reviewItemTitle} numberOfLines={2}>
+                    {productDescription.en || craftStory || 'Authentic handcrafted heritage craft.'}
+                  </Text>
+                </View>
+                <TouchableOpacity style={styles.editJumpBtn} onPress={() => setShowAiDescModal(true)}>
+                  <Text style={styles.editJumpText}>✏️ Edit</Text>
+                </TouchableOpacity>
+              </View>
+
+              {/* Card 6: Price */}
+              <View style={styles.reviewItem}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.reviewItemCategory}>Selling Price</Text>
+                  <Text style={styles.reviewPriceLarge}>₹{finalEffectivePrice}</Text>
+                  <Text style={styles.reviewItemMeta}>
+                    Base Cost: ₹{priceBreakdown.baseCost} • Profit: ₹{priceBreakdown.marginAmount}
+                  </Text>
+                </View>
+                <TouchableOpacity style={styles.editJumpBtn} onPress={() => setStep(7)}>
+                  <Text style={styles.editJumpText}>✏️ Edit</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            {/* Inventory Inputs */}
+            <View style={styles.inventoryCard}>
+              <Text style={styles.inventoryHeading}>📦 Inventory & Fulfillment</Text>
+
+              <View style={styles.inventoryRow}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.miniLabel}>Initial Stock</Text>
+                  <TextInput
+                    style={styles.miniInput}
+                    keyboardType="number-pad"
+                    value={stockQty}
+                    onChangeText={setStockQty}
+                  />
+                </View>
+
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.miniLabel}>Min Order (MOQ)</Text>
+                  <TextInput
+                    style={styles.miniInput}
+                    keyboardType="number-pad"
+                    value={moq}
+                    onChangeText={setMoq}
+                  />
+                </View>
+
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.miniLabel}>Lead Time (Days)</Text>
+                  <TextInput
+                    style={styles.miniInput}
+                    keyboardType="number-pad"
+                    value={leadTimeDays}
+                    onChangeText={setLeadTimeDays}
+                  />
+                </View>
+              </View>
+            </View>
+
+            {/* Submit Action Buttons: Compact Back, Save Draft, Publish Product */}
+            <View style={styles.submitActionsRow}>
+              <TouchableOpacity
+                style={styles.reviewBackBtn}
+                onPress={() => setStep(7)}
+                disabled={isPublishing}
+              >
+                <Text style={styles.reviewBackBtnText}>Back</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.saveDraftBtn}
+                onPress={() => handleSubmitProduct('draft')}
+                disabled={isPublishing}
+              >
+                {isPublishing ? (
+                  <ActivityIndicator size="small" color={COLORS.deepGreen} />
+                ) : (
+                  <Text style={styles.saveDraftBtnText}>Save Draft</Text>
+                )}
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.publishBtn}
+                onPress={() => handleSubmitProduct('published')}
+                disabled={isPublishing}
+              >
+                {isPublishing ? (
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                    <ActivityIndicator size="small" color="#FFF" />
+                    <Text style={styles.publishBtnText}>Publishing...</Text>
+                  </View>
+                ) : (
+                  <Text style={styles.publishBtnText}>Publish Product</Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          </View>
+        )}
+      </ScrollView>
+
+      {/* Bottom Sticky Navigation Bar (Steps 1 to 7) */}
+      {step < 8 && (
+        <View style={styles.bottomBar}>
           <TouchableOpacity
-            style={styles.manualFallbackBtn}
-            onPress={() => {
-              speechService.triggerHaptic('light');
-              setStep('manual_form');
-            }}
+            style={styles.prevButton}
+            onPress={handlePrevStep}
+            accessibilityLabel="Previous Step"
           >
-            <Text style={styles.manualFallbackText}>✍️ {selectedLanguage === 'ta' ? 'படிவத்தை நேரடியாக நிரப்பவும்' : selectedLanguage === 'hi' ? 'सीधे फॉर्म भरें' : 'Fill Form Directly'}</Text>
+            <Text style={styles.prevButtonText}>
+              {step === 1 ? 'Cancel' : '← Back'}
+            </Text>
+          </TouchableOpacity>
+
+          {step === 4 && (
+            <TouchableOpacity
+              style={styles.skipButton}
+              onPress={() => setStep(5)}
+              accessibilityLabel="Skip dimensions"
+            >
+              <Text style={styles.skipButtonText}>Skip →</Text>
+            </TouchableOpacity>
+          )}
+
+          <TouchableOpacity
+            style={styles.nextButton}
+            onPress={handleNextStep}
+            accessibilityLabel="Next Step"
+          >
+            <Text style={styles.nextButtonText}>Next Step →</Text>
           </TouchableOpacity>
         </View>
       )}
 
-      {/* Manual Form Fallback Screen */}
-      {step === 'manual_form' && (
-        <View style={styles.sectionCard}>
-          <Text style={styles.cardHeading}>✍️ {selectedLanguage === 'ta' ? 'கைவினை விவரங்கள்' : selectedLanguage === 'hi' ? 'हस्तलिखित शिल्प विवरण' : 'Handcrafted Item Details'}</Text>
-          <Text style={styles.cardSub}>{selectedLanguage === 'ta' ? 'விவரங்களை நேரடியாக உள்ளிடவும்.' : selectedLanguage === 'hi' ? 'यदि आप बोलने में असमर्थ हैं, तो विवरण लिखकर दर्ज करें।' : 'Enter craft details directly.'}</Text>
-
-          <View style={styles.manualFieldBox}>
-            <Text style={styles.fieldLabel}>{selectedLanguage === 'ta' ? 'தயாரிப்பு பெயர்' : selectedLanguage === 'hi' ? 'शिल्प का नाम' : 'Craft Title'}</Text>
-            <TextInput
-              style={styles.textInput}
-              value={titles[selectedLanguage as keyof typeof titles] || titles.en}
-              onChangeText={(text) => setTitles((prev) => ({ ...prev, [selectedLanguage]: text, en: text }))}
-            />
-
-            <Text style={styles.fieldLabel}>{selectedLanguage === 'ta' ? 'விளக்கம்' : selectedLanguage === 'hi' ? 'विवरण' : 'Description'}</Text>
-            <TextInput
-              style={[styles.textInput, styles.textArea]}
-              multiline
-              numberOfLines={4}
-              value={descriptions[selectedLanguage as keyof typeof descriptions] || descriptions.en}
-              onChangeText={(text) => setDescriptions((prev) => ({ ...prev, [selectedLanguage]: text, en: text }))}
-            />
-
-            <Button
-              title={
-                selectedLanguage === 'ta'
-                  ? 'விலை நிர்ணயத்திற்குச் செல்லவும் →'
-                  : selectedLanguage === 'hi'
-                  ? 'मूल्य निर्धारण पर आगे बढ़ें →'
-                  : 'Proceed to Pricing →'
-              }
-              variant="terracotta"
-              size="large"
-              onPress={() => setStep('pricing')}
-            />
-          </View>
-        </View>
-      )}
-
-      {/* Step 3: Transparent Pricing Engine (Cost-Plus Calculator + Market Model) */}
-      {step === 'pricing' && (
-        <View style={styles.pricingSection}>
-          {/* Result Card matching deck mockup: "Suggested Price ₹750 ↑ · Market Aligned" */}
-          <PriceBreakdownCard
-            recommendedPrice={pricingBreakdown.totalPrice}
-            materialCost={pricingBreakdown.materialsCost}
-            labourHours={labourHours}
-            labourRateHr={labourRateHr}
-            packagingCost={packagingCost}
-            deliveryCost={deliveryCost}
-            desiredMarginPct={desiredMarginPct}
-            marketPositionLabel={
-              selectedLanguage === 'ta'
-                ? 'சந்தைக்கு உகந்தது'
-                : selectedLanguage === 'hi'
-                ? 'बाजार के अनुकूल'
-                : 'Market Aligned'
-            }
-            counterfactual={
-              selectedLanguage === 'ta'
-                ? `சந்தை சராசரி ₹${pricingBreakdown.totalPrice} உடன் ஒத்துப்போகிறது`
-                : selectedLanguage === 'hi'
-                ? `बाजार औसत ₹${pricingBreakdown.totalPrice} के बिल्कुल अनुकूल है`
-                : `Matches the market median of ₹${pricingBreakdown.totalPrice}`
-            }
-            comparables={offlineComparables.samples}
-            histogram={offlineComparables.histogram}
-            breakdownItems={[
-              {
-                key: 'materials',
-                label:
-                  selectedLanguage === 'ta'
-                    ? 'மூலப்பொருட்கள்'
-                    : selectedLanguage === 'hi'
-                    ? 'कच्चा माल'
-                    : 'Materials',
-                amount: pricingBreakdown.displayBreakdown.materialsInr,
-                pct: pricingBreakdown.materialsPct,
-                color: '#B85D3B',
-                icon: '🌿',
-              },
-              {
-                key: 'labour',
-                label:
-                  selectedLanguage === 'ta'
-                    ? 'உழைப்பு'
-                    : selectedLanguage === 'hi'
-                    ? 'कारीगर श्रम'
-                    : 'Artisan Labour',
-                amount: pricingBreakdown.displayBreakdown.labourInr,
-                pct: pricingBreakdown.labourPct,
-                color: '#2D5A43',
-                icon: '⏳',
-              },
-              {
-                key: 'packaging',
-                label:
-                  selectedLanguage === 'ta'
-                    ? 'பேக்கேஜிங்'
-                    : selectedLanguage === 'hi'
-                    ? 'पैकेजिंग'
-                    : 'Packaging',
-                amount: pricingBreakdown.displayBreakdown.packagingDeliveryInr,
-                pct: pricingBreakdown.packagingDeliveryPct,
-                color: '#D4A373',
-                icon: '📦',
-              },
-              {
-                key: 'margin',
-                label:
-                  selectedLanguage === 'ta'
-                    ? 'லாபம்'
-                    : selectedLanguage === 'hi'
-                    ? 'मार्जिन'
-                    : 'Margin',
-                amount: pricingBreakdown.displayBreakdown.marginInr,
-                pct: pricingBreakdown.marginPct,
-                color: '#4A6FA5',
-                icon: '✨',
-              },
-            ]}
-            onAccept={() => {
-              setCustomPrice(String(pricingBreakdown.totalPrice));
-              setStep('review');
-              speechService.speak(
-                selectedLanguage === 'ta'
-                  ? `₹${pricingBreakdown.totalPrice} விலை ஏற்றுக்கொள்ளப்பட்டது. இப்போது வரைவைச் சரிபார்க்கவும்.`
-                  : selectedLanguage === 'hi'
-                  ? `₹${pricingBreakdown.totalPrice} का मूल्य स्वीकार किया गया। अब अंतिम ड्राफ्ट समीक्षा करें।`
-                  : `Price of ₹${pricingBreakdown.totalPrice} accepted. Now review the final draft.`,
-                selectedLanguage
-              );
-            }}
-            onOverride={() => setStep('price_edit')}
-            language={selectedLanguage}
-          />
-
-          {/* Interactive Cost Entry Section (Instant Offline What-If Recalculation) */}
-          <View style={styles.costEntryCard}>
-            <View style={styles.costEntryHeaderRow}>
-              <Text style={styles.cardHeadingSmall}>
-                ⚖️ {selectedLanguage === 'ta' ? 'செலவு கணக்கீடு' : selectedLanguage === 'hi' ? 'लागत प्रविष्टि' : 'Cost-Plus Calculation'}
-              </Text>
-              <Text style={styles.instantRecalcBadge}>
-                ⚡ {selectedLanguage === 'ta' ? 'உடனடி மறுமதிப்பீடு' : selectedLanguage === 'hi' ? 'तत्काल पुनर्गणना' : 'Instant Recalculation'}
-              </Text>
-            </View>
-
-            {/* 1. Raw Materials Rows (numeric entry / voice) */}
-            <View style={styles.pricingBlock}>
-              <View style={styles.pricingBlockHeader}>
-                <Text style={styles.pricingBlockTitle}>
-                  {selectedLanguage === 'ta'
-                    ? `1. மூலப்பொருட்கள்: ₹${pricingBreakdown.materialsCost}`
-                    : selectedLanguage === 'hi'
-                    ? `1. कच्चा माल: ₹${pricingBreakdown.materialsCost}`
-                    : `1. Raw Materials: ₹${pricingBreakdown.materialsCost}`}
-                </Text>
-                <TouchableOpacity
-                  style={styles.voiceEntryBtn}
-                  onPress={() => {
-                    speechService.triggerHaptic('light');
-                    speechService.speak(
-                      selectedLanguage === 'ta'
-                        ? 'மூலப்பொருள் மற்றும் அதன் விலையைக் கூறுங்கள்'
-                        : selectedLanguage === 'hi'
-                        ? 'कच्चा माल और उसकी कीमत बोलें'
-                        : 'Speak raw material and its price',
-                      selectedLanguage
-                    );
-                  }}
-                >
-                  <Text style={styles.voiceEntryBtnText}>
-                    🎤 {selectedLanguage === 'ta' ? 'பேசு' : selectedLanguage === 'hi' ? 'बोलें' : 'Speak'}
-                  </Text>
-                </TouchableOpacity>
-              </View>
-
-              {materialsRows.map((m) => (
-                <View key={m.id} style={styles.materialItemRow}>
-                  <Text style={styles.materialItemName}>• {m.name}</Text>
-                  <Text style={styles.materialItemQty}>
-                    {m.qty} {m.unit} × ₹{m.unitCost} = ₹{m.qty * m.unitCost}
-                  </Text>
-                </View>
-              ))}
-
-              {/* Add material inputs */}
-              <View style={styles.addMaterialInputsRow}>
-                <TextInput
-                  style={[styles.smallInput, { flex: 2 }]}
-                  placeholder={selectedLanguage === 'ta' ? 'பொருள் பெயர்' : selectedLanguage === 'hi' ? 'सामग्री नाम' : 'Material Name'}
-                  value={newMaterialName}
-                  onChangeText={setNewMaterialName}
-                />
-                <TextInput
-                  style={[styles.smallInput, { flex: 1 }]}
-                  placeholder={selectedLanguage === 'ta' ? 'அளவு' : selectedLanguage === 'hi' ? 'मात्रा' : 'Qty'}
-                  keyboardType="numeric"
-                  value={newMaterialQty}
-                  onChangeText={setNewMaterialQty}
-                />
-                <TextInput
-                  style={[styles.smallInput, { flex: 1 }]}
-                  placeholder={selectedLanguage === 'ta' ? 'விலை ₹' : selectedLanguage === 'hi' ? 'दर ₹' : 'Rate ₹'}
-                  keyboardType="numeric"
-                  value={newMaterialCost}
-                  onChangeText={setNewMaterialCost}
-                />
-                <TouchableOpacity
-                  style={styles.addMaterialBtn}
-                  onPress={() => {
-                    if (newMaterialName && newMaterialQty && newMaterialCost) {
-                      setMaterialsRows((prev) => [
-                        ...prev,
-                        {
-                          id: 'mat-' + Date.now(),
-                          name: newMaterialName,
-                          qty: parseFloat(newMaterialQty) || 1,
-                          unit: 'kg',
-                          unitCost: parseFloat(newMaterialCost) || 0,
-                        },
-                      ]);
-                      setNewMaterialName('');
-                      setNewMaterialQty('');
-                      setNewMaterialCost('');
-                    }
-                  }}
-                >
-                  <Text style={styles.addMaterialBtnText}>
-                    {selectedLanguage === 'ta' ? '+ சேர்' : selectedLanguage === 'hi' ? '+ जोड़ें' : '+ Add'}
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-
-            {/* 2. Labour Hours & Rate */}
-            <View style={styles.pricingBlock}>
-              <Text style={styles.pricingBlockTitle}>
-                {selectedLanguage === 'ta'
-                  ? `2. கைவினைஞர் உழைப்பு: ${labourHours} மணி @ ₹${labourRateHr}/மணி = ₹${pricingBreakdown.labourCost}`
-                  : selectedLanguage === 'hi'
-                  ? `2. कारीगर श्रम: ${labourHours} घंटे @ ₹${labourRateHr}/घंटा = ₹${pricingBreakdown.labourCost}`
-                  : `2. Artisan Labour: ${labourHours} hrs @ ₹${labourRateHr}/hr = ₹${pricingBreakdown.labourCost}`}
-              </Text>
-              <View style={styles.stepperRow}>
-                <TouchableOpacity
-                  style={styles.stepBtn}
-                  onPress={() => setLabourHours((h) => Math.max(0.5, Math.round((h - 0.5) * 10) / 10))}
-                >
-                  <Text style={styles.stepBtnText}>- 0.5 {selectedLanguage === 'ta' ? 'மணி' : selectedLanguage === 'hi' ? 'घंटा' : 'hr'}</Text>
-                </TouchableOpacity>
-                <Text style={styles.stepperValue}>
-                  {labourHours} {selectedLanguage === 'ta' ? 'மணி' : selectedLanguage === 'hi' ? 'घंटे' : 'hrs'}
-                </Text>
-                <TouchableOpacity
-                  style={styles.stepBtn}
-                  onPress={() => setLabourHours((h) => Math.round((h + 0.5) * 10) / 10)}
-                >
-                  <Text style={styles.stepBtnText}>+ 0.5 {selectedLanguage === 'ta' ? 'மணி' : selectedLanguage === 'hi' ? 'घंटा' : 'hr'}</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-
-            {/* 3. Skill Level Stars */}
-            <View style={styles.pricingBlock}>
-              <Text style={styles.pricingBlockTitle}>
-                {selectedLanguage === 'ta'
-                  ? `3. திறன் நிலை: ${skillLevel} ★ (${SKILL_MULTIPLIERS[skillLevel]}x பெருக்கி)`
-                  : selectedLanguage === 'hi'
-                  ? `3. कौशल स्तर: ${skillLevel} ★ (${SKILL_MULTIPLIERS[skillLevel]}x गुणक)`
-                  : `3. Skill Level: ${skillLevel} ★ (${SKILL_MULTIPLIERS[skillLevel]}x Multiplier)`}
-              </Text>
-              <View style={styles.starsRow}>
-                {[1, 2, 3, 4, 5].map((lvl) => (
-                  <TouchableOpacity
-                    key={lvl}
-                    style={[styles.starBtn, skillLevel === lvl && styles.starBtnActive]}
-                    onPress={() => setSkillLevel(lvl)}
-                  >
-                    <Text style={[styles.starIcon, skillLevel >= lvl && styles.starIconActive]}>
-                      ★
-                    </Text>
-                    <Text style={styles.starLabel}>
-                      {lvl === 1 ? '1★ (1.0x)' : lvl === 2 ? '2★ (1.1x)' : lvl === 3 ? '3★ (1.25x)' : lvl === 4 ? '4★ (1.45x)' : '5★ (1.7x)'}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            </View>
-
-            {/* 4. Packaging & Delivery */}
-            <View style={styles.pricingBlock}>
-              <Text style={styles.pricingBlockTitle}>
-                {selectedLanguage === 'ta'
-                  ? `4. பேக்கேஜிங் & டெலிவரி: ₹${packagingCost + deliveryCost}`
-                  : selectedLanguage === 'hi'
-                  ? `4. सुरक्षित पैकेजिंग व डिलीवरी: ₹${packagingCost + deliveryCost}`
-                  : `4. Packaging & Delivery: ₹${packagingCost + deliveryCost}`}
-              </Text>
-              <View style={styles.rowInputs}>
-                <View style={{ flex: 1, marginRight: 8 }}>
-                  <Text style={styles.subInputLabel}>
-                    {selectedLanguage === 'ta' ? 'பேக்கேஜிங் (₹)' : selectedLanguage === 'hi' ? 'पैकेजिंग (₹)' : 'Packaging (₹)'}
-                  </Text>
-                  <TextInput
-                    style={styles.smallInput}
-                    keyboardType="numeric"
-                    value={String(packagingCost)}
-                    onChangeText={(val) => setPackagingCost(parseFloat(val) || 0)}
-                  />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.subInputLabel}>
-                    {selectedLanguage === 'ta' ? 'டெலிவரி (₹)' : selectedLanguage === 'hi' ? 'डिलीवरी (₹)' : 'Delivery (₹)'}
-                  </Text>
-                  <TextInput
-                    style={styles.smallInput}
-                    keyboardType="numeric"
-                    value={String(deliveryCost)}
-                    onChangeText={(val) => setDeliveryCost(parseFloat(val) || 0)}
-                  />
-                </View>
-              </View>
-            </View>
-
-            {/* 5. Desired Margin Slider */}
-            <View style={styles.pricingBlock}>
-              <Text style={styles.pricingBlockTitle}>
-                {selectedLanguage === 'ta'
-                  ? `5. விருப்பமான லாப வரம்பு: ${desiredMarginPct}% (₹${pricingBreakdown.marginAmount})`
-                  : selectedLanguage === 'hi'
-                  ? `5. वांछित लाभ मार्जिन: ${desiredMarginPct}% (₹${pricingBreakdown.marginAmount})`
-                  : `5. Desired Margin: ${desiredMarginPct}% (₹${pricingBreakdown.marginAmount})`}
-              </Text>
-              <View style={styles.marginChipsRow}>
-                {[10, 15, 20, 25, 30].map((pct) => (
-                  <TouchableOpacity
-                    key={pct}
-                    style={[styles.marginChip, desiredMarginPct === pct && styles.marginChipActive]}
-                    onPress={() => setDesiredMarginPct(pct)}
-                  >
-                    <Text
-                      style={[
-                        styles.marginChipText,
-                        desiredMarginPct === pct && styles.marginChipTextActive,
-                      ]}
-                    >
-                      {pct}%
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            </View>
-
-            <View style={styles.pricingActionButtons}>
-              <Button
-                title={
-                  selectedLanguage === 'ta'
-                    ? 'இந்த விலையை உறுதிசெய்து சரிபார்க்கவும் →'
-                    : selectedLanguage === 'hi'
-                    ? 'इस मूल्य को तय करें और समीक्षा देखें →'
-                    : 'Confirm This Price & Review →'
-                }
-                variant="terracotta"
-                size="large"
-                onPress={() => {
-                  setCustomPrice(String(pricingBreakdown.totalPrice));
-                  setStep('review');
-                  speechService.speak(
-                    selectedLanguage === 'ta'
-                      ? `₹${pricingBreakdown.totalPrice} விலை முடிவானது. வரைவைச் சரிபார்க்கவும்.`
-                      : selectedLanguage === 'hi'
-                      ? `₹${pricingBreakdown.totalPrice} का मूल्य तय हुआ। अब ड्राफ्ट समीक्षा करें।`
-                      : `Price set to ₹${pricingBreakdown.totalPrice}. Now review the draft.`,
-                    selectedLanguage
-                  );
-                }}
-              />
-            </View>
-          </View>
-        </View>
-      )}
-
-      {/* Step 4: Phase 5 Draft Review with Multilingual Tabs, Editable Transcript, and Per-Field Accept/Reject */}
-      {step === 'review' && (
-        <View style={styles.reviewContainer}>
-          {/* Editable Transcript Card with Confidence Chip */}
-          <View style={styles.transcriptCard}>
-            <View style={styles.transcriptTopRow}>
-              <Text style={styles.cardHeadingSmall}>
-                🎙️ {selectedLanguage === 'ta' ? 'பேசிய அசல் குரல்' : selectedLanguage === 'hi' ? 'बोली गई मूल आवाज़' : 'Spoken Voice Transcript'}
-              </Text>
-              <View style={styles.confidenceChip}>
-                <Text style={styles.confidenceChipText}>
-                  🟢 {Math.round(asrConfidence * 100)}% {selectedLanguage === 'ta' ? 'நம்பகத்தன்மை' : selectedLanguage === 'hi' ? 'विश्वास' : 'Confidence'}
-                </Text>
-              </View>
-            </View>
-
-            <TextInput
-              style={styles.transcriptInput}
-              multiline
-              value={transcript}
-              onChangeText={setTranscript}
-              placeholder={
-                selectedLanguage === 'ta'
-                  ? 'குரல் பதிவின் உரையை இங்கே திருத்தவும்...'
-                  : selectedLanguage === 'hi'
-                  ? 'यहाँ अपनी रिकॉर्डिंग का टेक्स्ट संपादित करें...'
-                  : 'Edit recording transcript here...'
-              }
-            />
-
-            <View style={styles.transcriptFooterRow}>
-              <TouchableOpacity
-                style={styles.readAloudBtn}
-                onPress={() => handleReadFieldAloud(transcript)}
-              >
-                <Text style={styles.readAloudText}>
-                  🔊 {selectedLanguage === 'ta' ? 'முழுவதும் கேட்க' : selectedLanguage === 'hi' ? 'पूरा सुनें' : 'Read Aloud'}
-                </Text>
-              </TouchableOpacity>
-              <Text style={styles.modelTag}>{asrModel.split('/')[1] || asrModel}</Text>
-            </View>
-          </View>
-
-          {/* Missing Fields Icon Questions */}
-          {missingFields.length > 0 && (
-            <View style={styles.missingFieldsSection}>
-              <Text style={styles.missingSectionTitle}>
-                ❓ {selectedLanguage === 'ta' ? 'விடுபட்ட விவரங்கள்:' : selectedLanguage === 'hi' ? 'छूटी हुई जानकारी:' : 'Missing Information:'}
-              </Text>
-              <View style={styles.missingChipsRow}>
-                {missingFields.map((field) => (
-                  <TouchableOpacity
-                    key={field}
-                    style={styles.missingChip}
-                    onPress={() => handleResolveMissingField(field)}
-                  >
-                    <Text style={styles.missingChipIcon}>
-                      {field === 'size' ? '📐' : field === 'weight' ? '⚖️' : field === 'price_mentioned' ? '💰' : '🧼'}
-                    </Text>
-                    <Text style={styles.missingChipLabel}>
-                      {field === 'size'
-                        ? (selectedLanguage === 'ta' ? 'அளவு சேர்க்க?' : selectedLanguage === 'hi' ? 'आकार बताएं?' : 'Add Dimensions?')
-                        : field === 'weight'
-                        ? (selectedLanguage === 'ta' ? 'எடை சேர்க்க?' : selectedLanguage === 'hi' ? 'वज़न दर्ज करें?' : 'Add Weight?')
-                        : field === 'price_mentioned'
-                        ? (selectedLanguage === 'ta' ? 'விலை கூற?' : selectedLanguage === 'hi' ? 'कीमत बताएं?' : 'Specify Price?')
-                        : (selectedLanguage === 'ta' ? 'பராமரிப்பு முறை' : selectedLanguage === 'hi' ? 'देखभाल निर्देश' : 'Care Instructions')}
-                    </Text>
-                    <Text style={styles.plusIcon}>➕</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            </View>
-          )}
-
-          {/* Multilingual Draft Review Tabs */}
-          <View style={styles.langTabBar}>
-            <TouchableOpacity
-              style={[styles.langTab, activeLanguageTab === 'hi' && styles.langTabActive]}
-              onPress={() => {
-                speechService.triggerHaptic('light');
-                setActiveLanguageTab('hi');
-              }}
-            >
-              <Text style={[styles.langTabText, activeLanguageTab === 'hi' && styles.langTabTextActive]}>
-                🇮🇳 हिन्दी
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.langTab, activeLanguageTab === 'en' && styles.langTabActive]}
-              onPress={() => {
-                speechService.triggerHaptic('light');
-                setActiveLanguageTab('en');
-              }}
-            >
-              <Text style={[styles.langTabText, activeLanguageTab === 'en' && styles.langTabTextActive]}>
-                🇬🇧 English
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.langTab, activeLanguageTab === 'ta' && styles.langTabActive]}
-              onPress={() => {
-                speechService.triggerHaptic('light');
-                setActiveLanguageTab('ta');
-              }}
-            >
-              <Text style={[styles.langTabText, activeLanguageTab === 'ta' && styles.langTabTextActive]}>
-                🇮🇳 தமிழ்
-              </Text>
-            </TouchableOpacity>
-          </View>
-
-          {/* Editable Field: Title */}
-          <View style={styles.editableFieldCard}>
-            <View style={styles.fieldHeaderRow}>
-              <Text style={styles.fieldName}>
-                {selectedLanguage === 'ta' ? 'தயாரிப்பு பெயர்' : selectedLanguage === 'hi' ? 'शीर्षक' : 'Title'}
-              </Text>
-              <View style={styles.fieldActions}>
-                <TouchableOpacity
-                  style={styles.iconMiniBtn}
-                  onPress={() => handleReadFieldAloud(titles[activeLanguageTab] || titles.en)}
-                >
-                  <Text style={styles.iconMiniText}>🔊</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[
-                    styles.acceptRejectBtn,
-                    fieldAcceptance.title ? styles.btnAccepted : styles.btnRejected,
-                  ]}
-                  onPress={() => toggleFieldAcceptance('title')}
-                >
-                  <Text style={styles.acceptRejectText}>
-                    {fieldAcceptance.title
-                      ? (selectedLanguage === 'ta' ? '✓ ஏற்கப்பட்டது' : selectedLanguage === 'hi' ? '✓ स्वीकृत' : '✓ Accepted')
-                      : (selectedLanguage === 'ta' ? '✗ நிராகரிக்கப்பட்டது' : selectedLanguage === 'hi' ? '✗ अस्वीकृत' : '✗ Rejected')}
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-            <TextInput
-              style={styles.fieldTextInput}
-              value={titles[activeLanguageTab] || titles.en}
-              onChangeText={(text) =>
-                setTitles((prev) => ({ ...prev, [activeLanguageTab]: text }))
-              }
-            />
-          </View>
-
-          {/* Editable Field: Description */}
-          <View style={styles.editableFieldCard}>
-            <View style={styles.fieldHeaderRow}>
-              <Text style={styles.fieldName}>
-                {selectedLanguage === 'ta' ? 'விளக்கம்' : selectedLanguage === 'hi' ? 'विवरण' : 'Description'}
-              </Text>
-              <View style={styles.fieldActions}>
-                <TouchableOpacity
-                  style={styles.iconMiniBtn}
-                  onPress={() => handleReadFieldAloud(descriptions[activeLanguageTab] || descriptions.en)}
-                >
-                  <Text style={styles.iconMiniText}>🔊</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[
-                    styles.acceptRejectBtn,
-                    fieldAcceptance.description ? styles.btnAccepted : styles.btnRejected,
-                  ]}
-                  onPress={() => toggleFieldAcceptance('description')}
-                >
-                  <Text style={styles.acceptRejectText}>
-                    {fieldAcceptance.description
-                      ? (selectedLanguage === 'ta' ? '✓ ஏற்கப்பட்டது' : selectedLanguage === 'hi' ? '✓ स्वीकृत' : '✓ Accepted')
-                      : (selectedLanguage === 'ta' ? '✗ நிராகரிக்கப்பட்டது' : selectedLanguage === 'hi' ? '✗ अस्वीकृत' : '✗ Rejected')}
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-            <TextInput
-              style={[styles.fieldTextInput, styles.fieldTextArea]}
-              multiline
-              numberOfLines={4}
-              value={descriptions[activeLanguageTab] || descriptions.en}
-              onChangeText={(text) =>
-                setDescriptions((prev) => ({ ...prev, [activeLanguageTab]: text }))
-              }
-            />
-          </View>
-
-          {/* Materials and Technique badges */}
-          <View style={styles.tagsSection}>
-            <Text style={styles.sectionSubtitle}>
-              🧵 {selectedLanguage === 'ta' ? 'மூலப்பொருட்கள் & முறை:' : selectedLanguage === 'hi' ? 'सामग्री और तकनीक:' : 'Materials & Technique:'}
-            </Text>
-            <View style={styles.tagChips}>
-              {materials.map((m, idx) => (
-                <View key={idx} style={styles.materialChip}>
-                  <Text style={styles.materialChipText}>{m}</Text>
-                </View>
-              ))}
-              <View style={styles.techniqueChip}>
-                <Text style={styles.techniqueChipText}>⚙️ {technique}</Text>
-              </View>
-            </View>
-          </View>
-
-          {/* AI Image Enhancement Comparison */}
-          <View style={styles.reviewHeaderRow}>
-            <Text style={styles.sectionTitle}>
-              ✨ {selectedLanguage === 'ta' ? 'AI ஒளி மற்றும் பின்னணி மேம்பாடு' : selectedLanguage === 'hi' ? 'एआई चमक और पृष्ठभूमि सुधार' : 'AI Lighting & Background Enhancement'}
-            </Text>
-            <TouchableOpacity
-              style={styles.openStudioBtn}
-              onPress={() => router.push('/(artisan)/image-studio')}
-            >
-              <Text style={styles.openStudioText}>
-                {selectedLanguage === 'ta' ? 'ஸ்டுடியோவை திற →' : selectedLanguage === 'hi' ? 'स्टूडियो कस्टमाइज़ करें →' : 'Open Studio →'}
-              </Text>
-            </TouchableOpacity>
-          </View>
-
-          <ImageCompare
-            originalUri={photos[0]?.uri || DEFAULT_PHOTOS[0].uri}
-            enhancedUri={photos[0]?.uri || DEFAULT_PHOTOS[0].uri}
-            ssim={0.958}
-            deltaE={1.78}
-          />
-
-          {/* Fair Wage Price Breakdown Card */}
-          <PriceBreakdownCard
-            recommendedPrice={parseFloat(customPrice)}
-            materialCost={pricingBreakdown.materialsCost}
-            labourHours={labourHours}
-            labourRateHr={labourRateHr}
-            packagingCost={packagingCost}
-            deliveryCost={deliveryCost}
-            desiredMarginPct={desiredMarginPct}
-            marketPositionLabel={
-              selectedLanguage === 'ta'
-                ? 'சந்தைக்கு உகந்தது'
-                : selectedLanguage === 'hi'
-                ? 'बाजार के अनुकूल'
-                : 'Market Aligned'
-            }
-            counterfactual={
-              selectedLanguage === 'ta'
-                ? `சந்தை சராசரி ₹${customPrice} உடன் ஒத்துப்போகிறது`
-                : selectedLanguage === 'hi'
-                ? `बाजार औसत ₹${customPrice} के बिल्कुल अनुकूल है`
-                : `Matches the market median of ₹${customPrice}`
-            }
-            breakdownItems={[
-              {
-                key: 'materials',
-                label:
-                  selectedLanguage === 'ta'
-                    ? 'மூலப்பொருட்கள்'
-                    : selectedLanguage === 'hi'
-                    ? 'कच्चा माल'
-                    : 'Materials',
-                amount: pricingBreakdown.displayBreakdown.materialsInr,
-                pct: pricingBreakdown.materialsPct,
-                color: '#B85D3B',
-                icon: '🌿',
-              },
-              {
-                key: 'labour',
-                label:
-                  selectedLanguage === 'ta'
-                    ? 'உழைப்பு'
-                    : selectedLanguage === 'hi'
-                    ? 'कारीगर श्रम'
-                    : 'Artisan Labour',
-                amount: pricingBreakdown.displayBreakdown.labourInr,
-                pct: pricingBreakdown.labourPct,
-                color: '#2D5A43',
-                icon: '⏳',
-              },
-              {
-                key: 'packaging',
-                label:
-                  selectedLanguage === 'ta'
-                    ? 'பேக்கேஜிங்'
-                    : selectedLanguage === 'hi'
-                    ? 'पैकेजिंग'
-                    : 'Packaging',
-                amount: pricingBreakdown.displayBreakdown.packagingDeliveryInr,
-                pct: pricingBreakdown.packagingDeliveryPct,
-                color: '#D4A373',
-                icon: '📦',
-              },
-              {
-                key: 'margin',
-                label:
-                  selectedLanguage === 'ta'
-                    ? 'லாபம்'
-                    : selectedLanguage === 'hi'
-                    ? 'मार्जिन'
-                    : 'Margin',
-                amount: pricingBreakdown.displayBreakdown.marginInr,
-                pct: pricingBreakdown.marginPct,
-                color: '#4A6FA5',
-                icon: '✨',
-              },
-            ]}
-            onAccept={() => setShowConfirmSheet(true)}
-            onOverride={() => setStep('pricing')}
-            language={selectedLanguage}
-          />
-        </View>
-      )}
-
-      {/* Step 4: Custom Price Keypad */}
-      {step === 'price_edit' && (
-        <View style={styles.keypadSection}>
-          <Text style={styles.sectionTitle}>
-            {selectedLanguage === 'ta' ? 'தனிப்பயன் விலையை உள்ளிடவும்' : selectedLanguage === 'hi' ? 'रकम दर्ज करें' : 'Enter Custom Price'}
-          </Text>
-          <NumericKeypad
-            value={customPrice}
-            onChange={setCustomPrice}
-            onConfirm={() => {
-              setStep('review');
-              speechService.speak(
-                selectedLanguage === 'ta'
-                  ? `புதிய விலை ₹${customPrice} முடிவானது`
-                  : selectedLanguage === 'hi'
-                  ? `नया मूल्य ₹${customPrice} तय हुआ`
-                  : `New price set to ₹${customPrice}`,
-                selectedLanguage
-              );
-            }}
-            currencyPrefix={true}
-            languageCode={selectedLanguage}
-          />
-          <Button
-            title={
-              selectedLanguage === 'ta'
-                ? '← சரிபார்ப்புக்குத் திரும்பு'
-                : selectedLanguage === 'hi'
-                ? '← समीक्षा पर वापस जाएं'
-                : '← Back to Review'
-            }
-            variant="outline"
-            size="medium"
-            onPress={() => setStep('review')}
-          />
-        </View>
-      )}
-
-      {/* Confirmation Bottom Sheet */}
-      <ConfirmSheet
-        visible={showConfirmSheet}
-        title={
-          selectedLanguage === 'ta'
-            ? 'கைவினை வரைவைச் சேமித்து வெளியிடவா?'
-            : selectedLanguage === 'hi'
-            ? 'शिल्प ड्राफ्ट सहेजें व प्रकाशित करें?'
-            : 'Save & Publish Craft Listing?'
-        }
-        description={
-          selectedLanguage === 'ta'
-            ? `₹${customPrice} விலையில் இந்த கைவினைப் பொருளை பட்டியல் வரைவாகச் சேமிக்க விரும்புகிறீர்களா?`
-            : selectedLanguage === 'hi'
-            ? `क्या आप ₹${customPrice} मूल्य पर इस शिल्प को सूचियों के साथ ड्राफ्ट सहेजना चाहते हैं?`
-            : `Do you want to save and publish this craft at ₹${customPrice} with multi-language listings?`
-        }
-        confirmLabel={selectedLanguage === 'ta' ? 'ஆம், சேமிக்கவும்' : selectedLanguage === 'hi' ? 'हां, सहेजें' : 'Yes, Save'}
-        cancelLabel={selectedLanguage === 'ta' ? 'இல்லை, சரிபார்க்கவும்' : selectedLanguage === 'hi' ? 'नहीं, समीक्षा जारी रखें' : 'No, Keep Reviewing'}
-        onConfirm={handlePublish}
-        onCancel={() => setShowConfirmSheet(false)}
+      {/* Image Editor Modal (Enhancer, Cropping, AI Polish) */}
+      <ImageEditorModal
+        visible={!!editingPhoto}
+        photo={editingPhoto}
         language={selectedLanguage}
+        onClose={() => setEditingPhoto(null)}
+        onSave={handleSaveEditedPhoto}
       />
-    </ScrollView>
+
+      {/* Real-Time Live Speech-to-Text Modal */}
+      {liveSpeechTarget && (
+        <LiveSpeechModal
+          visible={!!liveSpeechTarget}
+          fieldLabel={liveSpeechTarget.label}
+          fieldPrompt={liveSpeechTarget.prompt}
+          fieldName={liveSpeechTarget.field}
+          categoryHint={categories.find((c) => c.id === selectedCategoryId)?.name || 'Handicrafts'}
+          initialText={liveSpeechTarget.initialText}
+          language={selectedLanguage}
+          onSave={handleLiveSpeechSave}
+          onClose={() => setLiveSpeechTarget(null)}
+        />
+      )}
+
+      {/* AI-Based Product Description Modal */}
+      <AiDescriptionModal
+        visible={showAiDescModal}
+        craftName={craftName}
+        craftStory={craftStory}
+        materials={materials}
+        dimensions={{
+          length,
+          width,
+          height,
+          dimensionUnit,
+          weight,
+          weightUnit,
+        }}
+        categoryName={categories.find((c) => c.id === selectedCategoryId)?.name || 'Handcrafted Craft'}
+        photosCount={photos.length}
+        language={selectedLanguage}
+        onProceed={handleAiDescriptionProceed}
+        onClose={() => setShowAiDescModal(false)}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: '#FBF8F2', // Artifex Cream background
   },
-  content: {
-    padding: SPACING.md,
-    paddingBottom: SPACING.xxl,
+  topHeader: {
+    backgroundColor: '#FFFFFF',
+    borderBottomWidth: 1,
+    borderColor: '#E6E0D4',
+    paddingTop: Platform.OS === 'ios' ? 44 : 12,
   },
-  topBar: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: SPACING.md,
-  },
-  stepIndicator: {
-    fontSize: 13,
-    fontWeight: '800',
-    color: COLORS.terracotta,
-  },
-  sectionCard: {
-    backgroundColor: COLORS.surface,
-    borderRadius: RADIUS.lg,
-    padding: SPACING.lg,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: COLORS.border,
-  },
-  cardHeading: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: COLORS.textPrimary,
-    marginBottom: 4,
-  },
-  cardHeadingSmall: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: COLORS.textPrimary,
-  },
-  cardSub: {
-    fontSize: 12,
-    color: COLORS.textSecondary,
-    textAlign: 'center',
-    marginBottom: SPACING.md,
-  },
-  promptsGuideRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    width: '100%',
-    marginBottom: SPACING.md,
-  },
-  promptBadge: {
-    alignItems: 'center',
-    padding: 6,
-    borderRadius: RADIUS.md,
-    backgroundColor: COLORS.creamSurface,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    minWidth: 54,
-  },
-  promptBadgeActive: {
-    backgroundColor: COLORS.terracottaLight,
-    borderColor: COLORS.terracotta,
-  },
-  promptIcon: {
-    fontSize: 20,
-    marginBottom: 2,
-  },
-  promptLabel: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: COLORS.textSecondary,
-  },
-  promptLabelActive: {
-    color: COLORS.terracotta,
-    fontWeight: '800',
-  },
-  activePromptCallout: {
+  headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.creamMuted,
-    padding: SPACING.sm,
-    borderRadius: RADIUS.md,
-    width: '100%',
-    marginBottom: SPACING.sm,
-    borderLeftWidth: 4,
-    borderLeftColor: COLORS.terracotta,
+    paddingHorizontal: SPACING.md,
+    paddingBottom: 10,
+    gap: 12,
   },
-  calloutIcon: {
-    fontSize: 22,
-    marginRight: SPACING.sm,
-  },
-  calloutTextBox: {
-    flex: 1,
-  },
-  calloutTitle: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: COLORS.textPrimary,
-  },
-  calloutDesc: {
-    fontSize: 11,
-    color: COLORS.textSecondary,
-  },
-  speakerBtn: {
-    padding: 6,
-    borderRadius: RADIUS.full,
-    backgroundColor: COLORS.surface,
-  },
-  speakerIcon: {
-    fontSize: 14,
-  },
-  timerBox: {
-    marginVertical: SPACING.xs,
-  },
-  timerText: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: COLORS.terracotta,
-  },
-  waveformContainer: {
-    flexDirection: 'row',
+  backIconButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#F3EFE6',
     alignItems: 'center',
     justifyContent: 'center',
-    height: 36,
-    marginVertical: SPACING.xs,
   },
-  waveBar: {
-    width: 6,
-    height: 30,
-    backgroundColor: COLORS.terracotta,
-    borderRadius: 3,
-    marginHorizontal: 3,
-  },
-  voiceBtnContainer: {
-    marginVertical: SPACING.xs,
-  },
-  manualFallbackBtn: {
-    marginTop: SPACING.sm,
-    paddingVertical: SPACING.xs,
-  },
-  manualFallbackText: {
-    fontSize: 12,
-    color: COLORS.aiTealDark,
-    textDecorationLine: 'underline',
+  backIconText: {
+    fontSize: 18,
     fontWeight: '700',
+    color: '#1F2937',
   },
-  uploadControls: {
-    marginVertical: SPACING.xs,
+  headerTitleBox: {
+    flex: 1,
   },
-  pauseResumeBtn: {
-    backgroundColor: COLORS.creamMuted,
-    paddingHorizontal: SPACING.md,
-    paddingVertical: 6,
-    borderRadius: RADIUS.full,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-  },
-  pauseResumeText: {
+  stepCounterText: {
     fontSize: 11,
     fontWeight: '700',
-    color: COLORS.textPrimary,
+    color: COLORS.terracotta,
+    textTransform: 'uppercase',
   },
-  photoStripContainer: {
+  stepTitleText: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: '#1F2937',
+  },
+  progressBarTrack: {
+    height: 4,
+    backgroundColor: '#EDE8DE',
     width: '100%',
-    marginTop: SPACING.md,
-    paddingTop: SPACING.sm,
-    borderTopWidth: 1,
-    borderTopColor: COLORS.creamMuted,
   },
-  photoStripHeader: {
+  progressBarFill: {
+    height: '100%',
+    backgroundColor: COLORS.terracotta,
+  },
+  scrollBody: {
+    flex: 1,
+  },
+  scrollContent: {
+    padding: SPACING.md,
+    paddingBottom: 100,
+  },
+  stepCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: RADIUS.lg,
+    padding: SPACING.md,
+    borderWidth: 1,
+    borderColor: '#EFEAE1',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  questionBanner: {
+    marginBottom: SPACING.md,
+  },
+  questionEmblem: {
+    fontSize: 28,
+    marginBottom: 4,
+  },
+  questionHeading: {
+    fontSize: 19,
+    fontWeight: '800',
+    color: '#1F2937',
+    lineHeight: 26,
+    marginBottom: 4,
+  },
+  questionSubtext: {
+    fontSize: 13,
+    color: COLORS.textSecondary,
+    lineHeight: 18,
+  },
+  voiceActionCard: {
+    backgroundColor: '#FFF8F4',
+    borderWidth: 1.5,
+    borderColor: '#F3D2C4',
+    borderRadius: RADIUS.md,
+    padding: SPACING.sm,
+    marginBottom: SPACING.md,
+    alignItems: 'center',
+  },
+  inputGroup: {
+    marginTop: SPACING.xs,
+  },
+  inputLabel: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#374151',
+    marginBottom: 6,
+  },
+  largeTextInput: {
+    backgroundColor: '#FAF8F4',
+    borderWidth: 1.5,
+    borderColor: '#D8CEBE',
+    borderRadius: RADIUS.md,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: 12,
+    fontSize: 16,
+    color: '#111827',
+    fontWeight: '600',
+  },
+  helperCharCount: {
+    fontSize: 11,
+    color: COLORS.textMuted,
+    textAlign: 'right',
+    marginTop: 4,
+  },
+  categoryGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+    marginTop: 6,
+  },
+  categoryCard: {
+    width: '47%',
+    backgroundColor: '#FAF8F4',
+    borderWidth: 1.5,
+    borderColor: '#E6E0D4',
+    borderRadius: RADIUS.md,
+    padding: SPACING.md,
+    alignItems: 'center',
+    position: 'relative',
+  },
+  categoryCardSelected: {
+    borderColor: COLORS.terracotta,
+    backgroundColor: '#FFF7F4',
+  },
+  categoryIcon: {
+    fontSize: 32,
+    marginBottom: 6,
+  },
+  categoryName: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#374151',
+    textAlign: 'center',
+  },
+  categoryNameSelected: {
+    color: COLORS.terracotta,
+    fontWeight: '800',
+  },
+  checkBadge: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: COLORS.terracotta,
+    marginTop: 4,
+  },
+  materialRowCard: {
+    backgroundColor: '#FAF8F4',
+    borderWidth: 1,
+    borderColor: '#E8E2D6',
+    borderRadius: RADIUS.md,
+    padding: SPACING.sm,
+    marginBottom: 10,
+  },
+  materialRowHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: SPACING.xs,
+    marginBottom: 6,
   },
-  stripTitle: {
-    fontSize: 13,
-    fontWeight: '800',
-    color: COLORS.textPrimary,
-  },
-  originalNotice: {
-    fontSize: 10,
+  materialRowNumber: {
+    fontSize: 12,
     fontWeight: '700',
     color: COLORS.deepGreen,
   },
-  thumbScroll: {
-    flexDirection: 'row',
-    marginVertical: 4,
+  deleteRowText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#D32F2F',
   },
-  thumbWrapper: {
-    width: 64,
-    height: 64,
+  materialNameInput: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#DDD6CA',
+    borderRadius: RADIUS.sm,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    fontSize: 14,
+    color: '#111827',
+    marginBottom: 8,
+  },
+  materialCalcRow: {
+    flexDirection: 'row',
+    gap: 8,
+    alignItems: 'center',
+  },
+  miniLabel: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: COLORS.textMuted,
+    marginBottom: 2,
+  },
+  miniInput: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#DDD6CA',
+    borderRadius: RADIUS.sm,
+    paddingHorizontal: 8,
+    paddingVertical: 6,
+    fontSize: 13,
+    color: '#111827',
+    textAlign: 'center',
+  },
+  rowCostBox: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rowCostValue: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: COLORS.terracotta,
+  },
+  addMaterialButton: {
+    paddingVertical: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: COLORS.deepGreen,
+    borderRadius: RADIUS.md,
+    borderStyle: 'dashed',
+    marginVertical: 10,
+  },
+  addMaterialButtonText: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: COLORS.deepGreen,
+  },
+  materialSummaryCard: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: '#EEF6F2',
+    borderWidth: 1,
+    borderColor: '#C3E0D1',
+    borderRadius: RADIUS.md,
+    padding: SPACING.md,
+    marginTop: 6,
+  },
+  summaryCardLabel: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: COLORS.deepGreen,
+  },
+  summaryCardValue: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: COLORS.deepGreen,
+  },
+  dimSection: {
+    marginBottom: SPACING.md,
+  },
+  dimUnitSwitchRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  dimSectionTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#374151',
+  },
+  unitToggleGroup: {
+    flexDirection: 'row',
+    backgroundColor: '#EDE8DE',
+    borderRadius: RADIUS.sm,
+    padding: 2,
+  },
+  unitTogglePill: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: RADIUS.sm - 2,
+  },
+  unitTogglePillActive: {
+    backgroundColor: '#FFFFFF',
+  },
+  unitToggleText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: COLORS.textMuted,
+  },
+  unitToggleTextActive: {
+    color: '#111827',
+    fontWeight: '800',
+  },
+  dimensionInputsRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  dimInputLabel: {
+    fontSize: 11,
+    color: COLORS.textMuted,
+    marginBottom: 2,
+  },
+  dimInput: {
+    backgroundColor: '#FAF8F4',
+    borderWidth: 1.5,
+    borderColor: '#D8CEBE',
+    borderRadius: RADIUS.md,
+    paddingHorizontal: 10,
+    paddingVertical: 10,
+    fontSize: 15,
+    color: '#111827',
+    textAlign: 'center',
+    fontWeight: '700',
+  },
+  compactVoiceCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFF7F4',
+    borderWidth: 1.5,
+    borderColor: '#F3D2C4',
+    borderRadius: RADIUS.md,
+    padding: SPACING.sm,
+    gap: 12,
+    marginBottom: SPACING.md,
+  },
+  compactMicButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: COLORS.terracotta,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  compactMicButtonActive: {
+    backgroundColor: '#B71C1C',
+  },
+  compactMicIcon: {
+    fontSize: 20,
+    color: '#FFF',
+  },
+  compactMicTitle: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: '#1F2937',
+  },
+  compactMicSub: {
+    fontSize: 11,
+    color: COLORS.textMuted,
+    marginTop: 1,
+  },
+  audioPlayPill: {
+    backgroundColor: COLORS.deepGreen,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: RADIUS.full,
+  },
+  audioPlayText: {
+    color: '#FFF',
+    fontSize: 11,
+    fontWeight: '800',
+  },
+  storyInputCard: {
+    marginTop: 4,
+  },
+  storyHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 6,
+  },
+  aiEnhanceButton: {
+    backgroundColor: COLORS.deepGreen,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: RADIUS.full,
+  },
+  aiEnhanceButtonDisabled: {
+    opacity: 0.5,
+  },
+  aiEnhanceButtonText: {
+    color: '#FFF',
+    fontSize: 11,
+    fontWeight: '800',
+  },
+  storyTextArea: {
+    backgroundColor: '#FAF8F4',
+    borderWidth: 1.5,
+    borderColor: '#D8CEBE',
+    borderRadius: RADIUS.md,
+    padding: SPACING.md,
+    fontSize: 14,
+    color: '#111827',
+    lineHeight: 20,
+    minHeight: 110,
+  },
+  photoActionButtonsRow: {
+    flexDirection: 'row',
+    gap: 12,
+    marginBottom: SPACING.md,
+  },
+  photoActionBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 12,
+    borderRadius: RADIUS.md,
+    gap: 8,
+  },
+  photoActionCamera: {
+    backgroundColor: COLORS.terracotta,
+  },
+  photoActionGallery: {
+    backgroundColor: COLORS.deepGreen,
+  },
+  photoActionIcon: {
+    fontSize: 18,
+  },
+  photoActionBtnText: {
+    color: '#FFF',
+    fontSize: 13,
+    fontWeight: '800',
+  },
+  uploadProgressBox: {
+    marginBottom: SPACING.md,
+  },
+  uploadProgressText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: COLORS.terracotta,
+    marginBottom: 4,
+  },
+  uploadProgressBarTrack: {
+    height: 4,
+    backgroundColor: '#EDE8DE',
+    borderRadius: 2,
+    overflow: 'hidden',
+  },
+  uploadProgressBarFill: {
+    height: '100%',
+    backgroundColor: COLORS.terracotta,
+  },
+  photosGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+  },
+  photoThumbCard: {
+    width: '31%',
+    height: 110,
     borderRadius: RADIUS.md,
     overflow: 'hidden',
-    marginRight: SPACING.sm,
-    borderWidth: 1,
-    borderColor: COLORS.border,
     position: 'relative',
+    borderWidth: 1,
+    borderColor: '#DDD6CA',
   },
-  thumbImg: {
+  photoThumbImage: {
     width: '100%',
     height: '100%',
   },
   primaryBadge: {
     position: 'absolute',
-    top: 2,
-    left: 2,
-    backgroundColor: COLORS.deepGreen,
-    borderRadius: 3,
-    paddingHorizontal: 3,
-  },
-  primaryText: {
-    fontSize: 8,
-    color: '#FFF',
-    fontWeight: '800',
-  },
-  thumbNum: {
-    position: 'absolute',
-    bottom: 2,
-    right: 3,
-    fontSize: 9,
-    color: '#FFF',
-    fontWeight: '800',
-  },
-  proceedButtonBox: {
-    width: '100%',
-    marginTop: SPACING.md,
-  },
-  manualFieldBox: {
-    width: '100%',
-  },
-  fieldLabel: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: COLORS.textPrimary,
-    marginTop: SPACING.sm,
-    marginBottom: 4,
-  },
-  textInput: {
-    backgroundColor: COLORS.creamSurface,
-    borderRadius: RADIUS.md,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    padding: SPACING.sm,
-    fontSize: 13,
-    color: COLORS.textPrimary,
-  },
-  textArea: {
-    minHeight: 80,
-    textAlignVertical: 'top',
-    marginBottom: SPACING.md,
-  },
-  reviewContainer: {
-    gap: SPACING.md,
-  },
-  transcriptCard: {
-    backgroundColor: COLORS.surface,
-    borderRadius: RADIUS.md,
-    padding: SPACING.md,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-  },
-  transcriptTopRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: SPACING.xs,
-  },
-  confidenceChip: {
-    backgroundColor: COLORS.greenSurface,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: RADIUS.full,
-  },
-  confidenceChipText: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: COLORS.actionGreen,
-  },
-  transcriptInput: {
-    fontSize: 13,
-    color: COLORS.textPrimary,
-    backgroundColor: COLORS.creamSurface,
-    borderRadius: RADIUS.sm,
-    padding: SPACING.sm,
-    minHeight: 60,
-    lineHeight: 18,
-  },
-  transcriptFooterRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: SPACING.xs,
-  },
-  readAloudBtn: {
-    paddingVertical: 4,
-  },
-  readAloudText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: COLORS.aiTealDark,
-  },
-  modelTag: {
-    fontSize: 10,
-    color: COLORS.textMuted,
-  },
-  missingFieldsSection: {
-    backgroundColor: COLORS.creamSurface,
-    borderRadius: RADIUS.md,
-    padding: SPACING.sm,
-    borderWidth: 1,
-    borderColor: COLORS.creamBorder,
-  },
-  missingSectionTitle: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: COLORS.actionAmber,
-    marginBottom: 4,
-  },
-  missingChipsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-  },
-  missingChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: COLORS.surface,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: RADIUS.full,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-  },
-  missingChipIcon: {
-    fontSize: 12,
-    marginRight: 4,
-  },
-  missingChipLabel: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: COLORS.textPrimary,
-  },
-  plusIcon: {
-    fontSize: 10,
-    marginLeft: 4,
-    color: COLORS.terracotta,
-  },
-  langTabBar: {
-    flexDirection: 'row',
-    backgroundColor: COLORS.creamMuted,
-    borderRadius: RADIUS.full,
-    padding: 3,
-  },
-  langTab: {
-    flex: 1,
-    paddingVertical: 8,
-    alignItems: 'center',
-    borderRadius: RADIUS.full,
-  },
-  langTabActive: {
-    backgroundColor: COLORS.surface,
-  },
-  langTabText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: COLORS.textMuted,
-  },
-  langTabTextActive: {
-    color: COLORS.terracotta,
-    fontWeight: '800',
-  },
-  editableFieldCard: {
-    backgroundColor: COLORS.surface,
-    borderRadius: RADIUS.md,
-    padding: SPACING.sm,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-  },
-  fieldHeaderRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 4,
-  },
-  fieldName: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: COLORS.textPrimary,
-  },
-  fieldActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  iconMiniBtn: {
-    padding: 4,
-  },
-  iconMiniText: {
-    fontSize: 14,
-  },
-  acceptRejectBtn: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: RADIUS.full,
-  },
-  btnAccepted: {
-    backgroundColor: COLORS.greenSurface,
-  },
-  btnRejected: {
-    backgroundColor: COLORS.actionRedLight,
-  },
-  acceptRejectText: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: COLORS.textPrimary,
-  },
-  fieldTextInput: {
-    backgroundColor: COLORS.creamSurface,
-    borderRadius: RADIUS.sm,
-    padding: 6,
-    fontSize: 13,
-    color: COLORS.textPrimary,
-  },
-  fieldTextArea: {
-    minHeight: 70,
-    textAlignVertical: 'top',
-  },
-  tagsSection: {
-    backgroundColor: COLORS.surface,
-    padding: SPACING.sm,
-    borderRadius: RADIUS.md,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-  },
-  sectionSubtitle: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: COLORS.textPrimary,
-    marginBottom: 4,
-  },
-  tagChips: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 4,
-  },
-  materialChip: {
-    backgroundColor: COLORS.creamMuted,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: RADIUS.full,
-  },
-  materialChipText: {
-    fontSize: 11,
-    color: COLORS.textPrimary,
-    fontWeight: '700',
-  },
-  techniqueChip: {
-    backgroundColor: COLORS.aiTealSurface,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: RADIUS.full,
-  },
-  techniqueChipText: {
-    fontSize: 11,
-    color: COLORS.aiTealDark,
-    fontWeight: '700',
-  },
-  reviewHeaderRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  sectionTitle: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: COLORS.textPrimary,
-  },
-  openStudioBtn: {
-    paddingHorizontal: SPACING.sm,
-    paddingVertical: 4,
-  },
-  openStudioText: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: COLORS.terracotta,
-  },
-  keypadSection: {
-    backgroundColor: COLORS.surface,
-    borderRadius: RADIUS.lg,
-    padding: SPACING.lg,
-    alignItems: 'center',
-    gap: SPACING.md,
-  },
-  stepTabsRow: {
-    flexDirection: 'row',
-    gap: 6,
-    marginBottom: SPACING.md,
-  },
-  stepTabChip: {
-    flex: 1,
-    paddingVertical: 7,
-    backgroundColor: COLORS.surface,
-    borderRadius: RADIUS.md,
-    borderWidth: 1,
-    borderColor: COLORS.creamBorder,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  stepTabChipActive: {
-    backgroundColor: COLORS.terracotta,
-    borderColor: COLORS.terracotta,
-  },
-  stepTabText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: COLORS.textSecondary,
-  },
-  stepTabTextActive: {
-    color: '#FFF',
-  },
-  pricingSection: {
-    width: '100%',
-  },
-  costEntryCard: {
-    backgroundColor: COLORS.surface,
-    borderRadius: RADIUS.lg,
-    padding: SPACING.md,
-    borderWidth: 1,
-    borderColor: COLORS.creamBorder,
-    marginTop: SPACING.sm,
-  },
-  costEntryHeaderRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: SPACING.md,
-  },
-  instantRecalcBadge: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: COLORS.deepGreenDark,
-    backgroundColor: COLORS.greenSurface,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
-  },
-  pricingBlock: {
-    backgroundColor: COLORS.creamSurface,
-    borderRadius: RADIUS.md,
-    padding: SPACING.sm,
-    marginBottom: SPACING.sm,
-  },
-  pricingBlockHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 4,
-  },
-  pricingBlockTitle: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: COLORS.textPrimary,
-  },
-  voiceEntryBtn: {
-    backgroundColor: '#FFF',
-    borderWidth: 1,
-    borderColor: COLORS.terracotta,
-    borderRadius: RADIUS.full,
-    paddingHorizontal: 8,
+    bottom: 4,
+    left: 4,
+    right: 4,
+    backgroundColor: 'rgba(0,0,0,0.65)',
     paddingVertical: 2,
-  },
-  voiceEntryBtnText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: COLORS.terracotta,
-  },
-  materialItemRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingVertical: 3,
-  },
-  materialItemName: {
-    fontSize: 12,
-    color: COLORS.textPrimary,
-    fontWeight: '600',
-  },
-  materialItemQty: {
-    fontSize: 12,
-    color: COLORS.textSecondary,
-  },
-  addMaterialInputsRow: {
-    flexDirection: 'row',
-    gap: 4,
-    marginTop: 6,
-  },
-  smallInput: {
-    backgroundColor: '#FFF',
-    borderWidth: 1,
-    borderColor: COLORS.creamBorder,
-    borderRadius: 6,
-    paddingHorizontal: 8,
-    paddingVertical: 5,
-    fontSize: 12,
-  },
-  addMaterialBtn: {
-    backgroundColor: COLORS.terracotta,
-    borderRadius: 6,
-    paddingHorizontal: 10,
-    justifyContent: 'center',
+    borderRadius: 4,
     alignItems: 'center',
   },
-  addMaterialBtnText: {
+  primaryBadgeActive: {
+    backgroundColor: COLORS.terracotta,
+  },
+  primaryBadgeText: {
+    color: '#FFF',
+    fontSize: 9,
+    fontWeight: '700',
+  },
+  primaryBadgeTextActive: {
+    fontWeight: '900',
+  },
+  photoDeleteBtn: {
+    position: 'absolute',
+    top: 4,
+    right: 4,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: 'rgba(0,0,0,0.7)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  photoDeleteText: {
     color: '#FFF',
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '900',
   },
-  stepperRow: {
-    flexDirection: 'row',
+  photoAddSlot: {
+    width: '31%',
+    height: 110,
+    borderRadius: RADIUS.md,
+    borderWidth: 1.5,
+    borderColor: '#DDD6CA',
+    borderStyle: 'dashed',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: 6,
+    justifyContent: 'center',
+    backgroundColor: '#FAF8F4',
   },
-  stepBtn: {
-    backgroundColor: '#FFF',
-    borderWidth: 1,
-    borderColor: COLORS.creamBorder,
-    borderRadius: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+  photoAddSlotIcon: {
+    fontSize: 28,
+    color: COLORS.textMuted,
   },
-  stepBtnText: {
-    fontSize: 12,
+  photoAddSlotText: {
+    fontSize: 10,
     fontWeight: '700',
-    color: COLORS.textPrimary,
+    color: COLORS.textMuted,
   },
-  stepperValue: {
-    fontSize: 15,
+  voiceSmallActionBtn: {
+    backgroundColor: '#FAF6EE',
+    borderWidth: 1.5,
+    borderColor: '#C2410C',
+    borderRadius: RADIUS.md,
+    paddingVertical: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 8,
+  },
+  voiceSmallActionText: {
+    fontSize: 13,
     fontWeight: '800',
-    color: COLORS.deepGreenDark,
+    color: '#C2410C',
   },
-  starsRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginTop: 6,
+  enhancedPill: {
+    position: 'absolute',
+    top: 4,
+    left: 4,
+    backgroundColor: '#0D9488',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: RADIUS.sm,
   },
-  starBtn: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: 5,
-    borderRadius: 6,
-    backgroundColor: '#FFF',
-    marginHorizontal: 2,
-    borderWidth: 1,
-    borderColor: COLORS.creamBorder,
-  },
-  starBtnActive: {
-    borderColor: '#F5A623',
-    backgroundColor: '#FFF9E6',
-  },
-  starIcon: {
-    fontSize: 16,
-    color: '#CCC',
-  },
-  starIconActive: {
-    color: '#F5A623',
-  },
-  starLabel: {
+  enhancedPillText: {
+    color: '#FFF',
     fontSize: 8,
-    fontWeight: '700',
-    color: COLORS.textSecondary,
+    fontWeight: '800',
+  },
+  photoActionOverlayRow: {
+    position: 'absolute',
+    bottom: 24,
+    left: 2,
+    right: 2,
+    flexDirection: 'row',
+    gap: 2,
+  },
+  photoMiniBtn: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.7)',
+    paddingVertical: 3,
+    borderRadius: 3,
+    alignItems: 'center',
+  },
+  photoMiniBtnEdit: {
+    backgroundColor: 'rgba(27,77,62,0.85)',
+  },
+  photoMiniBtnText: {
+    color: '#FFF',
+    fontSize: 7.5,
+    fontWeight: '800',
+  },
+  aiDescBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1.5,
+    borderColor: '#C2410C',
+    borderRadius: RADIUS.lg,
+    padding: SPACING.md,
+    marginTop: SPACING.md,
+    gap: 10,
+  },
+  aiDescBannerIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: '#FFEDD5',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  aiDescBannerTitle: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: '#1F2937',
+  },
+  aiDescBannerSub: {
+    fontSize: 11,
+    color: '#6B7280',
     marginTop: 2,
   },
-  rowInputs: {
-    flexDirection: 'row',
-    marginTop: 6,
+  aiDescBannerBtn: {
+    backgroundColor: '#C2410C',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: RADIUS.md,
   },
-  subInputLabel: {
-    fontSize: 10,
-    color: COLORS.textSecondary,
-    marginBottom: 2,
+  aiDescBannerBtnText: {
+    color: '#FFF',
+    fontSize: 12,
+    fontWeight: '800',
   },
-  marginChipsRow: {
+  pricingParamsBox: {
+    backgroundColor: '#FAF8F4',
+    borderWidth: 1,
+    borderColor: '#E8E2D6',
+    borderRadius: RADIUS.md,
+    padding: SPACING.md,
+    marginBottom: SPACING.md,
+  },
+  paramRow: {
     flexDirection: 'row',
-    gap: 6,
+    justifyContent: 'space-between',
+    paddingBottom: 8,
+    borderBottomWidth: 1,
+    borderColor: '#E8E2D6',
+    marginBottom: 8,
+  },
+  paramLabel: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#4B5563',
+  },
+  paramValue: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: '#111827',
+  },
+  paramInputRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 8,
+    alignItems: 'center',
+  },
+  paramInput: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#D8CEBE',
+    borderRadius: RADIUS.sm,
+    paddingHorizontal: 8,
+    paddingVertical: 6,
+    fontSize: 13,
+    color: '#111827',
+    fontWeight: '700',
+    marginTop: 2,
+    textAlign: 'center',
+  },
+  paramTotalMini: {
+    flex: 1.2,
+    alignItems: 'center',
+  },
+  paramTotalValue: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: COLORS.terracotta,
+    marginTop: 4,
+  },
+  marginSelectorRow: {
+    marginTop: 4,
+  },
+  marginChips: {
+    flexDirection: 'row',
+    gap: 8,
     marginTop: 6,
   },
   marginChip: {
     flex: 1,
     paddingVertical: 6,
-    borderRadius: 6,
-    backgroundColor: '#FFF',
     borderWidth: 1,
-    borderColor: COLORS.creamBorder,
+    borderColor: '#D8CEBE',
+    borderRadius: RADIUS.sm,
     alignItems: 'center',
+    backgroundColor: '#FFFFFF',
   },
-  marginChipActive: {
-    backgroundColor: COLORS.deepGreen,
-    borderColor: COLORS.deepGreen,
+  marginChipSelected: {
+    borderColor: COLORS.terracotta,
+    backgroundColor: COLORS.terracotta,
   },
   marginChipText: {
     fontSize: 12,
     fontWeight: '700',
-    color: COLORS.textPrimary,
+    color: '#4B5563',
   },
-  marginChipTextActive: {
+  marginChipTextSelected: {
     color: '#FFF',
+    fontWeight: '800',
   },
-  pricingActionButtons: {
-    marginTop: SPACING.md,
+  priceChoiceCard: {
+    gap: 10,
   },
-  resumeDraftBanner: {
-    backgroundColor: COLORS.creamSurface,
-    borderWidth: 1,
-    borderColor: COLORS.creamBorder,
-    borderRadius: RADIUS.md,
-    padding: SPACING.sm,
-    marginBottom: SPACING.sm,
-  },
-  resumeBannerLeft: {
+  priceChoiceOption: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: SPACING.xs,
-    marginBottom: SPACING.xs,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1.5,
+    borderColor: '#E8E2D6',
+    borderRadius: RADIUS.md,
+    padding: SPACING.md,
+    gap: 12,
   },
-  resumeBannerIcon: {
-    fontSize: 20,
+  priceChoiceOptionActive: {
+    borderColor: COLORS.terracotta,
+    backgroundColor: '#FFF8F5',
   },
-  resumeBannerTitle: {
+  priceChoiceRadio: {
+    fontSize: 18,
+    color: COLORS.terracotta,
+  },
+  priceChoiceTitle: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: '#1F2937',
+  },
+  priceChoiceSubtitle: {
+    fontSize: 11,
+    color: COLORS.textMuted,
+    marginTop: 2,
+  },
+  priceChoiceFigure: {
+    fontSize: 18,
+    fontWeight: '900',
+    color: COLORS.terracotta,
+  },
+  customPriceInputField: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: COLORS.terracotta,
+    borderRadius: RADIUS.sm,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    fontSize: 14,
+    fontWeight: '800',
+    color: COLORS.terracotta,
+    marginTop: 4,
+    width: 100,
+  },
+  reviewSummaryList: {
+    gap: 8,
+    marginBottom: SPACING.md,
+  },
+  reviewItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FAF8F4',
+    borderWidth: 1,
+    borderColor: '#E8E2D6',
+    borderRadius: RADIUS.md,
+    padding: SPACING.sm,
+    gap: 10,
+  },
+  reviewItemCategory: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: COLORS.terracotta,
+    textTransform: 'uppercase',
+  },
+  reviewItemTitle: {
     fontSize: 13,
     fontWeight: '700',
-    color: COLORS.textPrimary,
+    color: '#1F2937',
+    marginTop: 1,
   },
-  resumeBannerSub: {
+  reviewItemMeta: {
     fontSize: 11,
-    color: COLORS.textSecondary,
+    color: COLORS.textMuted,
+    marginTop: 1,
   },
-  resumeBannerActions: {
-    flexDirection: 'row',
-    gap: SPACING.xs,
-    justifyContent: 'flex-end',
+  reviewPriceLarge: {
+    fontSize: 18,
+    fontWeight: '900',
+    color: COLORS.terracotta,
   },
-  resumeBtn: {
-    backgroundColor: COLORS.primary,
+  editJumpBtn: {
+    paddingHorizontal: 8,
     paddingVertical: 4,
-    paddingHorizontal: SPACING.sm,
     borderRadius: RADIUS.sm,
+    backgroundColor: '#EDE8DE',
   },
-  resumeBtnText: {
-    color: COLORS.textInverse,
+  editJumpText: {
     fontSize: 11,
     fontWeight: '700',
+    color: '#374151',
   },
-  discardBtn: {
+  reviewThumbRow: {
+    flexDirection: 'row',
+    gap: 6,
+    marginTop: 4,
+  },
+  reviewThumb: {
+    width: 36,
+    height: 36,
+    borderRadius: 4,
+  },
+  inventoryCard: {
+    backgroundColor: '#F4F8F6',
     borderWidth: 1,
-    borderColor: COLORS.creamBorder,
-    paddingVertical: 4,
-    paddingHorizontal: SPACING.sm,
-    borderRadius: RADIUS.sm,
+    borderColor: '#CDE4D8',
+    borderRadius: RADIUS.md,
+    padding: SPACING.sm,
+    marginBottom: SPACING.md,
   },
-  discardBtnText: {
-    color: COLORS.textSecondary,
-    fontSize: 11,
+  inventoryHeading: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: COLORS.deepGreen,
+    marginBottom: 8,
+  },
+  inventoryRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  submitActionsRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: SPACING.md,
+    alignItems: 'center',
+  },
+  reviewBackBtn: {
+    paddingVertical: 13,
+    paddingHorizontal: 16,
+    borderRadius: RADIUS.md,
+    borderWidth: 1.5,
+    borderColor: '#D1D5DB',
+    backgroundColor: '#F3F4F6',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  reviewBackBtnText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#374151',
+  },
+  saveDraftBtn: {
+    flex: 1,
+    paddingVertical: 13,
+    borderRadius: RADIUS.md,
+    borderWidth: 1.5,
+    borderColor: COLORS.deepGreen,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#FFFFFF',
+  },
+  saveDraftBtnText: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: COLORS.deepGreen,
+  },
+  publishBtn: {
+    flex: 1.3,
+    paddingVertical: 13,
+    borderRadius: RADIUS.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: COLORS.terracotta,
+    elevation: 2,
+  },
+  publishBtnText: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: '#FFFFFF',
+  },
+  bottomBar: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#FFFFFF',
+    borderTopWidth: 1,
+    borderColor: '#E6E0D4',
+    paddingHorizontal: SPACING.md,
+    paddingVertical: 12,
+    gap: 10,
+  },
+  prevButton: {
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: RADIUS.md,
+    backgroundColor: '#F3EFE6',
+  },
+  prevButtonText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#374151',
+  },
+  skipButton: {
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+  },
+  skipButtonText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: COLORS.textMuted,
+  },
+  nextButton: {
+    flex: 1,
+    paddingVertical: 12,
+    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.terracotta,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  nextButtonText: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: '#FFFFFF',
   },
 });

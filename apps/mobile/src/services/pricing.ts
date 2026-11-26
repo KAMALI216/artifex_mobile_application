@@ -241,3 +241,59 @@ export function getOfflineMarketComparables(categorySlug: string): {
 
   return defaults;
 }
+
+export interface CostPlusRecalculationInput {
+  materials: MaterialRow[];
+  labourHours: number;
+  labourRateHr: number;
+  skillLevel?: number;
+  packagingCost: number;
+  deliveryCost?: number;
+  profitMarginPct: number; // e.g. 25 for 25%
+}
+
+export interface CostPlusRecalculationResult {
+  materialsCost: number;
+  labourCost: number;
+  productionCost: number;
+  packagingDeliveryCost: number;
+  baseCost: number;
+  marginAmount: number;
+  profitMarginPct: number;
+  suggestedSellingPrice: number;
+}
+
+/**
+ * Direct Cost-Plus Recalculation Formula:
+ * Material Cost = Sum(qty × rate)
+ * Labour Cost = hours × rate (× skill multiplier)
+ * Production Cost = Material Cost + Labour Cost
+ * Packaging & Delivery = packaging + delivery
+ * Base Cost = Production Cost + Packaging & Delivery
+ * Suggested Selling Price = Base Cost × (1 + Profit Margin)
+ */
+export function calculateCostPlusRecalculation(params: CostPlusRecalculationInput): CostPlusRecalculationResult {
+  const materialsCost = Math.round(
+    params.materials.reduce((sum, m) => sum + (Number(m.qty) || 0) * (Number(m.unitCost) || 0), 0) * 100
+  ) / 100;
+  const multiplier = params.skillLevel ? (SKILL_MULTIPLIERS[params.skillLevel] ?? 1.0) : 1.0;
+  const labourCost = Math.round((Number(params.labourHours) || 0) * (Number(params.labourRateHr) || 0) * multiplier * 100) / 100;
+  const productionCost = Math.round((materialsCost + labourCost) * 100) / 100;
+  const packagingDeliveryCost = Math.round(((Number(params.packagingCost) || 0) + (Number(params.deliveryCost) || 0)) * 100) / 100;
+  const baseCost = Math.round((productionCost + packagingDeliveryCost) * 100) / 100;
+  const marginPct = Math.max(0, Number(params.profitMarginPct) || 0);
+  const suggestedSellingPrice = Math.round(baseCost * (1 + marginPct / 100));
+  const marginAmount = Math.round((suggestedSellingPrice - baseCost) * 100) / 100;
+
+  return {
+    materialsCost,
+    labourCost,
+    productionCost,
+    packagingDeliveryCost,
+    baseCost,
+    marginAmount,
+    profitMarginPct: marginPct,
+    suggestedSellingPrice,
+  };
+}
+

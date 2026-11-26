@@ -20,12 +20,82 @@ import { Button } from '@/components/Button';
 import { ProgressSteps } from '@/components/ProgressSteps';
 import { SpeakScreenButton } from '@/components/SpeakScreenButton';
 import { Toast } from '@/components/Toast';
+import { ArtifexLogo } from '@/components/ArtifexLogo';
+import Svg, { Path, Circle, Line } from 'react-native-svg';
+
+function PasswordVisibilityIcon({ visible, color = COLORS.textSecondary }: { visible: boolean; color?: string }) {
+  if (visible) {
+    return (
+      <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+        <Path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+        <Circle cx="12" cy="12" r="3" />
+      </Svg>
+    );
+  }
+  return (
+    <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+      <Line x1="1" y1="1" x2="23" y2="23" />
+    </Svg>
+  );
+}
+
+interface PasswordStrength {
+  score: number; // 0..4
+  label: string;
+  color: string;
+  hasMinLength: boolean;
+  hasUpper: boolean;
+  hasLower: boolean;
+  hasNumber: boolean;
+  hasSpecial: boolean;
+}
+
+function evaluatePasswordStrength(pwd: string, lang = 'en'): PasswordStrength {
+  const hasMinLength = pwd.length >= 8;
+  const hasUpper = /[A-Z]/.test(pwd);
+  const hasLower = /[a-z]/.test(pwd);
+  const hasNumber = /[0-9]/.test(pwd);
+  const hasSpecial = /[^A-Za-z0-9]/.test(pwd);
+
+  let score = 0;
+  if (pwd.length >= 6) score += 1;
+  if (hasMinLength) score += 1;
+  if (hasUpper && hasLower) score += 1;
+  if (hasNumber) score += 1;
+  if (hasSpecial) score += 1;
+
+  let label = 'Weak';
+  let color = '#D32F2F'; // Red
+  if (score >= 4) {
+    label = lang === 'ta' ? 'வலிமையானது (Strong)' : lang === 'hi' ? 'मजबूत (Strong)' : 'Strong';
+    color = '#2E7D32'; // Green
+  } else if (score >= 2) {
+    label = lang === 'ta' ? 'நடுத்தரமானது (Medium)' : lang === 'hi' ? 'मध्यम (Medium)' : 'Medium';
+    color = '#ED6C02'; // Orange
+  } else {
+    label = lang === 'ta' ? 'பலவீனமானது (Weak)' : lang === 'hi' ? 'कमजोर (Weak)' : 'Weak';
+    color = '#D32F2F'; // Red
+  }
+
+  return {
+    score,
+    label,
+    color,
+    hasMinLength,
+    hasUpper,
+    hasLower,
+    hasNumber,
+    hasSpecial,
+  };
+}
 
 export default function LoginScreen() {
   const { t } = useTranslation(['auth', 'common']);
   const selectedLanguage = useAuthStore((state) => state.selectedLanguage) || 'en';
   const storedRole = useAuthStore((state) => state.role) || 'artisan';
   const setSession = useAuthStore((state) => state.setSession);
+  const loginAsGuest = useAuthStore((state) => state.loginAsGuest);
   const signInWithEmail = useAuthStore((state) => state.signInWithEmail);
   const signUpWithEmail = useAuthStore((state) => state.signUpWithEmail);
   const signInWithGoogle = useAuthStore((state) => state.signInWithGoogle);
@@ -54,6 +124,11 @@ export default function LoginScreen() {
   const [loading, setLoading] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
+  // Dynamic Password Evaluation
+  const passwordStrength = evaluatePasswordStrength(password, selectedLanguage);
+  const passwordsMatch = confirmPassword.length > 0 && password === confirmPassword;
+  const passwordsMismatch = confirmPassword.length > 0 && password !== confirmPassword;
+
   // Accessible narration
   const screenSpeechText =
     selectedLanguage === 'ta'
@@ -61,12 +136,12 @@ export default function LoginScreen() {
         ? 'மின்னஞ்சல் மற்றும் கடவுச்சொல் மூலம் உள்நுழையவும் அல்லது கூகுள் மூலம் தொடரவும். அல்லது புதிய கணக்கை உருவாக்கவும்.'
         : 'புதிய கணக்கை உருவாக்க உங்கள் பெயர், மின்னஞ்சல் மற்றும் கடவுச்சொல்லை உள்ளிடவும்.'
       : selectedLanguage === 'hi'
-      ? authTab === 'signin'
-        ? 'अपने ईमेल और पासवर्ड से लॉगिन करें या गूगल से जारी रखें। आप नया खाता भी बना सकते हैं।'
-        : 'नया खाता बनाने के लिए अपना नाम, ईमेल और सुरक्षित पासवर्ड दर्ज करें।'
-      : authTab === 'signin'
-      ? 'Sign in with your email and password, or continue with Google. You can also create a new account.'
-      : 'Create a new account by entering your full name, email address, and a secure password.';
+        ? authTab === 'signin'
+          ? 'अपने ईमेल और पासवर्ड से लॉगिन करें या गूगल से जारी रखें। आप नया खाता भी बना सकते हैं।'
+          : 'नया खाता बनाने के लिए अपना नाम, ईमेल और सुरक्षित पासवर्ड दर्ज करें।'
+        : authTab === 'signin'
+          ? 'Sign in with your email and password, or continue with Google. You can also create a new account.'
+          : 'Create a new account by entering your full name, email address, and a secure password.';
 
   // Quick helper to append @gmail.com if not already present
   const handleAppendGmail = () => {
@@ -101,7 +176,18 @@ export default function LoginScreen() {
 
     if (res.success) {
       speechService.triggerHaptic('success');
-      router.push('/(auth)/consent');
+      const activeProfile = useAuthStore.getState().profile;
+      if (activeProfile?.onboarding_done) {
+        // Returning user with completed profile: proceed straight to dashboard
+        if (activeProfile.role === 'buyer') {
+          router.replace('/(buyer)');
+        } else {
+          router.replace('/(artisan)');
+        }
+      } else {
+        // First-time signup / login: collect profile details
+        router.push('/(auth)/consent');
+      }
     } else {
       speechService.triggerHaptic('warning');
       const errAlert = res.error || t('invalidCredentials', { ns: 'auth' });
@@ -120,8 +206,8 @@ export default function LoginScreen() {
         selectedLanguage === 'ta'
           ? 'முழு பெயரை உள்ளிடவும்.'
           : selectedLanguage === 'hi'
-          ? 'कृपया अपना पूरा नाम दर्ज करें।'
-          : 'Please enter your full name.';
+            ? 'कृपया अपना पूरा नाम दर्ज करें।'
+            : 'Please enter your full name.';
       Alert.alert(t('error', { ns: 'common' }), nameAlert);
       return;
     }
@@ -129,8 +215,15 @@ export default function LoginScreen() {
       Alert.alert(t('error', { ns: 'common' }), t('enterValidEmail', { ns: 'auth' }));
       return;
     }
-    if (password.length < 6) {
-      Alert.alert(t('error', { ns: 'common' }), t('passwordRequirements', { ns: 'auth' }));
+    if (password.length < 8) {
+      Alert.alert(
+        t('error', { ns: 'common' }),
+        selectedLanguage === 'ta'
+          ? 'கடவுச்சொல் குறைந்தது 8 எழுத்துக்கள் கொண்டிருக்க வேண்டும்.'
+          : selectedLanguage === 'hi'
+            ? 'पासवर्ड में कम से कम 8 अक्षर होने चाहिए।'
+            : 'Password must be at least 8 characters long.'
+      );
       return;
     }
     if (password !== confirmPassword) {
@@ -155,8 +248,8 @@ export default function LoginScreen() {
           selectedLanguage === 'ta'
             ? 'சரிபார்ப்பு மின்னஞ்சல் அனுப்பப்பட்டது! உங்கள் மின்னஞ்சலை சரிபார்த்து உள்நுழையவும்.'
             : selectedLanguage === 'hi'
-            ? 'सत्यापन लिंक आपके ईमेल पर भेजा गया है! कृपया पुष्टि करके लॉगिन करें।'
-            : 'Verification link sent! Please check your email to confirm and sign in.';
+              ? 'सत्यापन लिंक आपके ईमेल पर भेजा गया है! कृपया पुष्टि करके लॉगिन करें।'
+              : 'Verification link sent! Please check your email to confirm and sign in.';
         setToastMessage(confirmMsg);
         setAuthTab('signin');
       } else {
@@ -182,8 +275,8 @@ export default function LoginScreen() {
         selectedLanguage === 'ta'
           ? 'கூகுள் உள்நுழைவு தொடங்குகிறது...'
           : selectedLanguage === 'hi'
-          ? 'गूगल लॉगिन शुरू हो रहा है...'
-          : 'Connecting to Google authentication...'
+            ? 'गूगल लॉगिन शुरू हो रहा है...'
+            : 'Connecting to Google authentication...'
       );
     } else {
       // In dev/emulator without full web browser OAuth redirect, offer seamless fallback
@@ -191,8 +284,8 @@ export default function LoginScreen() {
         selectedLanguage === 'ta'
           ? 'கூகுள் உள்நுழைவு கிடைக்கவில்லை. மின்னஞ்சல் அல்லது டெமோ பயன்முறையைப் பயன்படுத்தவும்.'
           : selectedLanguage === 'hi'
-          ? 'गूगल लॉगिन उपलब्ध नहीं है। कृपया ईमेल या त्वरित डेमो का उपयोग करें।'
-          : 'Google OAuth unavailable in current test environment. Please use email or Quick Demo.';
+            ? 'गूगल लॉगिन उपलब्ध नहीं है। कृपया ईमेल या त्वरित डेमो का उपयोग करें।'
+            : 'Google OAuth unavailable in current test environment. Please use email or Quick Demo.';
       Alert.alert('Google Sign-In', notice);
     }
   };
@@ -206,14 +299,14 @@ export default function LoginScreen() {
         selectedLanguage === 'ta'
           ? 'மின்னஞ்சலை உள்ளிடவும்'
           : selectedLanguage === 'hi'
-          ? 'ईमेल दर्ज करें'
-          : 'Enter Email';
+            ? 'ईमेल दर्ज करें'
+            : 'Enter Email';
       const promptMsg =
         selectedLanguage === 'ta'
           ? 'கடவுச்சொல் மீட்டமைப்பு இணைப்பைப் பெற உங்கள் மின்னஞ்சல் முகவரியை உள்ளிடவும்.'
           : selectedLanguage === 'hi'
-          ? 'पासवर्ड रीसेट लिंक प्राप्त करने के लिए कृपया अपना ईमेल पता भरें।'
-          : 'Please enter your email address to receive password reset instructions.';
+            ? 'पासवर्ड रीसेट लिंक प्राप्त करने के लिए कृपया अपना ईमेल पता भरें।'
+            : 'Please enter your email address to receive password reset instructions.';
       Alert.alert(promptTitle, promptMsg);
       return;
     }
@@ -244,14 +337,14 @@ export default function LoginScreen() {
           selectedLanguage === 'ta'
             ? 'தவறான எண்'
             : selectedLanguage === 'hi'
-            ? 'अमान्य फ़ोन नंबर'
-            : 'Invalid Phone Number';
+              ? 'अमान्य फ़ोन नंबर'
+              : 'Invalid Phone Number';
         const phoneMsg =
           selectedLanguage === 'ta'
             ? '10 இலக்க எண்ணை உள்ளிடவும்.'
             : selectedLanguage === 'hi'
-            ? 'कृपया 10 अंकों का मोबाइल नंबर दर्ज करें।'
-            : 'Please enter a valid 10-digit mobile number.';
+              ? 'कृपया 10 अंकों का मोबाइल नंबर दर्ज करें।'
+              : 'Please enter a valid 10-digit mobile number.';
         Alert.alert(phoneTitle, phoneMsg);
         setLoading(false);
         return;
@@ -264,8 +357,8 @@ export default function LoginScreen() {
         selectedLanguage === 'ta'
           ? 'கடவுச்சொல் அனுப்பப்பட்டது • குறியீடு: 123456'
           : selectedLanguage === 'hi'
-          ? 'ओटीपी भेजा गया • डेमो कोड: 123456'
-          : 'OTP sent • Demo code: 123456';
+            ? 'ओटीपी भेजा गया • डेमो कोड: 123456'
+            : 'OTP sent • Demo code: 123456';
       setOtpSent(true);
       setToastMessage(sentMsg);
       speechService.speak(sentMsg, selectedLanguage);
@@ -274,8 +367,8 @@ export default function LoginScreen() {
         selectedLanguage === 'ta'
           ? 'டெமோ பயன்முறை • குறியீடு: 123456'
           : selectedLanguage === 'hi'
-          ? 'डेमो सत्यापन सक्रिय • कोड: 123456'
-          : 'Demo verification active • Code: 123456';
+            ? 'डेमो सत्यापन सक्रिय • कोड: 123456'
+            : 'Demo verification active • Code: 123456';
       setOtpSent(true);
       setToastMessage(demoActive);
     } finally {
@@ -331,50 +424,31 @@ export default function LoginScreen() {
         selectedLanguage === 'ta'
           ? 'சரிபார்ப்பு பிழை'
           : selectedLanguage === 'hi'
-          ? 'सत्यापन त्रुटि'
-          : 'Verification Error';
+            ? 'सत्यापन त्रुटि'
+            : 'Verification Error';
       const errMsg =
         selectedLanguage === 'ta'
           ? 'OTP தவறானது. தயவுசெய்து 123456 ஐப் பயன்படுத்தவும்.'
           : selectedLanguage === 'hi'
-          ? 'ओटीपी गलत है। कृपया 123456 का प्रयास करें।'
-          : 'Invalid OTP. Please use demo code 123456.';
+            ? 'ओटीपी गलत है। कृपया 123456 का प्रयास करें।'
+            : 'Invalid OTP. Please use demo code 123456.';
       Alert.alert(errTitle, errMsg);
     } finally {
       setLoading(false);
     }
   };
 
-  // 6. Instant One-Tap Demo Bypass
-  const handleQuickDemo = (role: UserRole) => {
+  // 6. Safe Guest Demo Mode (Read-only guest session without mutating DB)
+  const handleDemoMaker = () => {
     speechService.triggerHaptic('success');
-    const isArtisan = role === 'artisan';
-    const demoSession = {
-      user: {
-        id: isArtisan ? 'demo-artisan-001' : 'demo-buyer-001',
-        email: isArtisan ? 'artisan@artifex.in' : 'buyer@artifex.in',
-        phone: '+919876543210',
-        user_metadata: { role },
-      },
-      access_token: 'demo_jwt_token',
-    };
+    loginAsGuest('artisan');
+    router.replace('/(artisan)');
+  };
 
-    setSession(demoSession, {
-      id: demoSession.user.id,
-      role,
-      full_name: isArtisan
-        ? selectedLanguage === 'ta'
-          ? 'செல்வம் (Selvam)'
-          : selectedLanguage === 'hi'
-          ? 'रामेश्वर कुमार (Rameshwar Kumar)'
-          : 'Rameshwar Kumar'
-        : 'Crafts International (B2B)',
-      phone: '+919876543210',
-      preferred_language: selectedLanguage,
-      onboarding_done: false,
-      analytics_opt_out: false,
-    });
-    router.push('/(auth)/consent');
+  const handleDemoBuyer = () => {
+    speechService.triggerHaptic('success');
+    loginAsGuest('buyer');
+    router.replace('/(buyer)');
   };
 
   return (
@@ -391,43 +465,37 @@ export default function LoginScreen() {
 
       {/* Brand & Cultural Emblem Header */}
       <View style={styles.brandSection}>
-        <View style={styles.emblemCircle}>
-          <Text style={styles.emblemIcon}>🏺</Text>
-        </View>
+        <ArtifexLogo size="md" variant="full" showSubtitle={false} style={{ marginBottom: 12 }} />
         <Text style={styles.badgeText}>🌿 ARTIFEX • HERITAGE CRAFT COMMERCE</Text>
         <Text style={styles.title}>
           {isPhoneMode
-            ? t('enterPhone', { ns: 'auth' })
+            ? t('signInUsingMobile', { ns: 'auth' })
             : authTab === 'signin'
-            ? selectedLanguage === 'ta'
-              ? 'மீண்டும் வருக'
-              : selectedLanguage === 'hi'
-              ? 'पुनः स्वागत है'
-              : 'Welcome Back'
-            : selectedLanguage === 'ta'
-            ? 'கைவினை குடும்பத்தில் இணையுங்கள்'
-            : selectedLanguage === 'hi'
-            ? 'कारीगर परिवार से जुड़ें'
-            : 'Join Artifex Craft Guild'}
+              ? t('signInUsingEmail', { ns: 'auth' })
+              : selectedLanguage === 'ta'
+                ? 'கைவினை குடும்பத்தில் இணையுங்கள்'
+                : selectedLanguage === 'hi'
+                  ? 'कारीगर परिवार से जुड़ें'
+                  : 'Join Artifex Craft Guild'}
         </Text>
         <Text style={styles.subtitle}>
           {isPhoneMode
             ? selectedLanguage === 'ta'
               ? 'உங்கள் கைபேசிக்கு 6 இலக்க OTP குறியீடு அனுப்பப்படும்'
               : selectedLanguage === 'hi'
-              ? 'हम आपके मोबाइल पर 6 अंकों का ओटीपी कोड भेजेंगे'
-              : 'We will send a 6-digit verification code to your phone'
+                ? 'हम आपके मोबाइल पर 6 अंकों का ओटीपी कोड भेजेंगे'
+                : 'We will send a 6-digit verification code to your phone'
             : authTab === 'signin'
-            ? selectedLanguage === 'ta'
-              ? 'தொடர உங்கள் மின்னஞ்சல் அல்லது கூகுள் கணக்கு மூலம் உள்நுழையவும்'
-              : selectedLanguage === 'hi'
-              ? 'जारी रखने के लिए अपने ईमेल या गूगल खाते से प्रवेश करें'
-              : 'Sign in with your email or Google account to access your crafts'
-            : selectedLanguage === 'ta'
-            ? 'நேரடி சந்தை மற்றும் நியாயமான விலையைப் பெற உங்கள் கணக்கை உருவாக்கவும்'
-            : selectedLanguage === 'hi'
-            ? 'पारंपरिक कला के सच्चे मूल्य और सीधे व्यापार के लिए खाता बनाएं'
-            : 'Create an account to preserve heritage and trade directly'}
+              ? selectedLanguage === 'ta'
+                ? 'தொடர உங்கள் மின்னஞ்சல் மற்றும் கடவுச்சொல் மூலம் உள்நுழையவும்'
+                : selectedLanguage === 'hi'
+                  ? 'जारी रखने के लिए अपने ईमेल और पासवर्ड से लॉगिन करें'
+                  : 'Sign in with your email and password to access your crafts'
+              : selectedLanguage === 'ta'
+                ? 'நேரடி சந்தை மற்றும் நியாயமான விலையைப் பெற உங்கள் கணக்கை உருவாக்கவும்'
+                : selectedLanguage === 'hi'
+                  ? 'पारंपरिक कला के सच्चे मूल्य और सीधे व्यापार के लिए खाता बनाएं'
+                  : 'Create an account to preserve heritage and trade directly'}
         </Text>
       </View>
 
@@ -479,20 +547,20 @@ export default function LoginScreen() {
         {isPhoneMode ? (
           /* Phone Number + OTP Mode */
           <View>
-            <Text style={styles.inputLabel}>{t('phoneLabel', { ns: 'auth' })}</Text>
+            <Text style={styles.inputLabel}>{t('mobileNumberLabel', { ns: 'auth' })}</Text>
             <View style={styles.phoneInputRow}>
               <View style={styles.countryCodeBadge}>
                 <Text style={styles.countryCodeText}>🇮🇳 +91</Text>
               </View>
               <TextInput
                 style={styles.phoneInput}
-                placeholder={t('phonePlaceholder', { ns: 'auth' })}
+                placeholder={t('enterMobileNumber', { ns: 'auth' })}
                 placeholderTextColor={COLORS.textMuted}
                 keyboardType="phone-pad"
                 maxLength={10}
                 value={phone}
                 onChangeText={setPhone}
-                accessibilityLabel="Phone Number Input"
+                accessibilityLabel="Mobile Number Input"
               />
             </View>
 
@@ -541,7 +609,7 @@ export default function LoginScreen() {
             <View style={styles.fieldGroup}>
               <View style={styles.fieldHeader}>
                 <Text style={styles.inputLabel}>
-                  ✉️ {t('emailOrGmail', { ns: 'auth' })}
+                  ✉️ {t('emailIdLabel', { ns: 'auth' })}
                 </Text>
                 <TouchableOpacity
                   style={styles.shortcutChip}
@@ -553,14 +621,14 @@ export default function LoginScreen() {
               </View>
               <TextInput
                 style={styles.textInput}
-                placeholder={t('emailPlaceholder', { ns: 'auth' })}
+                placeholder={t('enterEmailAddress', { ns: 'auth' })}
                 placeholderTextColor={COLORS.textMuted}
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoCorrect={false}
                 value={email}
                 onChangeText={setEmail}
-                accessibilityLabel="Email or Gmail address"
+                accessibilityLabel="Email ID input"
               />
             </View>
 
@@ -593,7 +661,7 @@ export default function LoginScreen() {
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                   accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
                 >
-                  <Text style={styles.eyeIconText}>{showPassword ? '👁️' : '🙈'}</Text>
+                  <PasswordVisibilityIcon visible={showPassword} />
                 </TouchableOpacity>
               </View>
             </View>
@@ -621,8 +689,8 @@ export default function LoginScreen() {
                   selectedLanguage === 'ta'
                     ? 'செல்வம் குமார்'
                     : selectedLanguage === 'hi'
-                    ? 'रामेश्वर कुमार'
-                    : 'Rameshwar Kumar'
+                      ? 'रामेश्वर कुमार'
+                      : 'Rameshwar Kumar'
                 }
                 placeholderTextColor={COLORS.textMuted}
                 value={fullName}
@@ -728,10 +796,54 @@ export default function LoginScreen() {
                   style={styles.eyeIconBtn}
                   onPress={() => setShowPassword(!showPassword)}
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                  accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
                 >
-                  <Text style={styles.eyeIconText}>{showPassword ? '👁️' : '🙈'}</Text>
+                  <PasswordVisibilityIcon visible={showPassword} />
                 </TouchableOpacity>
               </View>
+
+              {/* Password Strength Meter & Checklist */}
+              {password.length > 0 && (
+                <View style={styles.strengthContainer}>
+                  <View style={styles.strengthHeader}>
+                    <Text style={styles.strengthLabel}>
+                      {selectedLanguage === 'ta'
+                        ? 'கடவுச்சொல் வலிமை:'
+                        : selectedLanguage === 'hi'
+                          ? 'पासवर्ड शक्ति:'
+                          : 'Password Strength:'}
+                    </Text>
+                    <Text style={[styles.strengthValue, { color: passwordStrength.color }]}>
+                      {passwordStrength.label}
+                    </Text>
+                  </View>
+                  <View style={styles.strengthTrack}>
+                    <View
+                      style={[
+                        styles.strengthBar,
+                        {
+                          width: `${Math.min(100, Math.max(20, passwordStrength.score * 20))}%`,
+                          backgroundColor: passwordStrength.color,
+                        },
+                      ]}
+                    />
+                  </View>
+                  <View style={styles.checklist}>
+                    <Text style={[styles.checklistItem, passwordStrength.hasMinLength && styles.checklistPass]}>
+                      {passwordStrength.hasMinLength ? '✓' : '○'} {selectedLanguage === 'ta' ? 'குறைந்தது 8 எழுத்துக்கள்' : selectedLanguage === 'hi' ? 'कम से कम 8 अक्षर' : 'At least 8 characters'}
+                    </Text>
+                    <Text style={[styles.checklistItem, passwordStrength.hasUpper && passwordStrength.hasLower && styles.checklistPass]}>
+                      {passwordStrength.hasUpper && passwordStrength.hasLower ? '✓' : '○'} {selectedLanguage === 'ta' ? 'பெரிய மற்றும் சிறிய எழுத்துக்கள் (A-Z, a-z)' : selectedLanguage === 'hi' ? 'बड़े और छोटे अक्षर (A-Z, a-z)' : 'Upper & lowercase letters (A-Z, a-z)'}
+                    </Text>
+                    <Text style={[styles.checklistItem, passwordStrength.hasNumber && styles.checklistPass]}>
+                      {passwordStrength.hasNumber ? '✓' : '○'} {selectedLanguage === 'ta' ? 'குறைந்தது ஒரு எண் (0-9)' : selectedLanguage === 'hi' ? 'कम से कम एक संख्या (0-9)' : 'At least one number (0-9)'}
+                    </Text>
+                    <Text style={[styles.checklistItem, passwordStrength.hasSpecial && styles.checklistPass]}>
+                      {passwordStrength.hasSpecial ? '✓' : '○'} {selectedLanguage === 'ta' ? 'சிறப்பு குறியீடு (!@#$%^&*)' : selectedLanguage === 'hi' ? 'विशेष वर्ण (!@#$%^&*)' : 'Special character (!@#$%^&*)'}
+                    </Text>
+                  </View>
+                </View>
+              )}
             </View>
 
             {/* Confirm Password */}
@@ -754,10 +866,23 @@ export default function LoginScreen() {
                   style={styles.eyeIconBtn}
                   onPress={() => setShowConfirmPassword(!showConfirmPassword)}
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                  accessibilityLabel={showConfirmPassword ? 'Hide password' : 'Show password'}
                 >
-                  <Text style={styles.eyeIconText}>{showConfirmPassword ? '👁️' : '🙈'}</Text>
+                  <PasswordVisibilityIcon visible={showConfirmPassword} />
                 </TouchableOpacity>
               </View>
+
+              {/* Password Match Status */}
+              {passwordsMatch && (
+                <Text style={styles.passwordMatchSuccess}>
+                  ✓ {selectedLanguage === 'ta' ? 'கடவுச்சொற்கள் சரியாக பொருந்துகின்றன' : selectedLanguage === 'hi' ? 'पासवर्ड मेल खाते हैं' : 'Passwords match'}
+                </Text>
+              )}
+              {passwordsMismatch && (
+                <Text style={styles.passwordMatchError}>
+                  ✗ {selectedLanguage === 'ta' ? 'கடவுச்சொற்கள் பொருந்தவில்லை' : selectedLanguage === 'hi' ? 'पासवर्ड मेल नहीं खाते' : 'Passwords do not match'}
+                </Text>
+              )}
             </View>
 
             <View style={styles.actionRow}>
@@ -809,31 +934,33 @@ export default function LoginScreen() {
         >
           <Text style={styles.modeToggleText}>
             {isPhoneMode
-              ? '← ' + t('useEmailPassword', { ns: 'auth' })
-              : '📱 ' + t('usePhoneOtp', { ns: 'auth' })}
+              ? '← ' + t('signInUsingEmail', { ns: 'auth' })
+              : '📱 ' + t('signInUsingMobile', { ns: 'auth' })}
           </Text>
         </TouchableOpacity>
       </View>
 
-      {/* Demo Fast-Track Card (Rapid Test Mode) */}
+      {/* Safe Guest Demo Mode */}
       <View style={styles.demoCard}>
         <View style={styles.demoHeader}>
-          <Text style={styles.demoBadge}>⚡ TEST FLIGHT</Text>
-          <Text style={styles.demoTitle}>{t('quickDemo', { ns: 'auth' })}</Text>
+          <Text style={styles.demoBadge}>🌟 GUEST DEMO MODE</Text>
+          <Text style={styles.demoTitle}>Explore Without Signing In</Text>
         </View>
-        <Text style={styles.demoDesc}>{t('quickDemoSub', { ns: 'auth' })}</Text>
+        <Text style={styles.demoDesc}>Preview Artifex features safely in guest read-only mode:</Text>
         <View style={styles.demoButtonRow}>
           <TouchableOpacity
             style={styles.demoPillArtisan}
-            onPress={() => handleQuickDemo('artisan')}
+            onPress={handleDemoMaker}
             accessibilityRole="button"
+            accessibilityLabel="Explore as Demo Maker"
           >
-            <Text style={styles.demoPillText}>🏺 Demo Artisan</Text>
+            <Text style={styles.demoPillText}>🏺 Demo Maker</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.demoPillBuyer}
-            onPress={() => handleQuickDemo('buyer')}
+            onPress={handleDemoBuyer}
             accessibilityRole="button"
+            accessibilityLabel="Explore as Demo Buyer"
           >
             <Text style={styles.demoPillText}>🛍️ Demo Buyer</Text>
           </TouchableOpacity>
@@ -1232,5 +1359,62 @@ const styles = StyleSheet.create({
     color: '#FFF',
     fontSize: 12,
     fontWeight: '800',
+  },
+  strengthContainer: {
+    marginTop: 8,
+    backgroundColor: '#FAF7F2',
+    padding: 10,
+    borderRadius: RADIUS.sm,
+    borderWidth: 1,
+    borderColor: COLORS.creamBorder,
+  },
+  strengthHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 6,
+  },
+  strengthLabel: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: COLORS.textSecondary,
+  },
+  strengthValue: {
+    fontSize: 11,
+    fontWeight: '800',
+  },
+  strengthTrack: {
+    height: 4,
+    backgroundColor: '#E0DCD5',
+    borderRadius: 2,
+    overflow: 'hidden',
+    marginBottom: 8,
+  },
+  strengthBar: {
+    height: '100%',
+    borderRadius: 2,
+  },
+  checklist: {
+    gap: 3,
+  },
+  checklistItem: {
+    fontSize: 11,
+    color: COLORS.textMuted,
+  },
+  checklistPass: {
+    color: '#2E7D32',
+    fontWeight: '700',
+  },
+  passwordMatchSuccess: {
+    marginTop: 6,
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#2E7D32',
+  },
+  passwordMatchError: {
+    marginTop: 6,
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#D32F2F',
   },
 });

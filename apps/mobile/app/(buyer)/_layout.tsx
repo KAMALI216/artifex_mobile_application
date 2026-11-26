@@ -3,6 +3,8 @@ import { Tabs } from 'expo-router';
 import { Platform, Text } from 'react-native';
 import { COLORS } from '@/theme/colors';
 import { useTranslation } from 'react-i18next';
+import { HeaderActions } from '@/components/HeaderActions';
+import { ArtifexLogo } from '@/components/ArtifexLogo';
 
 export default function BuyerTabLayout() {
   const { t } = useTranslation(['buyer', 'common']);
@@ -38,6 +40,7 @@ export default function BuyerTabLayout() {
         headerTitleStyle: {
           fontWeight: '800',
         },
+        headerRight: () => <HeaderActions role="buyer" />,
       }}
     >
       <Tabs.Screen
@@ -48,7 +51,7 @@ export default function BuyerTabLayout() {
           tabBarIcon: ({ focused }) => (
             <Text style={{ fontSize: focused ? 24 : 20 }}>🔍</Text>
           ),
-          headerTitle: t('tabDiscover', { ns: 'buyer' }),
+          headerTitle: () => <ArtifexLogo size="sm" variant="compact" />,
         }}
       />
 
@@ -91,11 +94,8 @@ export default function BuyerTabLayout() {
       <Tabs.Screen
         name="profile"
         options={{
+          href: null,
           title: t('tabProfile', { ns: 'buyer' }),
-          tabBarLabel: t('tabProfile', { ns: 'buyer' }),
-          tabBarIcon: ({ focused }) => (
-            <Text style={{ fontSize: focused ? 24 : 20 }}>👤</Text>
-          ),
           headerTitle: t('tabProfile', { ns: 'buyer' }),
         }}
       />
