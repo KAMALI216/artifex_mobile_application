@@ -9,10 +9,10 @@ description = "Artifex Core API Service"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-"shap>=0.50.0",
-"xgboost>=2.0.0",
-	"numpy>=1.26.0,<2.0",
-	"opencv-python-headless>=4.9.0,<4.10",
+"shap>=0.52.0",
+"xgboost>=3.1.0",
+	"numpy>=2.0,<3.0",
+	"opencv-python-headless>=4.12,<5.0",
     "fastapi>=0.111.0",
     "uvicorn[standard]>=0.30.0",
     "pydantic>=2.7.0",
