@@ -9,7 +9,7 @@ description = "Artifex Core API Service"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-"shap>=0.45.0",
+"shap>=0.50.0",
 "xgboost>=2.0.0",
 	"numpy>=1.26.0,<2.0",
 	"opencv-python-headless>=4.9.0,<4.10",
